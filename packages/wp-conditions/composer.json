@@ -1,0 +1,107 @@
+{
+  "name": "shotcowboystyle/wp-conditions",
+  "description": "A flexible conditions/rules engine for WordPress with admin UI, REST API search, and extensible condition types.",
+  "type": "library",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://github.com/shotcowboystyle/wp-conditions",
+  "authors": [
+    {
+      "name": "Curtis Blanton",
+      "homepage": "https://shotcowboystyle.github.io/"
+    },
+    {
+      "name": "Lee Anthony",
+      "homepage": "https://blockifywp.com"
+    }
+  ],
+  "require": {
+    "php": ">=8.3",
+    "shotcowboystyle/email-blocklist": "dev-main",
+    "shotcowboystyle/wp-abuseipdb": "dev-main",
+    "shotcowboystyle/wp-accept-language-utils": "dev-main",
+    "shotcowboystyle/wp-array-utils": "dev-main",
+    "shotcowboystyle/wp-composer-assets": "dev-main",
+    "shotcowboystyle/wp-countries": "dev-main",
+    "shotcowboystyle/wp-email-utils": "dev-main",
+    "shotcowboystyle/wp-ip-utils": "dev-main",
+    "shotcowboystyle/wp-ipinfo": "dev-main",
+    "shotcowboystyle/wp-ipqualityscore": "dev-main",
+    "shotcowboystyle/wp-proxycheck": "dev-main",
+    "shotcowboystyle/wp-referrer-utils": "dev-main",
+    "shotcowboystyle/wp-string-utils": "dev-main",
+    "shotcowboystyle/wp-user-agent-utils": "dev-main"
+  },
+  "autoload": {
+    "psr-4": {
+      "Shotcowboystyle\\Conditions\\": "src/"
+    },
+    "files": [
+      "src/Functions.php"
+    ]
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true,
+    "preferred-install": "dist",
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": false
+    }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "support": {
+    "issues": "https://github.com/shotcowboystyle/wp-conditions/issues",
+    "source": "https://github.com/shotcowboystyle/wp-conditions"
+  },
+  "keywords": [
+    "wordpress",
+    "wp",
+    "conditions",
+    "rules",
+    "conditional-logic",
+    "rules-engine",
+    "admin-ui",
+    "rest-api",
+    "shotcowboystyle"
+  ],
+  "require-dev": {
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpunit/phpunit": "^12.0",
+    "squizlabs/php_codesniffer": "^3.13.5",
+    "wp-coding-standards/wpcs": "^3.4"
+  },
+  "scripts": {
+    "test": "phpunit",
+    "verify": "php bin/verify-integrations.php",
+    "lint": "phpcs",
+    "format": "phpcbf --standard=phpcs-format.xml.dist",
+    "format:check": "phpcs --standard=phpcs-format.xml.dist"
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Shotcowboystyle\\Conditions\\Tests\\": "tests/"
+    },
+    "exclude-from-classmap": [
+      "tests/wc-stubs.php",
+      "tests/edd-stubs.php"
+    ]
+  },
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/shotcowboystyle/wp-ipqualityscore.git"
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/shotcowboystyle/wp-ipinfo.git"
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/shotcowboystyle/wp-proxycheck.git"
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/shotcowboystyle/wp-abuseipdb.git"
+    }
+  ]
+}

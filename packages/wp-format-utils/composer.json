@@ -1,0 +1,63 @@
+{
+  "name": "shotcowboystyle/wp-format-utils",
+  "description": "Formatting for people to read: bytes, durations, file kinds, compact numbers, text and booleans.",
+  "homepage": "https://github.com/shotcowboystyle/wp-format-utils/",
+  "type": "library",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Curtis Blanton",
+      "homepage": "https://shotcowboystyle.github.io/"
+    }
+  ],
+  "keywords": [
+    "wordpress",
+    "formatting",
+    "bytes",
+    "duration",
+    "humanize",
+    "filesize"
+  ],
+  "require": {
+    "php": ">=8.3"
+  },
+  "require-dev": {
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpunit/phpunit": "^12.0",
+    "squizlabs/php_codesniffer": "^3.13.5",
+    "wp-coding-standards/wpcs": "^3.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "Shotcowboystyle\\FormatUtils\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Shotcowboystyle\\FormatUtils\\Tests\\": "tests/"
+    },
+    "exclude-from-classmap": [
+      "/tests/bootstrap.php"
+    ]
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true,
+    "preferred-install": "dist",
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "scripts": {
+    "test": "phpunit",
+    "lint": "phpcs",
+    "format": "phpcbf --standard=phpcs-format.xml.dist",
+    "format:check": "phpcs --standard=phpcs-format.xml.dist"
+  },
+  "support": {
+    "issues": "https://github.com/shotcowboystyle/wp-format-utils/issues",
+    "source": "https://github.com/shotcowboystyle/wp-format-utils"
+  }
+}

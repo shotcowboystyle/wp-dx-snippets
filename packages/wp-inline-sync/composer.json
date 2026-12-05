@@ -1,0 +1,68 @@
+{
+  "name": "shotcowboystyle/wp-inline-sync",
+  "description": "Lightweight WordPress library for inline batch sync operations with progress UI. Register sync operations that run directly on existing admin screens.",
+  "homepage": "https://github.com/shotcowboystyle/wp-inline-sync/",
+  "type": "library",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Curtis Blanton",
+      "homepage": "https://shotcowboystyle.github.io/"
+    }
+  ],
+  "require": {
+    "php": ">=8.3",
+    "shotcowboystyle/wp-composer-assets": "dev-main"
+  },
+  "autoload": {
+    "psr-4": {
+      "Shotcowboystyle\\InlineSync\\": "src/"
+    },
+    "files": [
+      "src/Functions.php"
+    ]
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true,
+    "preferred-install": "dist",
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "support": {
+    "issues": "https://github.com/shotcowboystyle/wp-inline-sync/issues",
+    "source": "https://github.com/shotcowboystyle/wp-inline-sync"
+  },
+  "keywords": [
+    "wordpress",
+    "sync",
+    "batch-processing",
+    "api-sync",
+    "admin",
+    "inline",
+    "progress"
+  ],
+  "require-dev": {
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpunit/phpunit": "^12.0",
+    "squizlabs/php_codesniffer": "^3.13.5",
+    "wp-coding-standards/wpcs": "^3.4"
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Shotcowboystyle\\InlineSync\\Tests\\": "tests/"
+    },
+    "exclude-from-classmap": [
+      "/tests/bootstrap.php"
+    ]
+  },
+  "scripts": {
+    "test": "phpunit",
+    "lint": "phpcs",
+    "format": "phpcbf --standard=phpcs-format.xml.dist",
+    "format:check": "phpcs --standard=phpcs-format.xml.dist"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "shotcowboystyle/google-geocoding-plugin",
+  "description": "Demonstration WordPress plugin showing Google Geocoding API library integration",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Curtis Blanton",
+      "homepage": "https://shotcowboystyle.github.io/"
+    }
+  ],
+  "require": {
+    "php": ">=7.4",
+    "shotcowboystyle/google-geocoding": "dev-main"
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
+}

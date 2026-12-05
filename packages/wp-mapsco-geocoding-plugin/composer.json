@@ -1,0 +1,17 @@
+{
+  "name": "shotcowboystyle/mapsco-geocoding-plugin",
+  "description": "Demonstration WordPress plugin showing Maps.co Geocoding API library integration",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Curtis Blanton",
+      "homepage": "https://shotcowboystyle.github.io/"
+    }
+  ],
+  "require": {
+    "php": ">=7.4",
+    "shotcowboystyle/mapsco-geocoding": "*"
+  },
+  "minimum-stability": "stable"
+}

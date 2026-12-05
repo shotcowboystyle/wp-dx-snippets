@@ -1,0 +1,1295 @@
+/**
+ * Reports Admin Styles
+ *
+ * @package Shotcowboystyle\RegisterReports
+ */
+
+/* ==========================================================================
+   General Wrapper
+   ========================================================================== */
+
+.reports-wrap {
+    margin-right: 20px;
+}
+
+.reports-wrap * {
+    box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Notices Container
+   ========================================================================== */
+
+.reports-notices {
+    margin: 20px 0;
+    clear: both;
+}
+
+.reports-notices:empty {
+    display: none;
+    margin: 0;
+}
+
+/* ==========================================================================
+   Responsive - Mobile (Dropdown Menu)
+   ========================================================================== */
+
+@media screen and (max-width: 600px) {
+    /* Filter bar adjustments for mobile */
+    .reports-filter-bar {
+        padding: 12px 15px;
+    }
+
+}
+
+/* ==========================================================================
+   Controls Bar
+
+   The row under the tabs: date range and filters on the left, refresh on the
+   right. Everything that changes what is on screen, in one line, immediately
+   under the tabs it applies to — which is where a list table puts its
+   filters and where every analytics screen worth using puts its date range.
+
+   These were in the header's actions slot before, which centred them under
+   the title and stacked them one above the other.
+   ========================================================================== */
+
+.reports-controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+
+    /* Continuous with the header above it: same white, no rule between, and
+       the bottom border is the one edge the whole band shares. Three
+       stacked bands each with their own border and their own gap is what
+       made the top of the page read as three unrelated screens. */
+    padding: 10px 20px 12px;
+    background: #fff;
+    border-bottom: 1px solid #c3c4c7;
+}
+
+.reports-controls-bar-start,
+.reports-controls-bar-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* The right-hand pair keeps its shape when the filters wrap past it. */
+.reports-controls-bar-end {
+    margin-left: auto;
+}
+
+/* Inside the bar the filter form is a row among others, not a bar of its
+   own — it keeps its own rule for the screens that still render it alone. */
+.reports-controls-bar .reports-filter-bar {
+    padding: 0;
+    background: none;
+    border: 0;
+}
+
+/* ==========================================================================
+   Filter Bar
+   ========================================================================== */
+
+.reports-filter-bar {
+    padding: 12px 20px;
+    background: #f6f7f7;
+    border-top: 1px solid #dcdcde;
+}
+
+.reports-filter-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.reports-filter-fields {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* One row. These used to stack a small-caps label above each control, which
+   made the bar twice as tall as the things in it and read as a form rather
+   than a toolbar. The label is still there — screen-reader-text — because a
+   control with no accessible name cannot be identified. */
+.reports-filter-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.reports-filter-field select,
+.reports-filter-field input[type="text"] {
+    min-width: 150px;
+    max-width: none;
+    height: 30px;
+    margin: 0;
+}
+
+.reports-filter-field.reports-filter-checkbox {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+}
+
+.reports-filter-field.reports-filter-checkbox label {
+    text-transform: none;
+    font-size: 13px;
+    font-weight: 400;
+    color: #1d2327;
+}
+
+.reports-filter-submit {
+    height: 32px;
+}
+
+/* ==========================================================================
+   Date Picker Dropdown
+   ========================================================================== */
+
+.reports-date-picker {
+    position: relative;
+}
+
+/* Everything about how this looks is core's, because it carries .button.
+   It used to restate the height, padding, border, radius, colour and
+   background itself -- at 36px, against a core button that is 40px in this
+   version of WordPress -- so it stood a head shorter than the Filter button
+   beside it and drew a grey border where core draws a blue one. */
+
+.reports-date-picker-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 4px;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 100000;
+    min-width: 200px;
+}
+
+.reports-date-picker-presets {
+    padding: 8px 0;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.reports-date-preset {
+    display: block;
+    width: 100%;
+    padding: 8px 16px;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    color: #1d2327;
+}
+
+.reports-date-preset:hover {
+    background: #f0f0f1;
+}
+
+.reports-date-preset.active {
+    background: var(--wp-admin-theme-color, #2271b1);
+    color: #fff;
+}
+
+.reports-date-picker-divider {
+    height: 1px;
+    background: #c3c4c7;
+    margin: 8px 0;
+}
+
+.reports-date-picker-custom {
+    padding: 16px;
+    border-top: 1px solid #c3c4c7;
+}
+
+.reports-date-picker-custom-row {
+    margin-bottom: 12px;
+}
+
+.reports-date-picker-custom-row label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #646970;
+    margin-bottom: 4px;
+}
+
+.reports-date-picker-custom-row input[type="date"] {
+    width: 100%;
+}
+
+.reports-date-picker-custom-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.reports-date-picker-custom-actions .button {
+    flex: 1;
+}
+
+/* ==========================================================================
+   Refresh Controls
+   ========================================================================== */
+
+.reports-refresh-controls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.reports-last-updated {
+    font-size: 12px;
+    color: #646970;
+}
+
+/* Refreshing is core's .updating-message: the spinning glyph, its colour and
+   its reduced-motion handling are all already written, in common.css, on the
+   class core puts on a plugin's Update button. */
+
+/* Loading overlay for components during refresh */
+.reports-component-refreshing {
+    position: relative;
+    pointer-events: none;
+}
+
+.reports-component-refreshing::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.7);
+    z-index: 10;
+}
+
+/* ==========================================================================
+   Content Area
+   ========================================================================== */
+
+.reports-content {
+    margin-top: 20px;
+}
+
+.reports-components {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* ==========================================================================
+   Tiles
+   ========================================================================== */
+
+.reports-tiles-wrapper {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 20px;
+}
+
+.reports-tiles-wrapper-title {
+    margin: 0 0 16px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.reports-tiles-grid {
+    display: grid;
+    gap: 16px;
+
+    /* The row, not a column of it. This is a flex child of
+       .reports-components, and a flex child is sized by its content — so the
+       grid measured itself against a width it had not been given, resolved
+       minmax(220px, 1fr) to one 220px column, and stacked every tile down the
+       left-hand side of an empty screen. */
+    width: 100%;
+
+    /* A grid with no template is one column, and one of the two places that
+       builds this markup adds no reports-tiles-columns-N class — so a set of
+       tiles rendered without an explicit column count came out stacked full
+       width, one per row. Auto-fit is the better default anyway: the column
+       count follows the width available rather than a number chosen once. */
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.reports-tiles-grid.reports-tiles-columns-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.reports-tiles-grid.reports-tiles-columns-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.reports-tiles-grid.reports-tiles-columns-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.reports-tile {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.reports-tile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.reports-tile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: #f0f0f1;
+    color: #646970;
+    flex-shrink: 0;
+}
+
+.reports-tile-icon .dashicons {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.reports-tile-icon.icon-blue {
+    background: #e7f3ff;
+    color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.reports-tile-icon.icon-green {
+    background: #e6f6e6;
+    color: #00a32a;
+}
+
+.reports-tile-icon.icon-red {
+    background: #fcf0f1;
+    color: #d63638;
+}
+
+.reports-tile-icon.icon-orange {
+    background: #fef8ee;
+    color: #dba617;
+}
+
+.reports-tile-icon.icon-purple {
+    background: #f3f1f7;
+    color: #8b5cf6;
+}
+
+.reports-tile-icon.icon-gray {
+    background: #f0f0f1;
+    color: #646970;
+}
+
+.reports-tile-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #646970;
+}
+
+.reports-tile-value {
+    font-size: 28px;
+    font-weight: 600;
+    color: #1d2327;
+    line-height: 1.2;
+}
+
+.reports-tile-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.reports-tile-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.reports-tile-change.change-up {
+    color: #00a32a;
+}
+
+.reports-tile-change.change-down {
+    color: #d63638;
+}
+
+.reports-tile-change.change-neutral {
+    color: #646970;
+}
+
+.reports-tile-change .dashicons {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+}
+
+.reports-tile-period {
+    font-size: 11px;
+    color: #646970;
+}
+
+/* ==========================================================================
+   Charts
+   ========================================================================== */
+
+.reports-chart-wrapper {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 20px;
+}
+
+.reports-chart-header {
+    margin-bottom: 16px;
+}
+
+.reports-chart-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.reports-chart-title .reports-chart-period {
+    font-weight: 400;
+    color: #646970;
+}
+
+.reports-chart-description {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #646970;
+}
+
+.reports-chart-container {
+    position: relative;
+    width: 100%;
+}
+
+.reports-chart-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* ==========================================================================
+   Tables
+   ========================================================================== */
+
+.reports-table-wrapper {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 20px;
+}
+
+.reports-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    gap: 16px;
+}
+
+.reports-table-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.reports-table-container {
+    overflow-x: auto;
+}
+
+.reports-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.reports-table th {
+    text-align: left;
+    padding: 12px;
+    background: #f6f7f7;
+    border-bottom: 1px solid #c3c4c7;
+    font-weight: 600;
+    color: #1d2327;
+    white-space: nowrap;
+}
+
+.reports-table th.sortable {
+    cursor: pointer;
+    user-select: none;
+    padding: 12px;
+    position: relative;
+}
+
+.reports-table th.sortable:hover {
+    background: #f0f0f1;
+}
+
+.reports-table th.sortable::after {
+    content: '';
+    display: inline-block;
+    margin-left: 8px;
+    width: 0;
+    height: 0;
+    vertical-align: middle;
+}
+
+.reports-table th.sorted-asc::after {
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-bottom: 6px solid #1d2327;
+}
+
+.reports-table th.sorted-desc::after {
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 6px solid #1d2327;
+}
+
+.reports-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e5e5e5;
+    color: #50575e;
+}
+
+.reports-table tbody tr:hover {
+    background: #f9f9f9;
+}
+
+.reports-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.reports-table-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.reports-table-info {
+    font-size: 13px;
+    color: #646970;
+}
+
+.reports-table-pages {
+    display: flex;
+    gap: 4px;
+}
+
+.reports-table-pages button {
+    min-width: 32px;
+}
+
+.reports-table-pages .ellipsis {
+    padding: 0 8px;
+    color: #646970;
+}
+
+/* Table Row Actions */
+.reports-table-actions-col {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.reports-table-actions {
+    white-space: nowrap;
+    text-align: right;
+}
+
+.reports-row-actions-wrap {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.reports-table tbody tr:hover .reports-row-actions-wrap {
+    opacity: 1;
+}
+
+.reports-row-action {
+    color: var(--wp-admin-theme-color, #2271b1);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.reports-row-action:hover {
+    color: var(--wp-admin-theme-color-darker-10, #135e96);
+}
+
+.reports-row-action.delete,
+.reports-row-action.trash,
+.reports-row-action-delete,
+.reports-row-action-trash {
+    color: #b32d2e;
+}
+
+.reports-row-action.delete:hover,
+.reports-row-action.trash:hover,
+.reports-row-action-delete:hover,
+.reports-row-action-trash:hover {
+    color: #a02424;
+}
+
+.reports-row-actions-wrap .sep {
+    color: #c3c4c7;
+    font-size: 11px;
+}
+
+/* ==========================================================================
+   Exports (EDD-style cards in a row)
+   ========================================================================== */
+
+.reports-exports-section {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 20px;
+
+    /* The gap on .reports-components separates the components from each
+       other, and this is not one of them — it is a sibling rendered before
+       the container. So the export cards sat flush against the top of the
+       first table, one border thick, reading as a single panel with a
+       horizontal rule through it. */
+    margin-bottom: 20px;
+}
+
+.reports-exports-section-title {
+    margin: 0 0 16px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.reports-exports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+/* Support for custom column counts */
+.reports-exports-grid.reports-exports-columns-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.reports-exports-grid.reports-exports-columns-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.reports-exports-grid.reports-exports-columns-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.reports-exports-grid.reports-exports-columns-5 {
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.reports-export-card {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    min-height: 200px;
+}
+
+.reports-export-title {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.reports-export-description {
+    margin: 0 0 16px 0;
+    font-size: 13px;
+    color: #646970;
+    flex: 1;
+}
+
+.reports-export-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.reports-export-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.reports-export-filter label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #646970;
+    margin-bottom: 4px;
+}
+
+.reports-export-filter select,
+.reports-export-filter input {
+    width: 100%;
+}
+
+.reports-export-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.reports-export-button .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.reports-export-progress {
+    margin-top: 12px;
+    display: none;
+}
+
+.reports-export-progress-bar {
+    height: 8px;
+    background: #e5e5e5;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.reports-export-progress-fill {
+    height: 100%;
+    background: var(--wp-admin-theme-color, #2271b1);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.reports-export-progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #646970;
+}
+
+.reports-export-progress-label.error {
+    color: #d63638;
+}
+
+/* ==========================================================================
+   Empty State
+   ========================================================================== */
+
+.reports-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+}
+
+.reports-empty-state .dashicons {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: #c3c4c7;
+    margin-bottom: 16px;
+}
+
+.reports-empty-state h3 {
+    margin: 0 0 8px 0;
+    font-size: 16px;
+    color: #1d2327;
+}
+
+.reports-empty-state p {
+    margin: 0;
+    color: #646970;
+}
+
+/* ==========================================================================
+   Width Classes
+
+   Named for what the renderer emits. These were `.reports-width-*` while
+   get_width_class() has always returned `reports-component--*`, so a
+   component asking for half a row got a class nothing styled and took the
+   whole row like every other one — the option has never done anything.
+
+   The container is a column flex, so a width alone would not put two
+   components side by side either; it wraps now, and a component with no
+   width stated fills the row as before.
+   ========================================================================== */
+
+.reports-component--full,
+.reports-component--auto {
+    width: 100%;
+}
+
+.reports-component--half {
+    width: calc(50% - 10px);
+}
+
+.reports-component--third {
+    width: calc(33.333% - 14px);
+}
+
+.reports-component--two-thirds {
+    width: calc(66.666% - 7px);
+}
+
+.reports-component--quarter {
+    width: calc(25% - 15px);
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media screen and (max-width: 1200px) {
+    .reports-tiles-grid.reports-tiles-columns-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media screen and (max-width: 782px) {
+    .reports-tab {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .reports-tiles-grid.reports-tiles-columns-3,
+    .reports-tiles-grid.reports-tiles-columns-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .reports-tile-value {
+        font-size: 22px;
+    }
+
+    .reports-exports-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #screen-meta,
+    #screen-meta-links {
+        margin-left: -10px;
+    }
+
+    /* Every row that puts things at opposite ends of a line. On a phone
+       there is no line to have two ends of, so they stack and start at the
+       left rather than sitting half off the screen. */
+    .reports-table-header,
+    .reports-table-pagination,
+    .reports-refresh-controls,
+    .reports-filter-fields,
+    .reports-export-progress-info {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .reports-filter-field,
+    .reports-filter-field select,
+    .reports-filter-field input {
+        width: 100%;
+    }
+
+    /* A data table cannot be made narrow enough, so it scrolls inside its own
+       container rather than pushing the page sideways — a horizontally
+       scrolling *page* moves the header and the menu out of reach too. */
+    .reports-table-container,
+    .reports-table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .reports-table {
+        min-width: 480px;
+    }
+
+    /* Row actions are a hover affordance, and there is no hover here. */
+    .reports-row-actions-wrap {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    /* The dropdown is positioned against the toggle, which is now the width
+       of the screen; without this it hangs off the right edge. */
+    .reports-date-picker,
+    .wp-core-ui .reports-date-picker-toggle {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .reports-date-picker-dropdown {
+        left: 0;
+        right: 0;
+        width: auto;
+        min-width: 0;
+    }
+
+    .reports-date-picker-custom-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* Chart padding is most of a phone's width. */
+    .reports-chart-wrapper,
+    .reports-export-card {
+        padding: 12px;
+    }
+
+}
+
+@media screen and (max-width: 480px) {
+    .reports-wrap {
+        margin-right: 10px;
+    }
+
+    .reports-tiles-grid.reports-tiles-columns-2,
+    .reports-tiles-grid.reports-tiles-columns-3,
+    .reports-tiles-grid.reports-tiles-columns-4 {
+        grid-template-columns: 1fr;
+    }
+
+    .reports-tab .dashicons {
+        display: none;
+    }
+
+}
+
+
+/* ==========================================================================
+   Progress, Breakdown, Stat List
+
+   The three shapes a chart is the wrong answer to. All markup and CSS: no
+   canvas, no Chart.js, and legible to a screen reader without extra work.
+   ========================================================================== */
+
+.reports-progress-wrapper,
+.reports-breakdown-wrapper,
+.reports-stat-list-wrapper {
+    /* No width here. The component--half / --third classes on the same
+       element set it, and a width declared alongside them wins on source
+       order — which is why every one of these came out full width however
+       it was configured. */
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+}
+
+.reports-progress-title,
+.reports-breakdown-title,
+.reports-stat-list-title {
+    margin: 0 0 16px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+/* --- Progress --- */
+
+.reports-progress-track {
+    overflow: hidden;
+    height: 12px;
+    background: #f0f0f1;
+    border-radius: 6px;
+}
+
+.reports-progress-fill {
+    height: 100%;
+
+    /* The admin colour scheme, not a colour of ours. A progress bar that is
+       blue on a site the user set to green is the plugin talking over them. */
+    background: var(--wp-admin-theme-color, #2271b1);
+    border-radius: 6px;
+    transition: width .3s ease-in-out;
+}
+
+.reports-progress-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 10px 0 0;
+}
+
+.reports-progress-percent {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1d2327;
+    font-variant-numeric: tabular-nums;
+}
+
+.reports-progress-figures,
+.reports-progress-description {
+    margin: 0;
+    color: #646970;
+    font-size: 13px;
+}
+
+.reports-progress-description {
+    margin-top: 8px;
+}
+
+/* --- Breakdown --- */
+
+.reports-breakdown {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reports-breakdown-row {
+    display: grid;
+
+    /* Label, bar, share, value. The bar takes what is left, so the numbers
+       on the right stay in a column however long the labels are. */
+    grid-template-columns: minmax(6rem, 12rem) 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 8px 0;
+}
+
+.reports-breakdown-row + .reports-breakdown-row {
+    border-top: 1px solid #f0f0f1;
+}
+
+.reports-breakdown-label {
+    overflow: hidden;
+    color: #1d2327;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.reports-breakdown-track {
+    overflow: hidden;
+    height: 8px;
+    background: #f0f0f1;
+    border-radius: 4px;
+}
+
+.reports-breakdown-fill {
+    display: block;
+    height: 100%;
+    background: var(--wp-admin-theme-color, #2271b1);
+    border-radius: 4px;
+}
+
+.reports-breakdown-share {
+    min-width: 3.5rem;
+    color: #646970;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.reports-breakdown-value {
+    min-width: 4rem;
+    color: #1d2327;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.reports-breakdown-empty {
+    margin: 0;
+    color: #646970;
+    font-size: 13px;
+}
+
+/* --- Stat list --- */
+
+.reports-stat-list {
+    margin: 0;
+}
+
+.reports-stat-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+}
+
+.reports-stat-row + .reports-stat-row {
+    border-top: 1px solid #f0f0f1;
+}
+
+.reports-stat-row dt {
+    margin: 0;
+    color: #646970;
+    font-size: 13px;
+}
+
+.reports-stat-row dd {
+    margin: 0;
+    color: #1d2327;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Sparkline --- */
+
+.reports-tile-sparkline {
+    height: 34px;
+    margin: 4px 0 2px;
+}
+
+.reports-tile-sparkline canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* ==========================================================================
+   Screen Options
+   ========================================================================== */
+
+.reports-screen-options label {
+    display: inline-block;
+    margin-right: 16px;
+    line-height: 2.2;
+}
+
+/* ==========================================================================
+   Control alignment
+
+   A dashicon is a 20px font glyph on a 20px line: dropped into a button
+   beside 13px text it sets the line box, so the text sits off-centre and the
+   button grows. Every control in this bar carries one, which is why none of
+   them lined up with each other.
+   ========================================================================== */
+
+/* The date picker is the only control in this bar with anything beside its
+   text -- the caret that says it opens a menu -- so it is the only one that
+   has to lay its contents out. The height is core's. Three separate rules
+   used to set it here, at 36px and then at 30px, and core's min-height of
+   40px beat both, so none of them did anything except disagree.
+ *
+ * The .wp-core-ui prefix is what makes this apply at all. Core declares
+ * `.wp-core-ui .button { display: inline-block }` at 0,2,0 and a bare class
+ * here is 0,1,0, so the flex silently lost and the caret fell back onto the
+ * text's baseline -- a 20px glyph in a 20px line box beside 13px text, which
+ * is why it sat low and pushed the button taller.
+ *
+ * Centring it here rather than restyling `.wp-core-ui .button .dashicons`
+ * globally: that rule would reach every core button on the page, including
+ * ones this library did not draw. */
+.wp-core-ui .reports-date-picker-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.wp-core-ui .reports-date-picker-toggle .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* ==========================================================================
+   Filter fields in the controls bar
+
+   One row, not a stack. Each field renders its label above its control,
+   which is right in a form and wrong in a toolbar — it made the bar twice
+   as tall as the controls in it and put a ragged line of labels above a
+   ragged line of selects.
+   ========================================================================== */
+
+.reports-controls-bar .reports-filter-form,
+.reports-controls-bar .reports-filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.reports-controls-bar .reports-filter-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.reports-controls-bar .reports-filter-field select,
+.reports-controls-bar .reports-filter-field input[type="text"] {
+    height: 30px;
+    min-height: 30px;
+    margin: 0;
+    line-height: 1;
+}
+
+/* A checkbox has no business being 30px tall. */
+.reports-controls-bar .reports-filter-field input[type="checkbox"] {
+    margin: 0;
+}
+
+/* The kit draws each control in a field wrapper meant for a form table. In
+   the bar it is one item in a row, so it carries no width and no margin of
+   its own. */
+.reports-filter-field .field-kit__field {
+    margin: 0;
+}
+
+.reports-filter-field .field-kit__combobox,
+.reports-filter-field .field-kit__select {
+    min-width: 11rem;
+}

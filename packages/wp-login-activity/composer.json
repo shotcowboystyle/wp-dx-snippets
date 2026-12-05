@@ -1,0 +1,31 @@
+{
+  "name": "shotcowboystyle/wp-login-activity",
+  "description": "Lightweight login activity tracking for WordPress with country-based new-location alerts. BerlinDB storage, visitor-country geo, no bloat.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "version": "2.0.0",
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "authors": [
+    {
+      "name": "Curtis Blanton",
+      "homepage": "https://shotcowboystyle.github.io/"
+    }
+  ],
+  "require": {
+    "php": ">=8.0",
+    "berlindb/core": "^2.0",
+    "shotcowboystyle/visitor-country": "dev-main",
+    "shotcowboystyle/wp-ip-utils": "^1.1.1 || dev-main",
+    "shotcowboystyle/wp-user-agent-utils": "dev-main",
+    "shotcowboystyle/wp-countries": "dev-main"
+  },
+  "autoload": {
+    "psr-4": {
+      "Shotcowboystyle\\WP\\LoginActivity\\": "src/"
+    },
+    "files": [
+      "src/functions.php"
+    ]
+  }
+}

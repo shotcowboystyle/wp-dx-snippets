@@ -1,0 +1,66 @@
+{
+  "name": "shotcowboystyle/wp-encryption-utils",
+  "description": "A simple utility library for encrypting and decrypting WordPress data including options, settings, meta, and transients.",
+  "type": "library",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://github.com/shotcowboystyle/wp-encryption-utils/",
+  "authors": [
+    {
+      "name": "Curtis Blanton",
+      "homepage": "https://shotcowboystyle.github.io/"
+    }
+  ],
+  "require": {
+    "php": ">=8.3",
+    "ext-openssl": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Shotcowboystyle\\EncryptionUtils\\": "src/"
+    }
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true,
+    "preferred-install": "dist",
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "support": {
+    "issues": "https://github.com/shotcowboystyle/wp-encryption-utils/issues",
+    "source": "https://github.com/shotcowboystyle/wp-encryption-utils"
+  },
+  "keywords": [
+    "wordpress",
+    "encryption",
+    "security",
+    "options",
+    "settings",
+    "meta",
+    "transients",
+    "aes",
+    "cryptography",
+    "data-protection",
+    "secure-storage"
+  ],
+  "require-dev": {
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpunit/phpunit": "^12.0",
+    "squizlabs/php_codesniffer": "^3.13.5",
+    "wp-coding-standards/wpcs": "^3.4"
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Shotcowboystyle\\EncryptionUtils\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "lint": "phpcs",
+    "format": "phpcbf --standard=phpcs-format.xml.dist src",
+    "format:check": "phpcs --standard=phpcs-format.xml.dist src"
+  }
+}

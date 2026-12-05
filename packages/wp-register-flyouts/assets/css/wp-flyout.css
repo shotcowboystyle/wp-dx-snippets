@@ -1,0 +1,1183 @@
+/**
+ * WP Flyout - Core
+ *
+ * Flyout shell, layout, form fields, tabs, footer, and responsive.
+ * This file handles everything structural. Component-specific styles
+ * live in wp-flyout-components.css.
+ *
+ * @package Shotcowboystyle\RegisterFlyouts
+ * @version 1.0.0
+ */
+
+/* ========================================
+   CSS VARIABLES
+   ======================================== */
+
+:root {
+    /* Dimensions */
+    --wp-flyout-width-small: 400px;
+    --wp-flyout-width-medium: 600px;
+    --wp-flyout-width-large: 800px;
+    --wp-flyout-width-full: calc(100vw - 160px);
+
+    /* Colours.
+
+       The accent follows the user's admin colour scheme rather than being
+       blue because blue is what WordPress happened to ship with: core
+       publishes --wp-admin-theme-color and recolours it per scheme, so a
+       panel that hardcodes #2271b1 is the one thing on the screen that does
+       not change when someone picks Midnight or Ectoplasm.
+
+       The hex after each is a fallback for a context where core's variables
+       are not on the page at all — the login screen, a front-end render.
+
+       The greys and the status colours stay literal: core does not publish
+       variables for them, and inventing our own names for #dcdcde would be a
+       second vocabulary rather than fewer. */
+    --wp-flyout-bg: #fff;
+    --wp-flyout-border: #dcdcde;
+    --wp-flyout-shadow: rgba(0, 0, 0, 0.1);
+    --wp-flyout-text: #1e1e1e;
+    --wp-flyout-text-muted: #646970;
+    --wp-flyout-text-secondary: #8c8f94;
+    --wp-flyout-primary: var(--wp-admin-theme-color, #2271b1);
+    --wp-flyout-primary-hover: var(--wp-admin-theme-color-darker-10, #135e96);
+    --wp-flyout-primary-active: var(--wp-admin-theme-color-darker-20, #0a4b78);
+    --wp-flyout-focus-width: var(--wp-admin-border-width-focus, 2px);
+    --wp-flyout-success: #00a32a;
+    --wp-flyout-success-dark: #008a20;
+    --wp-flyout-warning: #dba617;
+    --wp-flyout-error: #d63638;
+    --wp-flyout-error-bg: #fcf0f1;
+    --wp-flyout-info: #72aee6;
+}
+
+/* ========================================
+   OVERLAY
+   ======================================== */
+
+.wp-flyout-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 159999;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.wp-flyout-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ========================================
+   FLYOUT SHELL
+   ======================================== */
+
+.wp-flyout {
+    position: fixed;
+    top: 32px;
+    right: 0;
+    bottom: 0;
+    background: var(--wp-flyout-bg);
+    box-shadow: -2px 0 10px var(--wp-flyout-shadow);
+    z-index: 160000;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s ease-out;
+    max-height: calc(100vh - 32px);
+}
+
+.wp-flyout.active {
+    transform: translateX(0);
+}
+
+.wp-flyout-small {
+    width: var(--wp-flyout-width-small);
+}
+
+.wp-flyout-medium {
+    width: var(--wp-flyout-width-medium);
+}
+
+.wp-flyout-large {
+    width: var(--wp-flyout-width-large);
+}
+
+.wp-flyout-full {
+    width: var(--wp-flyout-width-full);
+}
+
+/* ========================================
+   HEADER
+   ======================================== */
+
+.wp-flyout-header {
+    padding: 20px 30px;
+    background: var(--wp-flyout-bg);
+    border-bottom: 1px solid var(--wp-flyout-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.wp-flyout-header-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.wp-flyout-header h2,
+.wp-flyout-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--wp-flyout-text);
+    line-height: 1.3;
+}
+
+.wp-flyout-subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--wp-flyout-text-muted);
+}
+
+.wp-flyout-close {
+    background: none;
+    border: none;
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--wp-flyout-text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-left: 12px;
+}
+
+.wp-flyout-close:hover {
+    color: var(--wp-flyout-text);
+    background: #f0f0f1;
+}
+
+.wp-flyout-close .dashicons {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+/* ========================================
+   TABS
+   ======================================== */
+
+.wp-flyout-tabs {
+    background: var(--wp-flyout-bg);
+    border-bottom: 1px solid var(--wp-flyout-border);
+    flex-shrink: 0;
+}
+
+.wp-flyout-tab-nav {
+    display: flex;
+    margin: 0;
+    padding: 0 30px;
+    gap: 4px;
+}
+
+.wp-flyout-tab {
+    padding: 14px 20px;
+    background: none;
+    color: var(--wp-flyout-text-muted);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    border-bottom: 3px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wp-flyout-tab:hover {
+    color: var(--wp-flyout-text);
+}
+
+.wp-flyout-tab.active {
+    color: var(--wp-flyout-primary);
+    border-bottom-color: var(--wp-flyout-primary);
+}
+
+.wp-flyout-tab.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   BODY
+   ======================================== */
+
+.wp-flyout-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 30px;
+    min-height: 0;
+}
+
+.wp-flyout-tab-content {
+    display: none;
+}
+
+.wp-flyout-tab-content.active {
+    display: block;
+    animation: wpFlyoutFadeIn 0.3s;
+}
+
+@keyframes wpFlyoutFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* ========================================
+   FOOTER
+   ======================================== */
+
+.wp-flyout-footer {
+    background: var(--wp-flyout-bg);
+    border-top: 1px solid var(--wp-flyout-border);
+    flex-shrink: 0;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+}
+
+.wp-flyout-actions {
+    display: flex;
+    gap: 12px;
+    padding: 20px 0;
+    align-items: center;
+}
+
+.wp-flyout-footer .wp-flyout-actions {
+    padding: 20px !important;
+}
+
+.wp-flyout-actions .button {
+    flex: 1;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 6px;
+    justify-content: center;
+    min-height: 44px;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+/* ========================================
+   FORM
+   ======================================== */
+
+.wp-flyout-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* ========================================
+   TRIGGER BUTTON
+   ======================================== */
+
+.wp-flyout-trigger.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ========================================
+   FORM FIELDS
+   ======================================== */
+
+.wp-flyout-field {
+    margin-bottom: 20px;
+}
+
+.wp-flyout-field label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: var(--wp-flyout-text);
+    font-size: 13px;
+}
+
+.wp-flyout-field .required {
+    color: var(--wp-flyout-error);
+    margin-left: 2px;
+}
+
+/*
+ * Input styling, for the controls a flyout renders itself.
+ *
+ * The child combinator is what keeps it off the kit's: a combobox's own
+ * input sits inside a wrapper, styled by the kit. The select exclusion is
+ * for the one the kit leaves in place behind an enhanced control — styling
+ * it here would show through for the moment before the script runs.
+ */
+.wp-flyout-field > input[type="text"],
+.wp-flyout-field > input[type="email"],
+.wp-flyout-field > input[type="number"],
+.wp-flyout-field > input[type="url"],
+.wp-flyout-field > input[type="tel"],
+.wp-flyout-field > input[type="date"],
+.wp-flyout-field > input[type="password"],
+.wp-flyout-field > textarea,
+.wp-flyout-field > select:not(.field-kit__select--enhanced) {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    font-size: 14px;
+    background: #fff;
+    transition: border-color 0.15s;
+}
+
+.wp-flyout-field > input:focus,
+.wp-flyout-field > textarea:focus,
+.wp-flyout-field > select:not(.field-kit__select--enhanced):focus {
+    border-color: var(--wp-flyout-primary);
+    box-shadow: 0 0 0 1px var(--wp-flyout-primary);
+    outline: 2px solid transparent;
+}
+
+.wp-flyout-field > textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/*
+ * The kit's own selects stretch to the panel.
+ *
+ * A select on a settings screen keeps core's width so it does not run the
+ * width of a desktop. A flyout is already as narrow as a form gets, and a
+ * short select beside full-width text inputs reads as a mistake rather
+ * than a choice -- so inside the panel every select, combobox, region and
+ * price takes the line.
+ */
+.wp-flyout-body .field-kit__field select,
+.wp-flyout-body .field-kit__field .field-kit__money,
+.wp-flyout-body .field-kit__field .field-kit__combobox,
+.wp-flyout-body .field-kit__field .field-kit__combobox-input,
+.wp-flyout-body .field-kit__field .field-kit__region,
+.wp-flyout-body .field-kit__field .field-kit__region-select,
+.wp-flyout-body .field-kit__field .field-kit__region-text {
+    width: 100%;
+    max-width: none;
+}
+
+.wp-flyout-field > select:not(.field-kit__select--enhanced) {
+    max-width: none;
+    appearance: none;
+    background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns="http://www.w3.org/2000/svg" width="14" height="8" viewBox="0 0 14 8"%3e%3cpath fill="%23646970" d="M7 8L0 0h14L7 8z"/%3e%3c/svg%3e');
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 14px 8px;
+    padding-right: 32px;
+}
+
+.wp-flyout-field .description {
+    margin-top: 5px;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--wp-flyout-text-muted);
+}
+
+/* ========================================
+   FIELD GROUPS
+   ======================================== */
+
+.wp-flyout-field-group {
+    margin-bottom: 20px;
+}
+
+.wp-flyout-field-group .wp-flyout-field {
+    margin-bottom: 0;
+    width: 100%;
+}
+
+/* ========================================
+   TOGGLE
+   ======================================== */
+
+.wp-flyout-toggle {
+    position: relative;
+    display: inline-flex !important;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+.wp-flyout-toggle input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.wp-flyout-toggle .toggle-slider {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    background: #ccc;
+    border-radius: 12px;
+    transition: background-color 0.3s;
+    margin-right: 10px;
+}
+
+.wp-flyout-toggle .toggle-slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.3s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.wp-flyout-toggle input[type="checkbox"]:checked ~ .toggle-slider {
+    background: var(--wp-flyout-primary);
+}
+
+.wp-flyout-toggle input[type="checkbox"]:checked ~ .toggle-slider::before {
+    transform: translateX(20px);
+}
+
+.wp-flyout-toggle .toggle-label {
+    font-size: 14px;
+    color: var(--wp-flyout-text);
+}
+
+/* ========================================
+   RADIO GROUP
+   ======================================== */
+
+.wp-flyout-radio-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.wp-flyout-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    padding: 8px 0;
+}
+
+.wp-flyout-radio input[type="radio"] {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    border: 2px solid #8c8f94;
+    border-radius: 50%;
+    background: #fff;
+    transition: all 0.2s ease;
+    position: relative;
+    flex-shrink: 0;
+    margin-right: 4px;
+}
+
+.wp-flyout-radio input[type="radio"]:checked {
+    border-color: var(--wp-flyout-primary);
+}
+
+.wp-flyout-radio input[type="radio"]:checked::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    background: var(--wp-flyout-primary);
+    border-radius: 50%;
+}
+
+.wp-flyout-radio .radio-label {
+    font-size: 14px;
+    color: var(--wp-flyout-text);
+    line-height: 1.4;
+}
+
+/* ========================================
+   VALIDATION
+   ======================================== */
+
+.wp-flyout-field.has-error input,
+.wp-flyout-field.has-error select,
+.wp-flyout-field.has-error textarea,
+.wp-flyout-field input.error,
+.wp-flyout-field select.error,
+.wp-flyout-field textarea.error {
+    border-color: var(--wp-flyout-error) !important;
+}
+
+/* ========================================
+   CONDITIONAL FIELDS
+   ======================================== */
+
+.wp-flyout-field-wrapper.conditional-field {
+    overflow: hidden;
+    transition: opacity 0.2s ease;
+}
+
+.wp-flyout-field-wrapper.conditional-field[style*="display: none"] {
+    opacity: 0;
+}
+
+/* ========================================
+   SEPARATOR
+   ======================================== */
+
+.wp-flyout-separator {
+    border: 0;
+    border-top: 1px solid var(--wp-flyout-border);
+    margin: 20px 0;
+}
+
+.wp-flyout-separator.has-text {
+    display: flex;
+    align-items: center;
+    border: 0;
+    text-align: center;
+}
+
+.wp-flyout-separator.has-text::before,
+.wp-flyout-separator.has-text::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--wp-flyout-border);
+}
+
+.wp-flyout-separator.has-text .separator-text {
+    padding: 0 15px;
+    color: var(--wp-flyout-text-muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ========================================
+   ENTITY HEADER
+   ======================================== */
+
+.entity-header {
+    display: flex;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--wp-flyout-border);
+}
+
+.entity-header-visual {
+    flex-shrink: 0;
+}
+
+.entity-header-image {
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid #f0f0f1;
+}
+
+.entity-header-icon {
+    background: #f6f7f7;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: var(--wp-flyout-text-muted);
+}
+
+.entity-header-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.entity-header-title {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--wp-flyout-text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.entity-header-subtitle {
+    font-size: 14px;
+    color: var(--wp-flyout-text-muted);
+    margin-bottom: 8px;
+}
+
+.entity-header-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--wp-flyout-text-muted);
+}
+
+.entity-header-description {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #50575e;
+    line-height: 1.6;
+}
+
+/* Badges */
+.entity-header-title .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.entity-header-title .badge-default {
+    background: #f0f0f1;
+    color: #50575e;
+}
+
+.entity-header-title .badge-success {
+    background: #e6f5e8;
+    color: var(--wp-flyout-success-dark);
+}
+
+.entity-header-title .badge-info {
+    background: #e5f5fa;
+    color: #0073aa;
+}
+
+.entity-header-title .badge-warning {
+    background: #fcf9e8;
+    color: #996800;
+}
+
+.entity-header-title .badge-error,
+.entity-header-title .badge-danger {
+    background: #fce8e8;
+    color: var(--wp-flyout-error);
+}
+
+.entity-header-title .badge-primary {
+    background: var(--wp-flyout-primary);
+    color: #fff;
+}
+
+.entity-header-title .badge-secondary {
+    background: var(--wp-flyout-text-muted);
+    color: #fff;
+}
+
+/* Meta items */
+.entity-header-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.entity-header-meta-item .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: #787c82;
+}
+
+.entity-header-meta-item .meta-label {
+    font-weight: 500;
+}
+
+.entity-header-meta-item .meta-value {
+    color: var(--wp-flyout-text);
+}
+
+/* ========================================
+   IMAGE PICKER
+   ======================================== */
+
+.image-picker {
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.image-picker .image-picker-preview {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid #f0f0f1;
+    border-radius: inherit;
+}
+
+.image-picker .image-picker-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.image-picker .image-picker-fallback {
+    opacity: 0.6;
+}
+
+.image-picker .image-picker-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #f6f7f7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a7aaad;
+}
+
+.image-picker .image-picker-placeholder .dashicons {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+}
+
+.image-picker .image-picker-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    border-radius: inherit;
+}
+
+.image-picker:hover .image-picker-overlay {
+    opacity: 1;
+}
+
+.image-picker .image-picker-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    color: var(--wp-flyout-text);
+    transition: background 0.15s ease;
+}
+
+.image-picker .image-picker-btn:hover {
+    background: #fff;
+}
+
+.image-picker .image-picker-btn .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.image-picker .image-picker-remove:hover {
+    background: var(--wp-flyout-error);
+    color: #fff;
+}
+
+.image-picker .image-picker-value {
+    display: none;
+}
+
+/* Shapes */
+.image-picker.shape-circle {
+    border-radius: 50%;
+}
+
+.image-picker.shape-square {
+    border-radius: 0;
+}
+
+.image-picker.shape-rounded {
+    border-radius: 8px;
+}
+
+/* Field variant */
+.image-picker--field {
+    width: 100%;
+    border: 2px dashed #c3c4c7;
+    transition: border-color 0.2s ease;
+}
+
+.image-picker--field:hover {
+    border-color: var(--wp-flyout-primary);
+}
+
+.image-picker--field.has-image {
+    border-style: solid;
+    border-color: #c3c4c7;
+}
+
+.image-picker--field .image-picker-placeholder {
+    min-height: 120px;
+}
+
+.image-picker--field .image-picker-placeholder .dashicons {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+}
+
+.image-picker--field .image-picker-btn {
+    width: 36px;
+    height: 36px;
+}
+
+.image-picker--field .image-picker-btn .dashicons {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.image-picker-empty-text {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #757575;
+    font-style: italic;
+}
+
+/* ========================================
+   ALERT
+   ======================================== */
+
+.wp-flyout-alert {
+    position: relative;
+    padding: 12px 40px 12px 12px;
+    margin: 20px 0;
+    border-left: 4px solid;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.alert-content-wrapper {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.alert-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+}
+
+.alert-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.alert-title {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--wp-flyout-text);
+}
+
+.alert-message {
+    line-height: 1.5;
+    color: var(--wp-flyout-text);
+    font-size: 14px;
+}
+
+.alert-dismiss {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: inherit;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+    display: none;
+}
+
+.wp-flyout-alert.is-dismissible .alert-dismiss {
+    display: block;
+}
+
+.alert-dismiss:hover {
+    opacity: 1;
+}
+
+.wp-flyout-alert.alert-success {
+    border-color: var(--wp-flyout-success);
+    background: #edfaef;
+}
+
+.wp-flyout-alert.alert-info {
+    border-color: var(--wp-flyout-primary);
+    background: #f0f6fc;
+}
+
+.wp-flyout-alert.alert-warning {
+    border-color: var(--wp-flyout-warning);
+    background: #fcf9e8;
+}
+
+.wp-flyout-alert.alert-error {
+    border-color: var(--wp-flyout-error);
+    background: #fef2f2;
+}
+
+/* ========================================
+   SECTION HEADERS
+   ======================================== */
+
+.wp-flyout-section-header {
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--wp-flyout-border);
+    padding-bottom: 12px;
+}
+
+.wp-flyout-section-header .section-title {
+    margin: 0 0 5px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--wp-flyout-text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wp-flyout-section-header .description {
+    margin: 0;
+    font-size: 13px;
+    color: var(--wp-flyout-text-muted);
+}
+
+/* ========================================
+   EMPTY STATE
+   ======================================== */
+
+.wp-flyout-empty-state {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.wp-flyout-empty-state .empty-state-icon {
+    display: block;
+    margin-bottom: 15px;
+    color: var(--wp-flyout-text-muted);
+    width: 100%;
+}
+
+.wp-flyout-empty-state .empty-state-icon .dashicons {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+}
+
+.wp-flyout-empty-state .empty-state-title {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    color: var(--wp-flyout-text);
+}
+
+.wp-flyout-empty-state .empty-state-description {
+    margin: 0 0 20px 0;
+    color: var(--wp-flyout-text-muted);
+}
+
+/* ========================================
+   INFO GRID
+   ======================================== */
+
+.wp-flyout-info-grid {
+    display: grid;
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.wp-flyout-info-grid[data-columns="1"] {
+    grid-template-columns: 1fr;
+}
+
+.wp-flyout-info-grid[data-columns="2"] {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.wp-flyout-info-grid[data-columns="3"] {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.wp-flyout-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.wp-flyout-info-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--wp-flyout-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.wp-flyout-info-value {
+    font-size: 14px;
+    color: var(--wp-flyout-text);
+}
+
+/* ========================================
+   DATA TABLE
+   ======================================== */
+
+.datatable-wrapper {
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+.wp-flyout-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid var(--wp-flyout-border);
+}
+
+.wp-flyout-data-table th,
+.wp-flyout-data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #f0f0f1;
+}
+
+.wp-flyout-data-table thead th {
+    font-weight: 600;
+    background: #f6f7f7;
+    font-size: 13px;
+    color: var(--wp-flyout-text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.wp-flyout-data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.wp-flyout-data-table tbody tr:hover {
+    background: #f9f9f9;
+}
+
+.wp-flyout-data-table .empty-row {
+    text-align: center;
+    font-style: italic;
+    color: var(--wp-flyout-text-muted);
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media screen and (max-width: 782px) {
+    .wp-flyout {
+        width: 100%;
+        top: 46px;
+        max-height: calc(100vh - 46px);
+    }
+
+    .wp-flyout-header,
+    .wp-flyout-body,
+    .wp-flyout-footer {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .wp-flyout-tab-nav {
+        padding: 0 20px;
+        overflow-x: auto;
+    }
+
+    .wp-flyout-title {
+        font-size: 18px;
+    }
+
+    .wp-flyout-subtitle {
+        font-size: 12px;
+    }
+
+    .entity-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .wp-flyout-info-grid[data-columns="2"],
+    .wp-flyout-info-grid[data-columns="3"] {
+        grid-template-columns: 1fr;
+    }
+
+    .wp-flyout-data-table th,
+    .wp-flyout-data-table td {
+        padding: 10px;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .wp-flyout-field-group {
+        flex-direction: column !important;
+    }
+
+    .wp-flyout-actions {
+        flex-direction: column;
+    }
+
+    .wp-flyout-actions .button {
+        width: 100%;
+    }
+}
