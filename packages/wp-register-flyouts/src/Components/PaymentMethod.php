@@ -148,8 +148,7 @@ class PaymentMethod implements Renderable {
     private function load_svg( string $filename ) {
         return shotcowboystyle_get_composer_file(
                 __FILE__,
-                'images/payment-methods/' . $filename,
-                true
+                'images/payment-methods/' . $filename
         );
     }
 

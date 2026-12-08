@@ -4,21 +4,21 @@
  *
  * Handles object-related operations for the S3 Client.
  *
- * @package     ArrayPress\S3\Traits
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Client;
+namespace Shotcowboystyle\S3\Traits\Client;
 
-use ArrayPress\S3\Interfaces\Response as ResponseInterface;
-use ArrayPress\S3\Responses\ErrorResponse;
-use ArrayPress\S3\Responses\ObjectsResponse;
-use ArrayPress\S3\Responses\SuccessResponse;
+use Shotcowboystyle\S3\Interfaces\Response as ResponseInterface;
+use Shotcowboystyle\S3\Responses\ErrorResponse;
+use Shotcowboystyle\S3\Responses\ObjectsResponse;
+use Shotcowboystyle\S3\Responses\SuccessResponse;
 use Generator;
 
 /**
@@ -44,41 +44,45 @@ trait Files {
 		string $prefix = '',
 		string $delimiter = '/',
 		string $continuation_token = '',
-		bool $use_cache = true
+		bool $use_cache = true,
 	): ResponseInterface {
 		// Allow filtering list parameters
 		$list_params = $this->apply_contextual_filters(
-			'arraypress_s3_get_objects_params',
+			'shotcowboystyle_s3_get_objects_params',
 			[
-				'bucket'             => $bucket,
-				'max_keys'           => $max_keys,
-				'prefix'             => $prefix,
-				'delimiter'          => $delimiter,
+				'bucket' => $bucket,
+				'max_keys' => $max_keys,
+				'prefix' => $prefix,
+				'delimiter' => $delimiter,
 				'continuation_token' => $continuation_token,
-				'use_cache'          => $use_cache,
+				'use_cache' => $use_cache,
 			],
 			$bucket,
-			$prefix
+			$prefix,
 		);
 
 		// Extract potentially modified values
-		$bucket             = $list_params['bucket'];
-		$max_keys           = $list_params['max_keys'];
-		$prefix             = $list_params['prefix'];
-		$delimiter          = $list_params['delimiter'];
+		$bucket = $list_params['bucket'];
+		$max_keys = $list_params['max_keys'];
+		$prefix = $list_params['prefix'];
+		$delimiter = $list_params['delimiter'];
 		$continuation_token = $list_params['continuation_token'];
-		$use_cache          = $list_params['use_cache'];
+		$use_cache = $list_params['use_cache'];
 
 		// Check cache if enabled
 		if ( $use_cache && $this->cache->is_enabled() ) {
-			$cache_key = $this->cache->key( 'objects_' . $bucket, [
-				'max_keys'           => $max_keys,
-				'prefix'             => $prefix,
-				'delimiter'          => $delimiter,
-				'continuation_token' => $continuation_token,
-			], $bucket );
+			$cache_key = $this->cache->key(
+				'objects_' . $bucket,
+				[
+					'max_keys' => $max_keys,
+					'prefix' => $prefix,
+					'delimiter' => $delimiter,
+					'continuation_token' => $continuation_token,
+				],
+				$bucket,
+			);
 
-			$cached = $this->cache->get( $cache_key );
+			$cached = $this->cache->get($cache_key);
 			if ( $cached !== false ) {
 				return $cached;
 			}
@@ -90,24 +94,28 @@ trait Files {
 			$max_keys,
 			$prefix,
 			$delimiter,
-			$continuation_token
+			$continuation_token,
 		);
 
 		// Debug logging if enabled
-		$this->debug( 'Client: Raw result from signer for objects:', $result );
+		$this->debug('Client: Raw result from signer for objects:', $result);
 
 		// Cache the result if successful
-		if ( $use_cache && $this->cache->is_enabled() && $result->is_successful() ) {
-			$this->cache->set( $cache_key, $result );
+		if (
+			$use_cache &&
+			$this->cache->is_enabled() &&
+			$result->is_successful()
+		) {
+			$this->cache->set($cache_key, $result);
 		}
 
 		// Apply contextual filter to final response
 		return $this->apply_contextual_filters(
-			'arraypress_s3_get_objects_response',
+			'shotcowboystyle_s3_get_objects_response',
 			$result,
 			$bucket,
 			$prefix,
-			$max_keys
+			$max_keys,
 		);
 	}
 
@@ -129,21 +137,21 @@ trait Files {
 		string $prefix = '',
 		string $delimiter = '/',
 		string $continuation_token = '',
-		bool $use_cache = true
+		bool $use_cache = true,
 	): ResponseInterface {
 		// Apply contextual filter to modify parameters
 		$params = $this->apply_contextual_filters(
-			'arraypress_s3_get_object_models_params',
+			'shotcowboystyle_s3_get_object_models_params',
 			[
-				'bucket'             => $bucket,
-				'max_keys'           => $max_keys,
-				'prefix'             => $prefix,
-				'delimiter'          => $delimiter,
+				'bucket' => $bucket,
+				'max_keys' => $max_keys,
+				'prefix' => $prefix,
+				'delimiter' => $delimiter,
 				'continuation_token' => $continuation_token,
-				'use_cache'          => $use_cache,
+				'use_cache' => $use_cache,
 			],
 			$bucket,
-			$prefix
+			$prefix,
 		);
 
 		// Get regular object response
@@ -153,7 +161,7 @@ trait Files {
 			$params['prefix'],
 			$params['delimiter'],
 			$params['continuation_token'],
-			$params['use_cache']
+			$params['use_cache'],
 		);
 
 		if ( ! ( $response instanceof ObjectsResponse ) ) {
@@ -167,34 +175,34 @@ trait Files {
 			}
 
 			return new ErrorResponse(
-				__( 'Unable to retrieve objects.', 'arraypress' ),
+				__('Unable to retrieve objects.', 'shotcowboystyle'),
 				'object_retrieval_failed',
-				400
+				400,
 			);
 		}
 
 		// Transform data
 		$data = [
-			'objects'            => $response->to_object_models(),
-			'prefixes'           => $response->to_prefix_models(),
-			'truncated'          => $response->is_truncated(),
+			'objects' => $response->to_object_models(),
+			'prefixes' => $response->to_prefix_models(),
+			'truncated' => $response->is_truncated(),
 			'continuation_token' => $response->get_continuation_token(),
-			'response_object'    => $response,
+			'response_object' => $response,
 		];
 
 		// Apply contextual filter to final response
 		$success_response = new SuccessResponse(
-			__( 'Object models retrieved successfully', 'arraypress' ),
+			__('Object models retrieved successfully', 'shotcowboystyle'),
 			200,
-			$data
+			$data,
 		);
 
 		return $this->apply_contextual_filters(
-			'arraypress_s3_get_object_models_response',
+			'shotcowboystyle_s3_get_object_models_response',
 			$success_response,
 			$bucket,
 			$prefix,
-			$max_keys
+			$max_keys,
 		);
 	}
 }

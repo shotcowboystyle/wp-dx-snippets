@@ -5,22 +5,22 @@
  * Handles CORS configuration operations for the S3 Client with caching,
  * contextual filters, and convenience methods.
  *
- * @package     ArrayPress\S3\Traits\Client
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits\Client
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Client;
+namespace Shotcowboystyle\S3\Traits\Client;
 
-use ArrayPress\S3\Interfaces\Response as ResponseInterface;
-use ArrayPress\S3\Responses\SuccessResponse;
-use ArrayPress\S3\Responses\ErrorResponse;
-use ArrayPress\S3\Cors\Analysis;
-use ArrayPress\S3\Cors\Rules;
+use Shotcowboystyle\S3\Interfaces\Response as ResponseInterface;
+use Shotcowboystyle\S3\Responses\SuccessResponse;
+use Shotcowboystyle\S3\Responses\ErrorResponse;
+use Shotcowboystyle\S3\Cors\Analysis;
+use Shotcowboystyle\S3\Cors\Rules;
 
 /**
  * Trait Cors
@@ -37,53 +37,62 @@ trait Cors {
 	 *
 	 * @return ResponseInterface Response with CORS configuration
 	 */
-	public function get_cors_configuration( string $bucket, bool $use_cache = true ): ResponseInterface {
+	public function get_cors_configuration(
+		string $bucket,
+		bool $use_cache = true,
+	): ResponseInterface {
 		// Apply contextual filter to modify request parameters
 		$params = $this->apply_contextual_filters(
-			'arraypress_s3_get_cors_configuration_params',
+			'shotcowboystyle_s3_get_cors_configuration_params',
 			[
-				'bucket'    => $bucket,
+				'bucket' => $bucket,
 				'use_cache' => $use_cache,
 			],
-			$bucket
+			$bucket,
 		);
 
-		$bucket    = $params['bucket'];
+		$bucket = $params['bucket'];
 		$use_cache = $params['use_cache'];
 
-		if ( empty( $bucket ) ) {
+		if ( empty($bucket) ) {
 			return new ErrorResponse(
-				__( 'Bucket name is required', 'arraypress' ),
+				__('Bucket name is required', 'shotcowboystyle'),
 				'invalid_parameters',
-				400
+				400,
 			);
 		}
 
 		// Check cache if enabled
 		if ( $use_cache && $this->cache->is_enabled() ) {
-			$cache_key = $this->cache->key( 'cors_config', [ 'bucket' => $bucket ] );
-			$cached    = $this->cache->get( $cache_key );
+			$cache_key = $this->cache->key('cors_config', [
+				'bucket' => $bucket,
+			]);
+			$cached = $this->cache->get($cache_key);
 			if ( $cached !== false ) {
 				return $cached;
 			}
 		}
 
 		// Use signer to get CORS configuration
-		$result = $this->api->get_cors_configuration( $bucket );
+		$result = $this->api->get_cors_configuration($bucket);
 
 		// Debug logging if enabled
-		$this->debug( 'Client: Raw result from signer for CORS get:', $result );
+		$this->debug('Client: Raw result from signer for CORS get:', $result);
 
 		// Cache the result if successful
-		if ( $use_cache && $this->cache->is_enabled() && $result->is_successful() ) {
-			$this->cache->set( $cache_key, $result );
+		if (
+			$use_cache &&
+			$this->cache->is_enabled() &&
+			$result->is_successful()
+		) {
+			$this->cache->set($cache_key, $result);
 		}
 
 		// Apply contextual filter to final response
 		return $this->apply_contextual_filters(
-			'arraypress_s3_get_cors_configuration_response',
+			'shotcowboystyle_s3_get_cors_configuration_response',
 			$result,
-			$bucket
+			$bucket,
 		);
 	}
 
@@ -96,52 +105,63 @@ trait Cors {
 	 *
 	 * @return ResponseInterface Response
 	 */
-	public function set_cors_configuration( string $bucket, array $cors_rules, bool $clear_cache = true ): ResponseInterface {
+	public function set_cors_configuration(
+		string $bucket,
+		array $cors_rules,
+		bool $clear_cache = true,
+	): ResponseInterface {
 		// Apply contextual filter to modify parameters and allow preventing changes
 		$params = $this->apply_contextual_filters(
-			'arraypress_s3_set_cors_configuration_params',
+			'shotcowboystyle_s3_set_cors_configuration_params',
 			[
-				'bucket'      => $bucket,
-				'cors_rules'  => $cors_rules,
+				'bucket' => $bucket,
+				'cors_rules' => $cors_rules,
 				'clear_cache' => $clear_cache,
-				'proceed'     => true,
+				'proceed' => true,
 			],
-			$bucket
+			$bucket,
 		);
 
 		// Check if operation should proceed
 		if ( ! $params['proceed'] ) {
 			return new ErrorResponse(
-				__( 'CORS configuration update was prevented by filter', 'arraypress' ),
+				__(
+					'CORS configuration update was prevented by filter',
+					'shotcowboystyle',
+				),
 				'update_prevented',
 				403,
 				[
 					'bucket' => $bucket,
-				]
+				],
 			);
 		}
 
-		$bucket      = $params['bucket'];
-		$cors_rules  = $params['cors_rules'];
+		$bucket = $params['bucket'];
+		$cors_rules = $params['cors_rules'];
 		$clear_cache = $params['clear_cache'];
 
 		// Use signer to set CORS configuration
-		$result = $this->api->set_cors_configuration( $bucket, $cors_rules );
+		$result = $this->api->set_cors_configuration($bucket, $cors_rules);
 
 		// Debug logging if enabled
-		$this->debug( 'Client: Raw result from signer for CORS set:', $result );
+		$this->debug('Client: Raw result from signer for CORS set:', $result);
 
 		// Clear cache if successful and requested
-		if ( $clear_cache && $this->cache->is_enabled() && $result->is_successful() ) {
-			$this->clear_cors_cache( $bucket );
+		if (
+			$clear_cache &&
+			$this->cache->is_enabled() &&
+			$result->is_successful()
+		) {
+			$this->clear_cors_cache($bucket);
 		}
 
 		// Apply contextual filter to final response
 		return $this->apply_contextual_filters(
-			'arraypress_s3_set_cors_configuration_response',
+			'shotcowboystyle_s3_set_cors_configuration_response',
 			$result,
 			$bucket,
-			$cors_rules
+			$cors_rules,
 		);
 	}
 
@@ -153,49 +173,62 @@ trait Cors {
 	 *
 	 * @return ResponseInterface Response
 	 */
-	public function delete_cors_configuration( string $bucket, bool $clear_cache = true ): ResponseInterface {
+	public function delete_cors_configuration(
+		string $bucket,
+		bool $clear_cache = true,
+	): ResponseInterface {
 		// Apply contextual filter to modify parameters and allow preventing deletion
 		$params = $this->apply_contextual_filters(
-			'arraypress_s3_delete_cors_configuration_params',
+			'shotcowboystyle_s3_delete_cors_configuration_params',
 			[
-				'bucket'      => $bucket,
+				'bucket' => $bucket,
 				'clear_cache' => $clear_cache,
-				'proceed'     => true,
+				'proceed' => true,
 			],
-			$bucket
+			$bucket,
 		);
 
 		// Check if deletion should proceed
 		if ( ! $params['proceed'] ) {
 			return new ErrorResponse(
-				__( 'CORS configuration deletion was prevented by filter', 'arraypress' ),
+				__(
+					'CORS configuration deletion was prevented by filter',
+					'shotcowboystyle',
+				),
 				'deletion_prevented',
 				403,
 				[
 					'bucket' => $bucket,
-				]
+				],
 			);
 		}
 
-		$bucket      = $params['bucket'];
+		$bucket = $params['bucket'];
 		$clear_cache = $params['clear_cache'];
 
 		// Use signer to delete CORS configuration
-		$result = $this->api->delete_cors_configuration( $bucket );
+		$result = $this->api->delete_cors_configuration($bucket);
 
 		// Debug logging if enabled
-		$this->debug( 'Client: Raw result from signer for CORS delete:', $result );
+		$this->debug(
+			'Client: Raw result from signer for CORS delete:',
+			$result,
+		);
 
 		// Clear cache if successful and requested
-		if ( $clear_cache && $this->cache->is_enabled() && $result->is_successful() ) {
-			$this->clear_cors_cache( $bucket );
+		if (
+			$clear_cache &&
+			$this->cache->is_enabled() &&
+			$result->is_successful()
+		) {
+			$this->clear_cors_cache($bucket);
 		}
 
 		// Apply contextual filter to final response
 		return $this->apply_contextual_filters(
-			'arraypress_s3_delete_cors_configuration_response',
+			'shotcowboystyle_s3_delete_cors_configuration_response',
 			$result,
-			$bucket
+			$bucket,
 		);
 	}
 
@@ -208,28 +241,50 @@ trait Cors {
 	 *
 	 * @return ResponseInterface Upload capability.
 	 */
-	public function cors_allows_upload( string $bucket, string $origin = '*', bool $use_cache = true ): ResponseInterface {
-		$cors = $this->get_cors_configuration( $bucket, $use_cache );
+	public function cors_allows_upload(
+		string $bucket,
+		string $origin = '*',
+		bool $use_cache = true,
+	): ResponseInterface {
+		$cors = $this->get_cors_configuration($bucket, $use_cache);
 
 		if ( ! $cors->is_successful() ) {
 			return $cors;
 		}
 
 		$result = $this->apply_contextual_filters(
-			'arraypress_s3_cors_upload_check_result',
-			[ 'bucket' => $bucket ] + Analysis::allows_upload( $cors->get_data()['cors_rules'] ?? [], $origin ),
+			'shotcowboystyle_s3_cors_upload_check_result',
+			[ 'bucket' => $bucket ] +
+				Analysis::allows_upload(
+					$cors->get_data()['cors_rules'] ?? [],
+					$origin,
+				),
 			$bucket,
-			$origin
+			$origin,
 		);
 
 		return new SuccessResponse(
 			$result['allows_upload']
-				/* translators: %1$s: origin, %2$s: bucket name */
-				? sprintf( __( 'CORS allows uploads from "%1$s" to bucket "%2$s"', 'arraypress' ), $origin, $bucket )
-				/* translators: %1$s: origin, %2$s: bucket name */
-				: sprintf( __( 'CORS does not allow uploads from "%1$s" to bucket "%2$s"', 'arraypress' ), $origin, $bucket ),
+				? sprintf(
+					/* translators: %1$s: origin, %2$s: bucket name */
+					__(
+						'CORS allows uploads from "%1$s" to bucket "%2$s"',
+						'shotcowboystyle',
+					),
+					$origin,
+					$bucket,
+				)
+				: sprintf(
+					/* translators: %1$s: origin, %2$s: bucket name */
+					__(
+						'CORS does not allow uploads from "%1$s" to bucket "%2$s"',
+						'shotcowboystyle',
+					),
+					$origin,
+					$bucket,
+				),
 			200,
-			$result
+			$result,
 		);
 	}
 
@@ -242,21 +297,29 @@ trait Cors {
 	 *
 	 * @return array CORS rules.
 	 */
-	public function generate_cors_rules( string $scenario = 'public_read', array $origins = [ '*' ], array $extra = [] ): array {
+	public function generate_cors_rules(
+		string $scenario = 'public_read',
+		array $origins = [ '*' ],
+		array $extra = [],
+	): array {
 		$params = $this->apply_contextual_filters(
-			'arraypress_s3_generate_cors_rules_params',
+			'shotcowboystyle_s3_generate_cors_rules_params',
 			[
 				'scenario' => $scenario,
 				'origins' => $origins,
 				'extra_config' => $extra,
-			]
+			],
 		);
 
 		return $this->apply_contextual_filters(
-			'arraypress_s3_generate_cors_rules_result',
-			Rules::generate( $params['scenario'], $params['origins'], $params['extra_config'] ),
+			'shotcowboystyle_s3_generate_cors_rules_result',
+			Rules::generate(
+				$params['scenario'],
+				$params['origins'],
+				$params['extra_config'],
+			),
 			$params['scenario'],
-			$params['origins']
+			$params['origins'],
 		);
 	}
 
@@ -276,12 +339,19 @@ trait Cors {
 		string $scenario = 'public_read',
 		array $origins = [ '*' ],
 		array $extra_config = [],
-		bool $clear_cache = true
+		bool $clear_cache = true,
 	): ResponseInterface {
+		$cors_rules = $this->generate_cors_rules(
+			$scenario,
+			$origins,
+			$extra_config,
+		);
 
-		$cors_rules = $this->generate_cors_rules( $scenario, $origins, $extra_config );
-
-		return $this->set_cors_configuration( $bucket, $cors_rules, $clear_cache );
+		return $this->set_cors_configuration(
+			$bucket,
+			$cors_rules,
+			$clear_cache,
+		);
 	}
 
 	/**
@@ -292,27 +362,36 @@ trait Cors {
 	 *
 	 * @return ResponseInterface Analysis.
 	 */
-	public function analyze_cors_configuration( string $bucket, bool $use_cache = true ): ResponseInterface {
-		$cors = $this->get_cors_configuration( $bucket, $use_cache );
+	public function analyze_cors_configuration(
+		string $bucket,
+		bool $use_cache = true,
+	): ResponseInterface {
+		$cors = $this->get_cors_configuration($bucket, $use_cache);
 
 		if ( ! $cors->is_successful() ) {
 			return $cors;
 		}
 
 		$analysis = $this->apply_contextual_filters(
-			'arraypress_s3_cors_analysis_result',
-			[ 'bucket' => $bucket ] + Analysis::describe( $cors->get_data()['cors_rules'] ?? [] ),
-			$bucket
+			'shotcowboystyle_s3_cors_analysis_result',
+			[ 'bucket' => $bucket ] +
+				Analysis::describe($cors->get_data()['cors_rules'] ?? []),
+			$bucket,
 		);
 
 		return new SuccessResponse(
-			/* translators: %1$s: bucket name */
-			sprintf( __( 'CORS analysis completed for bucket "%s"', 'arraypress' ), $bucket ),
+			sprintf(
+				/* translators: %1$s: bucket name */
+				__(
+					'CORS analysis completed for bucket "%s"',
+					'shotcowboystyle',
+				),
+				$bucket,
+			),
 			200,
-			$analysis
+			$analysis,
 		);
 	}
-
 
 	/**
 	 * Clear CORS-related cache for a bucket
@@ -326,8 +405,8 @@ trait Cors {
 			return false;
 		}
 
-		$cache_key = $this->cache->key( 'cors_config', [ 'bucket' => $bucket ] );
+		$cache_key = $this->cache->key('cors_config', [ 'bucket' => $bucket ]);
 
-		return $this->cache->forget( $cache_key );
+		return $this->cache->forget($cache_key);
 	}
 }

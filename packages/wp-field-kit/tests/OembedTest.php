@@ -108,7 +108,7 @@ final class OembedTest extends TestCase {
 	public function test_the_url_is_encoded(): void {
 		$script = (string) file_get_contents( dirname( __DIR__ ) . '/assets/js/field-kit.js' );
 
-		$this->assertStringContainsString( 'encodeURIComponent( url )', $script );
+		$this->assertMatchesRegularExpression( '/encodeURIComponent\(\s*url\s*\)/', $script );
 	}
 
 	/**

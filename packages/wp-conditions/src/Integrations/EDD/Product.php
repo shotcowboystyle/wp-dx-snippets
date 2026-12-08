@@ -4,20 +4,20 @@
  *
  * Provides product-related utilities for EDD conditions.
  *
- * @package     ArrayPress\Conditions\Helpers\EDD
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Helpers\EDD
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\EDD;
+namespace Shotcowboystyle\Conditions\Integrations\EDD;
 
-use ArrayPress\Conditions\Helpers\DateTime;
-use ArrayPress\Conditions\Helpers\Parse;
-use ArrayPress\Conditions\Helpers\Post;
+use Shotcowboystyle\Conditions\Helpers\DateTime;
+use Shotcowboystyle\Conditions\Helpers\Parse;
+use Shotcowboystyle\Conditions\Helpers\Post;
 use WP_Post;
 
 /**
@@ -35,7 +35,7 @@ class Product {
 	 * @return array Normalized args with post_id set.
 	 */
 	private static function normalize_args( array $args ): array {
-		if ( isset( $args['product_id'] ) && ! isset( $args['post_id'] ) ) {
+		if ( isset($args['product_id']) && ! isset($args['post_id']) ) {
 			$args['post_id'] = $args['product_id'];
 		}
 
@@ -54,7 +54,7 @@ class Product {
 	 * @return WP_Post|null
 	 */
 	public static function get( array $args ): ?WP_Post {
-		return Post::get( self::normalize_args( $args ) );
+		return Post::get(self::normalize_args($args));
 	}
 
 	/**
@@ -65,7 +65,7 @@ class Product {
 	 * @return int
 	 */
 	public static function get_id( array $args ): int {
-		return (int) ( $args['product_id'] ?? $args['post_id'] ?? 0 );
+		return (int) ( $args['product_id'] ?? ( $args['post_id'] ?? 0 ) );
 	}
 
 	/**
@@ -76,7 +76,7 @@ class Product {
 	 * @return int
 	 */
 	public static function get_author( array $args ): int {
-		return Post::get_author( self::normalize_args( $args ) );
+		return Post::get_author(self::normalize_args($args));
 	}
 
 	/**
@@ -87,7 +87,7 @@ class Product {
 	 * @return string
 	 */
 	public static function get_status( array $args ): string {
-		return Post::get_status( self::normalize_args( $args ) );
+		return Post::get_status(self::normalize_args($args));
 	}
 
 	/**
@@ -98,7 +98,7 @@ class Product {
 	 * @return int
 	 */
 	public static function get_age( array $args ): int {
-		return Post::get_age( self::normalize_args( $args ) );
+		return Post::get_age(self::normalize_args($args));
 	}
 
 	/**
@@ -110,7 +110,7 @@ class Product {
 	 * @return array<int>
 	 */
 	public static function get_terms( array $args, string $taxonomy ): array {
-		return Post::get_terms( self::normalize_args( $args ), $taxonomy );
+		return Post::get_terms(self::normalize_args($args), $taxonomy);
 	}
 
 	/**
@@ -121,7 +121,7 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_featured_image( array $args ): bool {
-		return Post::has_featured_image( self::normalize_args( $args ) );
+		return Post::has_featured_image(self::normalize_args($args));
 	}
 
 	/**
@@ -132,7 +132,7 @@ class Product {
 	 * @return int
 	 */
 	public static function get_word_count( array $args ): int {
-		return Post::get_word_count( self::normalize_args( $args ) );
+		return Post::get_word_count(self::normalize_args($args));
 	}
 
 	/**
@@ -143,7 +143,7 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_excerpt( array $args ): bool {
-		return Post::has_excerpt( self::normalize_args( $args ) );
+		return Post::has_excerpt(self::normalize_args($args));
 	}
 
 	/**
@@ -155,7 +155,7 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_shortcode( array $args, ?string $user_value ): bool {
-		return Post::has_shortcode( self::normalize_args( $args ), $user_value );
+		return Post::has_shortcode(self::normalize_args($args), $user_value);
 	}
 
 	/**
@@ -167,7 +167,7 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_block( array $args, ?string $user_value ): bool {
-		return Post::has_block( self::normalize_args( $args ), $user_value );
+		return Post::has_block(self::normalize_args($args), $user_value);
 	}
 
 	/**
@@ -178,8 +178,11 @@ class Product {
 	 *
 	 * @return string
 	 */
-	public static function get_meta_text( array $args, ?string $user_value ): string {
-		return Post::get_meta_text( self::normalize_args( $args ), $user_value );
+	public static function get_meta_text(
+		array $args,
+		?string $user_value,
+	): string {
+		return Post::get_meta_text(self::normalize_args($args), $user_value);
 	}
 
 	/**
@@ -190,8 +193,11 @@ class Product {
 	 *
 	 * @return float
 	 */
-	public static function get_meta_number( array $args, ?string $user_value ): float {
-		return Post::get_meta_number( self::normalize_args( $args ), $user_value );
+	public static function get_meta_number(
+		array $args,
+		?string $user_value,
+	): float {
+		return Post::get_meta_number(self::normalize_args($args), $user_value);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -206,14 +212,14 @@ class Product {
 	 * @return string
 	 */
 	public static function get_type( array $args ): string {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_download_type' ) ) {
+		if ( ! $product_id || ! function_exists('edd_get_download_type') ) {
 			return '';
 		}
 
 		// EDD answers false for a missing download, and false is not a string.
-		return (string) ( edd_get_download_type( $product_id ) ?: '' );
+		return (string) ( edd_get_download_type($product_id) ?: '' );
 	}
 
 	/**
@@ -224,13 +230,13 @@ class Product {
 	 * @return float
 	 */
 	public static function get_price( array $args ): float {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_download_price' ) ) {
+		if ( ! $product_id || ! function_exists('edd_get_download_price') ) {
 			return 0.0;
 		}
 
-		return (float) edd_get_download_price( $product_id );
+		return (float) edd_get_download_price($product_id);
 	}
 
 	/**
@@ -241,13 +247,13 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_variable_prices( array $args ): bool {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_has_variable_prices' ) ) {
+		if ( ! $product_id || ! function_exists('edd_has_variable_prices') ) {
 			return false;
 		}
 
-		return edd_has_variable_prices( $product_id );
+		return edd_has_variable_prices($product_id);
 	}
 
 	/**
@@ -258,15 +264,15 @@ class Product {
 	 * @return int
 	 */
 	public static function get_price_option_count( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_variable_prices' ) ) {
+		if ( ! $product_id || ! function_exists('edd_get_variable_prices') ) {
 			return 0;
 		}
 
-		$prices = edd_get_variable_prices( $product_id );
+		$prices = edd_get_variable_prices($product_id);
 
-		return is_array( $prices ) ? count( $prices ) : 0;
+		return is_array($prices) ? count($prices) : 0;
 	}
 
 	/**
@@ -277,13 +283,13 @@ class Product {
 	 * @return bool
 	 */
 	public static function is_free( array $args ): bool {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_is_free_download' ) ) {
+		if ( ! $product_id || ! function_exists('edd_is_free_download') ) {
 			return false;
 		}
 
-		return edd_is_free_download( $product_id );
+		return edd_is_free_download($product_id);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -298,13 +304,13 @@ class Product {
 	 * @return bool
 	 */
 	public static function is_bundle( array $args ): bool {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_is_bundled_product' ) ) {
+		if ( ! $product_id || ! function_exists('edd_is_bundled_product') ) {
 			return false;
 		}
 
-		return edd_is_bundled_product( $product_id );
+		return edd_is_bundled_product($product_id);
 	}
 
 	/**
@@ -315,15 +321,15 @@ class Product {
 	 * @return int
 	 */
 	public static function get_bundle_count( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_bundled_products' ) ) {
+		if ( ! $product_id || ! function_exists('edd_get_bundled_products') ) {
 			return 0;
 		}
 
-		$bundled = edd_get_bundled_products( $product_id );
+		$bundled = edd_get_bundled_products($product_id);
 
-		return is_array( $bundled ) ? count( $bundled ) : 0;
+		return is_array($bundled) ? count($bundled) : 0;
 	}
 
 	/** -------------------------------------------------------------------------
@@ -338,15 +344,15 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_notes( array $args ): bool {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_product_notes' ) ) {
+		if ( ! $product_id || ! function_exists('edd_get_product_notes') ) {
 			return false;
 		}
 
-		$notes = edd_get_product_notes( $product_id );
+		$notes = edd_get_product_notes($product_id);
 
-		return ! empty( $notes );
+		return ! empty($notes);
 	}
 
 	/**
@@ -357,15 +363,15 @@ class Product {
 	 * @return int
 	 */
 	public static function get_file_count( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_download_files' ) ) {
+		if ( ! $product_id || ! function_exists('edd_get_download_files') ) {
 			return 0;
 		}
 
-		$files = edd_get_download_files( $product_id );
+		$files = edd_get_download_files($product_id);
 
-		return is_array( $files ) ? count( $files ) : 0;
+		return is_array($files) ? count($files) : 0;
 	}
 
 	/**
@@ -376,7 +382,7 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_files( array $args ): bool {
-		return self::get_file_count( $args ) > 0;
+		return self::get_file_count($args) > 0;
 	}
 
 	/**
@@ -387,13 +393,13 @@ class Product {
 	 * @return int
 	 */
 	public static function get_download_limit( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_file_download_limit' ) ) {
+		if ( ! $product_id || ! function_exists('edd_get_file_download_limit') ) {
 			return 0;
 		}
 
-		return (int) edd_get_file_download_limit( $product_id );
+		return (int) edd_get_file_download_limit($product_id);
 	}
 
 	/**
@@ -404,7 +410,7 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_download_limit( array $args ): bool {
-		return self::get_download_limit( $args ) > 0;
+		return self::get_download_limit($args) > 0;
 	}
 
 	/** -------------------------------------------------------------------------
@@ -419,13 +425,13 @@ class Product {
 	 * @return int
 	 */
 	public static function get_sales( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_download_sales_stats' ) ) {
+		if ( ! $product_id || ! function_exists('edd_get_download_sales_stats') ) {
 			return 0;
 		}
 
-		return (int) edd_get_download_sales_stats( $product_id );
+		return (int) edd_get_download_sales_stats($product_id);
 	}
 
 	/**
@@ -436,13 +442,16 @@ class Product {
 	 * @return float
 	 */
 	public static function get_earnings( array $args ): float {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_download_earnings_stats' ) ) {
+		if (
+			! $product_id ||
+			! function_exists('edd_get_download_earnings_stats')
+		) {
 			return 0.0;
 		}
 
-		return (float) edd_get_download_earnings_stats( $product_id );
+		return (float) edd_get_download_earnings_stats($product_id);
 	}
 
 	/**
@@ -453,15 +462,15 @@ class Product {
 	 * @return int
 	 */
 	public static function get_sales_in_period( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
 		if ( ! $product_id ) {
 			return 0;
 		}
 
-		$parsed = Parse::number_unit( $args );
+		$parsed = Parse::number_unit($args);
 
-		return Stats::get_product_sales( $product_id, null, $parsed['unit'] );
+		return Stats::get_product_sales($product_id, null, $parsed['unit']);
 	}
 
 	/**
@@ -472,15 +481,15 @@ class Product {
 	 * @return float
 	 */
 	public static function get_earnings_in_period( array $args ): float {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
 		if ( ! $product_id ) {
 			return 0.0;
 		}
 
-		$parsed = Parse::number_unit( $args );
+		$parsed = Parse::number_unit($args);
 
-		return Stats::get_product_earnings( $product_id, null, $parsed['unit'] );
+		return Stats::get_product_earnings($product_id, null, $parsed['unit']);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -495,7 +504,7 @@ class Product {
 	 * @return array<int>
 	 */
 	public static function get_categories( array $args ): array {
-		return self::get_terms( $args, 'download_category' );
+		return self::get_terms($args, 'download_category');
 	}
 
 	/**
@@ -506,7 +515,7 @@ class Product {
 	 * @return array<int>
 	 */
 	public static function get_tags( array $args ): array {
-		return self::get_terms( $args, 'download_tag' );
+		return self::get_terms($args, 'download_tag');
 	}
 
 	/** -------------------------------------------------------------------------
@@ -521,13 +530,13 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_licensing( array $args ): bool {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! class_exists( 'EDD_SL_Download' ) ) {
+		if ( ! $product_id || ! class_exists('EDD_SL_Download') ) {
 			return false;
 		}
 
-		$download = new \EDD_SL_Download( $product_id );
+		$download = new \EDD_SL_Download($product_id);
 
 		return $download->licensing_enabled();
 	}
@@ -540,13 +549,13 @@ class Product {
 	 * @return int
 	 */
 	public static function get_license_limit( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! class_exists( 'EDD_SL_Download' ) ) {
+		if ( ! $product_id || ! class_exists('EDD_SL_Download') ) {
 			return 0;
 		}
 
-		$download = new \EDD_SL_Download( $product_id );
+		$download = new \EDD_SL_Download($product_id);
 
 		return (int) $download->get_activation_limit();
 	}
@@ -559,7 +568,7 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_license_limit( array $args ): bool {
-		return self::get_license_limit( $args ) > 0;
+		return self::get_license_limit($args) > 0;
 	}
 
 	/**
@@ -570,13 +579,13 @@ class Product {
 	 * @return bool
 	 */
 	public static function is_lifetime_license( array $args ): bool {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! class_exists( 'EDD_SL_Download' ) ) {
+		if ( ! $product_id || ! class_exists('EDD_SL_Download') ) {
 			return false;
 		}
 
-		$download = new \EDD_SL_Download( $product_id );
+		$download = new \EDD_SL_Download($product_id);
 
 		return $download->is_lifetime();
 	}
@@ -589,13 +598,13 @@ class Product {
 	 * @return int The expiration length number (e.g., 1 for "1 year").
 	 */
 	public static function get_license_exp_length( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! class_exists( 'EDD_SL_Download' ) ) {
+		if ( ! $product_id || ! class_exists('EDD_SL_Download') ) {
 			return 0;
 		}
 
-		$download = new \EDD_SL_Download( $product_id );
+		$download = new \EDD_SL_Download($product_id);
 
 		return (int) $download->get_expiration_length();
 	}
@@ -608,13 +617,13 @@ class Product {
 	 * @return string The expiration unit (years, months, weeks, days).
 	 */
 	public static function get_license_exp_unit( array $args ): string {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! class_exists( 'EDD_SL_Download' ) ) {
+		if ( ! $product_id || ! class_exists('EDD_SL_Download') ) {
 			return '';
 		}
 
-		$download = new \EDD_SL_Download( $product_id );
+		$download = new \EDD_SL_Download($product_id);
 
 		return (string) $download->get_expiration_unit();
 	}
@@ -627,13 +636,13 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_beta( array $args ): bool {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! class_exists( 'EDD_SL_Download' ) ) {
+		if ( ! $product_id || ! class_exists('EDD_SL_Download') ) {
 			return false;
 		}
 
-		$download = new \EDD_SL_Download( $product_id );
+		$download = new \EDD_SL_Download($product_id);
 
 		return $download->has_beta();
 	}
@@ -646,13 +655,13 @@ class Product {
 	 * @return string
 	 */
 	public static function get_version( array $args ): string {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! class_exists( 'EDD_SL_Download' ) ) {
+		if ( ! $product_id || ! class_exists('EDD_SL_Download') ) {
 			return '';
 		}
 
-		$download = new \EDD_SL_Download( $product_id );
+		$download = new \EDD_SL_Download($product_id);
 
 		return (string) $download->get_version();
 	}
@@ -669,13 +678,13 @@ class Product {
 	 * @return bool
 	 */
 	public static function is_recurring( array $args ): bool {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_recurring' ) ) {
+		if ( ! $product_id || ! function_exists('edd_recurring') ) {
 			return false;
 		}
 
-		return edd_recurring()->is_recurring( $product_id );
+		return edd_recurring()->is_recurring($product_id);
 	}
 
 	/**
@@ -686,13 +695,13 @@ class Product {
 	 * @return string The billing period (day, week, month, quarter, semi-year, year).
 	 */
 	public static function get_billing_period( array $args ): string {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_recurring' ) ) {
+		if ( ! $product_id || ! function_exists('edd_recurring') ) {
 			return '';
 		}
 
-		return (string) edd_recurring()->get_period_single( $product_id );
+		return (string) edd_recurring()->get_period_single($product_id);
 	}
 
 	/**
@@ -703,13 +712,13 @@ class Product {
 	 * @return int 0 for unlimited, otherwise the number of times.
 	 */
 	public static function get_billing_times( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_recurring' ) ) {
+		if ( ! $product_id || ! function_exists('edd_recurring') ) {
 			return 0;
 		}
 
-		return (int) edd_recurring()->get_times_single( $product_id );
+		return (int) edd_recurring()->get_times_single($product_id);
 	}
 
 	/**
@@ -720,13 +729,13 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_free_trial( array $args ): bool {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_recurring' ) ) {
+		if ( ! $product_id || ! function_exists('edd_recurring') ) {
 			return false;
 		}
 
-		return edd_recurring()->has_free_trial( $product_id );
+		return edd_recurring()->has_free_trial($product_id);
 	}
 
 	/**
@@ -737,15 +746,15 @@ class Product {
 	 * @return int The trial period quantity (e.g., 14 for "14 days").
 	 */
 	public static function get_trial_quantity( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_recurring' ) ) {
+		if ( ! $product_id || ! function_exists('edd_recurring') ) {
 			return 0;
 		}
 
-		$trial = edd_recurring()->get_trial_period( $product_id );
+		$trial = edd_recurring()->get_trial_period($product_id);
 
-		if ( empty( $trial ) || ! is_array( $trial ) ) {
+		if ( empty($trial) || ! is_array($trial) ) {
 			return 0;
 		}
 
@@ -760,15 +769,15 @@ class Product {
 	 * @return string The trial period unit (day, week, month, year).
 	 */
 	public static function get_trial_unit( array $args ): string {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_recurring' ) ) {
+		if ( ! $product_id || ! function_exists('edd_recurring') ) {
 			return '';
 		}
 
-		$trial = edd_recurring()->get_trial_period( $product_id );
+		$trial = edd_recurring()->get_trial_period($product_id);
 
-		if ( empty( $trial ) || ! is_array( $trial ) ) {
+		if ( empty($trial) || ! is_array($trial) ) {
 			return '';
 		}
 
@@ -783,7 +792,7 @@ class Product {
 	 * @return bool
 	 */
 	public static function has_signup_fee( array $args ): bool {
-		return self::get_signup_fee( $args ) > 0;
+		return self::get_signup_fee($args) > 0;
 	}
 
 	/**
@@ -794,13 +803,13 @@ class Product {
 	 * @return float
 	 */
 	public static function get_signup_fee( array $args ): float {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_recurring' ) ) {
+		if ( ! $product_id || ! function_exists('edd_recurring') ) {
 			return 0.0;
 		}
 
-		return (float) edd_recurring()->get_signup_fee_single( $product_id );
+		return (float) edd_recurring()->get_signup_fee_single($product_id);
 	}
 
 	/**
@@ -811,7 +820,7 @@ class Product {
 	 * @return string Y-m-d formatted date or empty string.
 	 */
 	public static function get_date_created( array $args ): string {
-		return Post::get_date_created( self::normalize_args( $args ) );
+		return Post::get_date_created(self::normalize_args($args));
 	}
 
 	/**
@@ -822,7 +831,7 @@ class Product {
 	 * @return string Y-m-d formatted date or empty string.
 	 */
 	public static function get_date_modified( array $args ): string {
-		return Post::get_date_modified( self::normalize_args( $args ) );
+		return Post::get_date_modified(self::normalize_args($args));
 	}
 
 	/** -------------------------------------------------------------------------
@@ -840,13 +849,13 @@ class Product {
 	 * @return string
 	 */
 	public static function get_sku( array $args ): string {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_download_sku' ) ) {
+		if ( ! $product_id || ! function_exists('edd_get_download_sku') ) {
 			return '';
 		}
 
-		$sku = (string) edd_get_download_sku( $product_id );
+		$sku = (string) edd_get_download_sku($product_id);
 
 		return '-' === $sku ? '' : $sku;
 	}
@@ -859,13 +868,16 @@ class Product {
 	 * @return int
 	 */
 	public static function get_refund_window( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_download_refund_window' ) ) {
+		if (
+			! $product_id ||
+			! function_exists('edd_get_download_refund_window')
+		) {
 			return 0;
 		}
 
-		return (int) edd_get_download_refund_window( $product_id );
+		return (int) edd_get_download_refund_window($product_id);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -880,15 +892,17 @@ class Product {
 	 * @return int[]
 	 */
 	public static function get_price_ids( array $args ): array {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
-		if ( ! $product_id || ! function_exists( 'edd_get_variable_prices' ) ) {
+		if ( ! $product_id || ! function_exists('edd_get_variable_prices') ) {
 			return [];
 		}
 
-		$prices = edd_get_variable_prices( $product_id );
+		$prices = edd_get_variable_prices($product_id);
 
-		return is_array( $prices ) ? array_map( 'intval', array_keys( $prices ) ) : [];
+		return is_array($prices)
+			? array_map('intval', array_keys($prices))
+			: [];
 	}
 
 	/**
@@ -902,17 +916,20 @@ class Product {
 	 * @return float
 	 */
 	public static function get_lowest_price( array $args ): float {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
 		if ( ! $product_id ) {
 			return 0.0;
 		}
 
-		if ( ! self::has_variable_prices( $args ) || ! function_exists( 'edd_get_lowest_price_option' ) ) {
-			return self::get_price( $args );
+		if (
+			! self::has_variable_prices($args) ||
+			! function_exists('edd_get_lowest_price_option')
+		) {
+			return self::get_price($args);
 		}
 
-		return (float) edd_get_lowest_price_option( $product_id );
+		return (float) edd_get_lowest_price_option($product_id);
 	}
 
 	/**
@@ -923,17 +940,20 @@ class Product {
 	 * @return float
 	 */
 	public static function get_highest_price( array $args ): float {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
 		if ( ! $product_id ) {
 			return 0.0;
 		}
 
-		if ( ! self::has_variable_prices( $args ) || ! function_exists( 'edd_get_highest_price_option' ) ) {
-			return self::get_price( $args );
+		if (
+			! self::has_variable_prices($args) ||
+			! function_exists('edd_get_highest_price_option')
+		) {
+			return self::get_price($args);
 		}
 
-		return (float) edd_get_highest_price_option( $product_id );
+		return (float) edd_get_highest_price_option($product_id);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -948,12 +968,15 @@ class Product {
 	 * @return int
 	 */
 	public static function get_file_downloads( array $args ): int {
-		$product_id = self::get_id( $args );
+		$product_id = self::get_id($args);
 
 		if ( ! $product_id ) {
 			return 0;
 		}
 
-		return Stats::get_file_download_count( $product_id, $args['_unit'] ?? 'this_month' );
+		return Stats::get_file_download_count(
+			$product_id,
+			$args['_unit'] ?? 'this_month',
+		);
 	}
 }

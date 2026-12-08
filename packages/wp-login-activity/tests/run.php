@@ -220,9 +220,34 @@ it( 'UserAgent::is_bot returns false on a real Chrome UA', function () {
 	assert_false( UserAgent::is_bot( $chrome ) );
 } );
 
-it( 'UserAgent::get_browser identifies Chrome', function () {
+it( 'UserAgent::browser identifies Chrome', function () {
 	$chrome = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36';
-	assert_contains( 'Chrome', (string) UserAgent::get_browser( $chrome ) );
+	assert_contains( 'Chrome', (string) UserAgent::browser( $chrome ) );
+} );
+
+// Logger and the Row model once called wp-user-agent-utils' pre-1.0 API
+// (get(), get_browser(), get_os() ...): a fatal on every login and on the
+// admin list. Exercise every call site against the real library.
+it( 'Logger::resolve_user_agent reads the request UA through the library', function () {
+	$logger = ( new ReflectionClass( \Shotcowboystyle\WP\LoginActivity\Tracking\Logger::class ) )
+		->newInstanceWithoutConstructor();
+	$resolve = new ReflectionMethod( $logger, 'resolve_user_agent' );
+
+	$_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0 (X11; Linux x86_64) Firefox/125.0';
+	assert_same( 'Mozilla/5.0 (X11; Linux x86_64) Firefox/125.0', $resolve->invoke( $logger ) );
+
+	unset( $_SERVER['HTTP_USER_AGENT'] );
+	assert_same( '', $resolve->invoke( $logger ) );
+} );
+
+it( 'every Row UA helper resolves against the library', function () {
+	$row = new \Shotcowboystyle\WP\LoginActivity\Database\Rows\Activity( (object) [
+		'user_agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36',
+	] );
+	assert_contains( 'Chrome', $row->get_browser() );
+	assert_true( $row->get_os() !== '', 'os' );
+	assert_same( 'desktop', $row->get_device_type() );
+	assert_contains( 'Chrome', $row->get_formatted_user_agent() );
 } );
 
 /* ============================================================
@@ -296,6 +321,57 @@ it( 'constructor coerces missing fields to typed defaults', function () {
 	assert_same( '', $row->ip_address );
 	assert_same( '', $row->country_code );
 	assert_same( 0, $row->is_new_country );
+} );
+
+/* ============================================================
+ * Exporter::csv_safe — CSV formula injection (OWASP)
+ * ============================================================ */
+
+it( 'csv_safe neutralises cells a spreadsheet would evaluate', function () {
+	$exporter = ( new ReflectionClass( \Shotcowboystyle\WP\LoginActivity\Admin\Exporter::class ) )
+		->newInstanceWithoutConstructor();
+	$csv_safe = new ReflectionMethod( $exporter, 'csv_safe' );
+
+	foreach ( [ '=HYPERLINK("x")', '+1', '-1', '@SUM(A1)', "\tx", "\rx" ] as $cell ) {
+		assert_same( "'" . $cell, $csv_safe->invoke( $exporter, $cell ), 'unescaped: ' . $cell );
+	}
+	foreach ( [ '', 'alice', '203.0.113.7', 'a=b' ] as $cell ) {
+		assert_same( $cell, $csv_safe->invoke( $exporter, $cell ), 'altered: ' . $cell );
+	}
+	assert_same( '42', $csv_safe->invoke( $exporter, 42 ) );
+} );
+
+/* ============================================================
+ * Admin\ListTable::get_hidden_columns
+ * ============================================================ */
+
+// ListTable called parent::get_hidden_columns(), which WP_List_Table does
+// not have: a fatal on the full activity screen. Core keeps the Screen
+// Options choice behind the global get_hidden_columns( $screen ).
+if ( ! class_exists( 'WP_List_Table' ) ) {
+	// Real signature surface only: no get_hidden_columns() method, like core.
+	class WP_List_Table {
+		protected $screen;
+		public function __construct( $args = [] ) {}
+	}
+}
+if ( ! function_exists( 'get_hidden_columns' ) ) {
+	function get_hidden_columns( $screen ) {
+		return $screen === 'wpla-screen' ? [ 'user_agent' ] : [];
+	}
+}
+
+it( 'ListTable reads hidden columns from Screen Options', function () {
+	$ref   = new ReflectionClass( \Shotcowboystyle\WP\LoginActivity\Admin\ListTable::class );
+	$table = $ref->newInstanceWithoutConstructor();
+
+	$screen = new ReflectionProperty( WP_List_Table::class, 'screen' );
+	$screen->setValue( $table, 'wpla-screen' );
+	assert_same( [ 'user_agent' ], $table->get_hidden_columns() );
+
+	$compact = new ReflectionProperty( $ref->getName(), 'compact' );
+	$compact->setValue( $table, true );
+	assert_same( [], $table->get_hidden_columns() );
 } );
 
 /* ============================================================

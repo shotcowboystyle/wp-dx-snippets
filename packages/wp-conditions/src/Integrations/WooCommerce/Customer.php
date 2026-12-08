@@ -6,21 +6,21 @@
  * checking out as a guest. A guest has no order history to speak of, which is
  * itself the signal several conditions are built on.
  *
- * @package     ArrayPress\Conditions\Integrations\WooCommerce
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Integrations\WooCommerce
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\WooCommerce;
+namespace Shotcowboystyle\Conditions\Integrations\WooCommerce;
 
-use ArrayPress\Conditions\Helpers\Request;
-use ArrayPress\Conditions\Helpers\Address;
-use ArrayPress\Conditions\Helpers\Parse;
-use ArrayPress\Conditions\Helpers\DateTime;
+use Shotcowboystyle\Conditions\Helpers\Request;
+use Shotcowboystyle\Conditions\Helpers\Address;
+use Shotcowboystyle\Conditions\Helpers\Parse;
+use Shotcowboystyle\Conditions\Helpers\DateTime;
 use WC_Customer;
 use WC_Order;
 
@@ -39,13 +39,15 @@ class Customer {
 	 * @since 1.0.0
 	 */
 	public static function get(): ?WC_Customer {
-		if ( ! function_exists( 'WC' ) ) {
+		if ( ! function_exists('WC') ) {
 			return null;
 		}
 
 		$wc = WC();
 
-		return isset( $wc->customer ) && $wc->customer instanceof WC_Customer ? $wc->customer : null;
+		return isset($wc->customer) && $wc->customer instanceof WC_Customer
+			? $wc->customer
+			: null;
 	}
 
 	/**
@@ -113,7 +115,7 @@ class Customer {
 	 * @return array|null
 	 */
 	private static function history_query( string $email = '' ): ?array {
-		if ( ! function_exists( 'wc_get_orders' ) ) {
+		if ( ! function_exists('wc_get_orders') ) {
 			return null;
 		}
 
@@ -127,13 +129,16 @@ class Customer {
 
 		$email = self::get_email();
 
-		if ( '' === $email || ( function_exists( 'email_exists' ) && email_exists( $email ) ) ) {
+		if (
+			'' === $email ||
+			( function_exists('email_exists') && email_exists($email) )
+		) {
 			return null;
 		}
 
 		return [
 			'billing_email' => $email,
-			'customer_id'   => 0,
+			'customer_id' => 0,
 		];
 	}
 
@@ -151,9 +156,14 @@ class Customer {
 			return [];
 		}
 
-		$orders = wc_get_orders( $query + $extra + [ 'limit' => -1 ] );
+		$orders = wc_get_orders($query + $extra + [ 'limit' => -1 ]);
 
-		return array_values( array_filter( (array) $orders, static fn( $order ) => $order instanceof WC_Order ) );
+		return array_values(
+			array_filter(
+				(array) $orders,
+				static fn( $order ) => $order instanceof WC_Order,
+			),
+		);
 	}
 
 	/**
@@ -169,19 +179,21 @@ class Customer {
 	 * @since 1.0.0
 	 */
 	public static function get_order_count( string $email = '' ): int {
-		$query = self::history_query( $email );
+		$query = self::history_query($email);
 
 		if ( null === $query ) {
 			return 0;
 		}
 
-		$orders = wc_get_orders( $query + [
-			'status' => self::PAID_STATUSES,
-			'limit'  => -1,
-			'return' => 'ids',
-		] );
+		$orders = wc_get_orders(
+			$query + [
+				'status' => self::PAID_STATUSES,
+				'limit' => -1,
+				'return' => 'ids',
+			],
+		);
 
-		return is_array( $orders ) ? count( $orders ) : 0;
+		return is_array($orders) ? count($orders) : 0;
 	}
 
 	/**
@@ -205,16 +217,18 @@ class Customer {
 	 * @since 1.0.0
 	 */
 	public static function get_total_spent( string $email = '' ): float {
-		$query = self::history_query( $email );
+		$query = self::history_query($email);
 
 		if ( null === $query ) {
 			return 0.0;
 		}
 
-		$orders = wc_get_orders( $query + [
-			'status' => self::PAID_STATUSES,
-			'limit'  => -1,
-		] );
+		$orders = wc_get_orders(
+			$query + [
+				'status' => self::PAID_STATUSES,
+				'limit' => -1,
+			],
+		);
 
 		$total = 0.0;
 
@@ -241,7 +255,7 @@ class Customer {
 			return 0.0;
 		}
 
-		return round( self::get_total_spent() / $count, 2 );
+		return round(self::get_total_spent() / $count, 2);
 	}
 
 	/**
@@ -255,7 +269,7 @@ class Customer {
 	 * @since 1.0.0
 	 */
 	public static function get_account_age_days(): int {
-		return self::get_account_age( [ '_unit' => 'day' ] );
+		return self::get_account_age([ '_unit' => 'day' ]);
 	}
 
 	/**
@@ -276,20 +290,23 @@ class Customer {
 			return 0;
 		}
 
-		$user = get_userdata( $user_id );
+		$user = get_userdata($user_id);
 
-		if ( ! $user || empty( $user->user_registered ) ) {
+		if ( ! $user || empty($user->user_registered) ) {
 			return 0;
 		}
 
 		// user_registered is stored in UTC.
-		$registered = strtotime( $user->user_registered . ' UTC' );
+		$registered = strtotime($user->user_registered . ' UTC');
 
 		if ( ! $registered ) {
 			return 0;
 		}
 
-		return DateTime::from_seconds( max( 0, time() - $registered ), Parse::number_unit( $args )['unit'] );
+		return DateTime::from_seconds(
+			max(0, time() - $registered),
+			Parse::number_unit($args)['unit'],
+		);
 	}
 
 	/**
@@ -306,9 +323,9 @@ class Customer {
 			return [];
 		}
 
-		$user = get_userdata( $user_id );
+		$user = get_userdata($user_id);
 
-		return $user ? array_map( 'strval', (array) $user->roles ) : [];
+		return $user ? array_map('strval', (array) $user->roles) : [];
 	}
 
 	/**
@@ -325,7 +342,7 @@ class Customer {
 			return false;
 		}
 
-		$billing  = (string) $customer->get_billing_country();
+		$billing = (string) $customer->get_billing_country();
 		$shipping = (string) $customer->get_shipping_country();
 
 		// No shipping country is not a mismatch -- a virtual cart never
@@ -380,22 +397,24 @@ class Customer {
 			return '';
 		}
 
-		$orders = wc_get_orders( $query + [
-			'status'  => self::PAID_STATUSES,
-			'limit'   => 1,
-			'orderby' => 'date',
-			'order'   => 'DESC',
-		] );
+		$orders = wc_get_orders(
+			$query + [
+				'status' => self::PAID_STATUSES,
+				'limit' => 1,
+				'orderby' => 'date',
+				'order' => 'DESC',
+			],
+		);
 
-		$order = is_array( $orders ) ? reset( $orders ) : null;
+		$order = is_array($orders) ? reset($orders) : null;
 
-		if ( ! $order instanceof WC_Order ) {
+		if ( ! ( $order instanceof WC_Order ) ) {
 			return '';
 		}
 
 		$date = $order->get_date_created();
 
-		return $date ? $date->date( 'Y-m-d' ) : '';
+		return $date ? $date->date('Y-m-d') : '';
 	}
 
 	/**
@@ -417,13 +436,18 @@ class Customer {
 			return PHP_INT_MAX;
 		}
 
-		$timestamp = strtotime( $date );
+		$timestamp = strtotime($date);
 
 		if ( ! $timestamp ) {
 			return PHP_INT_MAX;
 		}
 
-		return (int) max( 0, floor( ( (int) current_time( 'timestamp' ) - $timestamp ) / DAY_IN_SECONDS ) );
+		return (int) max(
+			0,
+			floor(
+				( (int) current_time('timestamp') - $timestamp ) / DAY_IN_SECONDS,
+			),
+		);
 	}
 
 	/**
@@ -554,21 +578,30 @@ class Customer {
 	public static function get_purchased_product_ids(): array {
 		$ids = [];
 
-		foreach ( self::get_history_orders( [ 'status' => self::PAID_STATUSES ] ) as $order ) {
+		foreach (
+			self::get_history_orders([ 'status' => self::PAID_STATUSES ])
+			as $order
+		) {
 			foreach ( $order->get_items() as $item ) {
-				if ( ! is_object( $item ) || ! method_exists( $item, 'get_product_id' ) ) {
+				if (
+					! is_object($item) ||
+					! method_exists($item, 'get_product_id')
+				) {
 					continue;
 				}
 
 				$ids[] = (int) $item->get_product_id();
 
-				if ( method_exists( $item, 'get_variation_id' ) && $item->get_variation_id() ) {
+				if (
+					method_exists($item, 'get_variation_id') &&
+					$item->get_variation_id()
+				) {
 					$ids[] = (int) $item->get_variation_id();
 				}
 			}
 		}
 
-		return array_values( array_unique( array_filter( $ids ) ) );
+		return array_values(array_unique(array_filter($ids)));
 	}
 
 	/**
@@ -581,42 +614,50 @@ class Customer {
 	 * @return int[]
 	 */
 	public static function get_purchased_term_ids( string $taxonomy ): array {
-		if ( ! function_exists( 'wc_get_product' ) ) {
+		if ( ! function_exists('wc_get_product') ) {
 			return [];
 		}
 
 		$term_ids = [];
-		$seen     = [];
+		$seen = [];
 
 		foreach ( self::get_purchased_product_ids() as $product_id ) {
-			$product = wc_get_product( $product_id );
+			$product = wc_get_product($product_id);
 
-			if ( ! $product instanceof WC_Product ) {
+			if ( ! ( $product instanceof WC_Product ) ) {
 				continue;
 			}
 
 			$source_id = $product->get_parent_id() ?: $product->get_id();
 
-			if ( isset( $seen[ $source_id ] ) ) {
+			if ( isset($seen[ $source_id ]) ) {
 				continue;
 			}
 
 			$seen[ $source_id ] = true;
-			$source             = $source_id === $product->get_id() ? $product : wc_get_product( $source_id );
+			$source =
+				$source_id === $product->get_id()
+					? $product
+					: wc_get_product($source_id);
 
-			if ( ! $source instanceof WC_Product ) {
+			if ( ! ( $source instanceof WC_Product ) ) {
 				continue;
 			}
 
 			$ids = match ( $taxonomy ) {
-				'product_tag'   => $source->get_tag_ids(),
-				'product_brand' => method_exists( $source, 'get_brand_ids' ) ? $source->get_brand_ids() : [],
-				default         => $source->get_category_ids(),
+				'product_tag' => $source->get_tag_ids(),
+				'product_brand' => method_exists($source, 'get_brand_ids')
+					? $source->get_brand_ids()
+					: [],
+				default => $source->get_category_ids(),
 			};
-			$term_ids = array_merge( $term_ids, array_map( 'intval', (array) $ids ) );
+			$term_ids = array_merge(
+				$term_ids,
+				array_map('intval', (array) $ids),
+			);
 		}
 
-		return array_values( array_unique( $term_ids ) );
+		return array_values(array_unique($term_ids));
 	}
 
 	/**
@@ -630,8 +671,16 @@ class Customer {
 	public static function get_refund_count(): int {
 		$count = 0;
 
-		foreach ( self::get_history_orders( [ 'status' => array_merge( self::PAID_STATUSES, [ 'wc-refunded' ] ) ] ) as $order ) {
-			if ( 'refunded' === $order->get_status() || (float) $order->get_total_refunded() > 0 ) {
+		foreach (
+			self::get_history_orders([
+				'status' => array_merge(self::PAID_STATUSES, [ 'wc-refunded' ]),
+			])
+			as $order
+		) {
+			if (
+				'refunded' === $order->get_status() ||
+				(float) $order->get_total_refunded() > 0
+			) {
 				++$count;
 			}
 		}
@@ -645,7 +694,9 @@ class Customer {
 	 * @return float
 	 */
 	public static function get_refund_rate(): float {
-		$orders = self::get_history_orders( [ 'status' => array_merge( self::PAID_STATUSES, [ 'wc-refunded' ] ) ] );
+		$orders = self::get_history_orders([
+			'status' => array_merge(self::PAID_STATUSES, [ 'wc-refunded' ]),
+		]);
 
 		if ( [] === $orders ) {
 			return 0.0;
@@ -654,12 +705,15 @@ class Customer {
 		$refunded = 0;
 
 		foreach ( $orders as $order ) {
-			if ( 'refunded' === $order->get_status() || (float) $order->get_total_refunded() > 0 ) {
+			if (
+				'refunded' === $order->get_status() ||
+				(float) $order->get_total_refunded() > 0
+			) {
 				++$refunded;
 			}
 		}
 
-		return round( $refunded / count( $orders ) * 100, 2 );
+		return round(( $refunded / count($orders) ) * 100, 2);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -673,12 +727,20 @@ class Customer {
 	 *
 	 * @return float|null Null when there is no earlier order to average.
 	 */
-	public static function get_prior_average_order_value( int $except_order_id = 0 ): ?float {
+	public static function get_prior_average_order_value(
+		int $except_order_id = 0,
+	): ?float {
 		$total = 0.0;
 		$count = 0;
 
-		foreach ( self::get_history_orders( [ 'status' => self::PAID_STATUSES ] ) as $order ) {
-			if ( $except_order_id && (int) $order->get_id() === $except_order_id ) {
+		foreach (
+			self::get_history_orders([ 'status' => self::PAID_STATUSES ])
+			as $order
+		) {
+			if (
+				$except_order_id &&
+				(int) $order->get_id() === $except_order_id
+			) {
 				continue;
 			}
 
@@ -697,10 +759,13 @@ class Customer {
 	 *
 	 * @return float|null Null for a first-time customer, who has no usual.
 	 */
-	public static function get_total_to_average_ratio( float $total, int $except_order_id = 0 ): ?float {
-		$average = self::get_prior_average_order_value( $except_order_id );
+	public static function get_total_to_average_ratio(
+		float $total,
+		int $except_order_id = 0,
+	): ?float {
+		$average = self::get_prior_average_order_value($except_order_id);
 
-		return null === $average ? null : round( $total / $average, 2 );
+		return null === $average ? null : round($total / $average, 2);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -713,13 +778,14 @@ class Customer {
 	 * @return bool|null Null without WooCommerce Subscriptions.
 	 */
 	public static function has_active_subscription(): ?bool {
-		if ( ! function_exists( 'wcs_user_has_subscription' ) ) {
+		if ( ! function_exists('wcs_user_has_subscription') ) {
 			return null;
 		}
 
 		$user_id = self::get_user_id();
 
-		return 0 !== $user_id && (bool) wcs_user_has_subscription( $user_id, '', 'active' );
+		return 0 !== $user_id &&
+			(bool) wcs_user_has_subscription($user_id, '', 'active');
 	}
 
 	/**
@@ -730,7 +796,7 @@ class Customer {
 	 * @return int|null Null without WooCommerce Subscriptions.
 	 */
 	public static function get_active_subscription_count(): ?int {
-		if ( ! function_exists( 'wcs_get_users_subscriptions' ) ) {
+		if ( ! function_exists('wcs_get_users_subscriptions') ) {
 			return null;
 		}
 
@@ -742,8 +808,15 @@ class Customer {
 
 		$count = 0;
 
-		foreach ( (array) wcs_get_users_subscriptions( $user_id ) as $subscription ) {
-			if ( is_object( $subscription ) && method_exists( $subscription, 'has_status' ) && $subscription->has_status( [ 'active', 'pending-cancel' ] ) ) {
+		foreach (
+			(array) wcs_get_users_subscriptions($user_id)
+			as $subscription
+		) {
+			if (
+				is_object($subscription) &&
+				method_exists($subscription, 'has_status') &&
+				$subscription->has_status([ 'active', 'pending-cancel' ])
+			) {
 				++$count;
 			}
 		}
@@ -763,14 +836,14 @@ class Customer {
 		$ips = [];
 
 		foreach ( self::get_history_orders() as $order ) {
-			$ip = trim( (string) $order->get_customer_ip_address() );
+			$ip = trim( (string) $order->get_customer_ip_address());
 
 			if ( '' !== $ip ) {
 				$ips[ $ip ] = true;
 			}
 		}
 
-		return count( $ips );
+		return count($ips);
 	}
 
 	/**
@@ -785,15 +858,18 @@ class Customer {
 	 */
 	public static function is_user_agent_changed( array $args ): ?bool {
 		$current_id = (int) ( $args['order_id'] ?? 0 );
-		$current    = '';
+		$current = '';
 
-		if ( $current_id && function_exists( 'wc_get_order' ) ) {
-			$order   = wc_get_order( $current_id );
-			$current = $order instanceof WC_Order ? (string) $order->get_customer_user_agent() : '';
+		if ( $current_id && function_exists('wc_get_order') ) {
+			$order = wc_get_order($current_id);
+			$current =
+				$order instanceof WC_Order
+					? (string) $order->get_customer_user_agent()
+					: '';
 		}
 
 		if ( '' === $current ) {
-			$current = Request::get_user_agent( $args );
+			$current = Request::get_user_agent($args);
 		}
 
 		$previous = [];
@@ -803,7 +879,7 @@ class Customer {
 				continue;
 			}
 
-			$agent = trim( (string) $order->get_customer_user_agent() );
+			$agent = trim( (string) $order->get_customer_user_agent());
 
 			if ( '' !== $agent ) {
 				$previous[ $agent ] = true;
@@ -814,7 +890,7 @@ class Customer {
 			return null;
 		}
 
-		return ! isset( $previous[ trim( $current ) ] );
+		return ! isset($previous[ trim($current) ]);
 	}
 
 	/**
@@ -828,16 +904,19 @@ class Customer {
 		$addresses = [];
 
 		foreach ( self::get_history_orders() as $order ) {
-			$key = strtolower( trim( (string) $order->get_shipping_address_1() ) ) . '|'
-				. strtolower( trim( (string) $order->get_shipping_postcode() ) ) . '|'
-				. strtoupper( trim( (string) $order->get_shipping_country() ) );
+			$key =
+				strtolower(trim( (string) $order->get_shipping_address_1())) .
+				'|' .
+				strtolower(trim( (string) $order->get_shipping_postcode())) .
+				'|' .
+				strtoupper(trim( (string) $order->get_shipping_country()));
 
 			if ( '||' !== $key ) {
 				$addresses[ $key ] = true;
 			}
 		}
 
-		return count( $addresses );
+		return count($addresses);
 	}
 
 	/**
@@ -849,14 +928,14 @@ class Customer {
 		$countries = [];
 
 		foreach ( self::get_history_orders() as $order ) {
-			$country = strtoupper( trim( (string) $order->get_billing_country() ) );
+			$country = strtoupper(trim( (string) $order->get_billing_country()));
 
 			if ( '' !== $country ) {
 				$countries[ $country ] = true;
 			}
 		}
 
-		return count( $countries );
+		return count($countries);
 	}
 
 	/**
@@ -865,7 +944,7 @@ class Customer {
 	 * @return int
 	 */
 	public static function get_failed_order_count(): int {
-		return count( self::get_history_orders( [ 'status' => [ 'wc-failed' ] ] ) );
+		return count(self::get_history_orders([ 'status' => [ 'wc-failed' ] ]));
 	}
 
 	/**
@@ -874,7 +953,7 @@ class Customer {
 	 * @return int
 	 */
 	public static function get_cancelled_order_count(): int {
-		return count( self::get_history_orders( [ 'status' => [ 'wc-cancelled' ] ] ) );
+		return count(self::get_history_orders([ 'status' => [ 'wc-cancelled' ] ]));
 	}
 
 	/** -------------------------------------------------------------------------
@@ -889,11 +968,14 @@ class Customer {
 	public static function has_saved_payment_method(): bool {
 		$user_id = self::get_user_id();
 
-		if ( 0 === $user_id || ! class_exists( 'WC_Payment_Tokens' ) ) {
+		if ( 0 === $user_id || ! class_exists('WC_Payment_Tokens') ) {
 			return false;
 		}
 
-		return [] !== array_filter( (array) \WC_Payment_Tokens::get_customer_tokens( $user_id ) );
+		return [] !==
+			array_filter(
+				(array) \WC_Payment_Tokens::get_customer_tokens($user_id),
+			);
 	}
 
 	/**
@@ -910,7 +992,7 @@ class Customer {
 
 		$address = (array) $customer->get_taxable_address();
 
-		return strtoupper( (string) ( $address[0] ?? '' ) );
+		return strtoupper( (string) ( $address[0] ?? '' ));
 	}
 
 	/**
@@ -932,6 +1014,8 @@ class Customer {
 	public static function has_full_shipping_address(): bool {
 		$customer = self::get();
 
-		return $customer ? (bool) $customer->has_full_shipping_address() : false;
+		return $customer
+			? (bool) $customer->has_full_shipping_address()
+			: false;
 	}
 }

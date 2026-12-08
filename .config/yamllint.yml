@@ -1,0 +1,18 @@
+extends: default
+
+rules:
+  line-length:
+    max: 150
+  document-start: disable
+  indentation:
+    spaces: 2
+  truthy:
+    check-keys: false
+
+ignore: |
+  node_modules/
+  pnpm-lock.yaml
+  dist/
+  vendor/
+  packages/*/vendor/
+  examples/*/vendor/

@@ -1,0 +1,10 @@
+{
+  "format": ["php", "javascript", "css"],
+  "minLines": 12,
+  "minTokens": 80,
+  "ignore": ["**/vendor/**", "**/node_modules/**", "**/*.min.js", "**/tests/**"],
+  "reporters": ["console", "json"],
+  "output": "coverage/jscpd",
+  "absolute": false,
+  "gitignore": true
+}

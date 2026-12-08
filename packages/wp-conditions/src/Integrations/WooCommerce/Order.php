@@ -6,24 +6,24 @@
  * that cannot be resolved answers with a zero value so an order deleted between
  * queueing and evaluation does not raise.
  *
- * @package     ArrayPress\Conditions\Integrations\WooCommerce
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Integrations\WooCommerce
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\WooCommerce;
+namespace Shotcowboystyle\Conditions\Integrations\WooCommerce;
 
-use ArrayPress\Conditions\Integrations\WooCommerce\Product as ProductHelper;
-use ArrayPress\Conditions\Integrations\WooCommerce\Cart as CartHelper;
-use ArrayPress\Conditions\Helpers\Velocity;
-use ArrayPress\Conditions\Integrations\WooCommerce\Customer as CustomerHelper;
-use ArrayPress\Conditions\Helpers\Address;
-use ArrayPress\Conditions\Helpers\DateTime;
-use ArrayPress\Conditions\Helpers\Parse;
+use Shotcowboystyle\Conditions\Integrations\WooCommerce\Product as ProductHelper;
+use Shotcowboystyle\Conditions\Integrations\WooCommerce\Cart as CartHelper;
+use Shotcowboystyle\Conditions\Helpers\Velocity;
+use Shotcowboystyle\Conditions\Integrations\WooCommerce\Customer as CustomerHelper;
+use Shotcowboystyle\Conditions\Helpers\Address;
+use Shotcowboystyle\Conditions\Helpers\DateTime;
+use Shotcowboystyle\Conditions\Helpers\Parse;
 use WC_Order;
 use WC_Order_Item_Product;
 use WC_Order_Item_Shipping;
@@ -62,13 +62,13 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get( array $args ): ?WC_Order {
-		$id = self::get_id( $args );
+		$id = self::get_id($args);
 
-		if ( 0 === $id || ! function_exists( 'wc_get_order' ) ) {
+		if ( 0 === $id || ! function_exists('wc_get_order') ) {
 			return null;
 		}
 
-		$order = wc_get_order( $id );
+		$order = wc_get_order($id);
 
 		return $order instanceof WC_Order ? $order : null;
 	}
@@ -87,7 +87,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_total( array $args ): float {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (float) $order->get_total() : 0.0;
 	}
@@ -102,7 +102,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_subtotal( array $args ): float {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (float) $order->get_subtotal() : 0.0;
 	}
@@ -117,7 +117,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_tax( array $args ): float {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (float) $order->get_total_tax() : 0.0;
 	}
@@ -132,7 +132,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_discount( array $args ): float {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (float) $order->get_total_discount() : 0.0;
 	}
@@ -147,7 +147,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_total( array $args ): float {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (float) $order->get_shipping_total() : 0.0;
 	}
@@ -162,7 +162,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_refunded_total( array $args ): float {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (float) $order->get_total_refunded() : 0.0;
 	}
@@ -177,13 +177,13 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_discount_percentage( array $args ): float {
-		$subtotal = self::get_subtotal( $args );
+		$subtotal = self::get_subtotal($args);
 
 		if ( $subtotal <= 0 ) {
 			return 0.0;
 		}
 
-		return round( ( self::get_discount( $args ) / $subtotal ) * 100, 2 );
+		return round(( self::get_discount($args) / $subtotal ) * 100, 2);
 	}
 
 	/**
@@ -196,7 +196,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_currency( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_currency() : '';
 	}
@@ -215,7 +215,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_status( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_status() : '';
 	}
@@ -230,7 +230,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_gateway( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_payment_method() : '';
 	}
@@ -245,7 +245,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function is_paid( array $args ): bool {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (bool) $order->is_paid() : false;
 	}
@@ -260,7 +260,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_gateway_title( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_payment_method_title() : '';
 	}
@@ -275,7 +275,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_transaction_id( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_transaction_id() : '';
 	}
@@ -293,7 +293,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_created_via( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_created_via() : '';
 	}
@@ -308,7 +308,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_user_agent( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_customer_user_agent() : '';
 	}
@@ -323,9 +323,9 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_refund_count( array $args ): int {
-		$order = self::get( $args );
+		$order = self::get($args);
 
-		return $order ? count( (array) $order->get_refunds() ) : 0;
+		return $order ? count( (array) $order->get_refunds()) : 0;
 	}
 
 	/**
@@ -338,7 +338,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function needs_shipping_address( array $args ): bool {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (bool) $order->needs_shipping_address() : false;
 	}
@@ -353,7 +353,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function has_downloadable_item( array $args ): bool {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (bool) $order->has_downloadable_item() : false;
 	}
@@ -368,7 +368,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function is_guest( array $args ): bool {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? 0 === (int) $order->get_customer_id() : false;
 	}
@@ -387,7 +387,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_items( array $args ): array {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (array) $order->get_items() : [];
 	}
@@ -402,7 +402,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_item_count( array $args ): int {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (int) $order->get_item_count() : 0;
 	}
@@ -417,7 +417,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_unique_product_count( array $args ): int {
-		return count( self::get_product_ids( $args ) );
+		return count(self::get_product_ids($args));
 	}
 
 	/**
@@ -432,13 +432,13 @@ class Order {
 	public static function get_product_ids( array $args ): array {
 		$ids = [];
 
-		foreach ( self::get_items( $args ) as $item ) {
+		foreach ( self::get_items($args) as $item ) {
 			if ( $item instanceof WC_Order_Item_Product ) {
 				$ids[] = (int) $item->get_product_id();
 			}
 		}
 
-		return array_values( array_filter( array_unique( $ids ) ) );
+		return array_values(array_filter(array_unique($ids)));
 	}
 
 	/**
@@ -453,13 +453,13 @@ class Order {
 	public static function get_variation_ids( array $args ): array {
 		$ids = [];
 
-		foreach ( self::get_items( $args ) as $item ) {
+		foreach ( self::get_items($args) as $item ) {
 			if ( $item instanceof WC_Order_Item_Product ) {
 				$ids[] = (int) $item->get_variation_id();
 			}
 		}
 
-		return array_values( array_filter( array_unique( $ids ) ) );
+		return array_values(array_filter(array_unique($ids)));
 	}
 
 	/**
@@ -475,10 +475,10 @@ class Order {
 	public static function get_term_ids( array $args, string $taxonomy ): array {
 		$terms = [];
 
-		foreach ( self::get_product_ids( $args ) as $product_id ) {
-			$found = get_the_terms( $product_id, $taxonomy );
+		foreach ( self::get_product_ids($args) as $product_id ) {
+			$found = get_the_terms($product_id, $taxonomy);
 
-			if ( ! is_array( $found ) ) {
+			if ( ! is_array($found) ) {
 				continue;
 			}
 
@@ -487,7 +487,7 @@ class Order {
 			}
 		}
 
-		return array_values( array_unique( $terms ) );
+		return array_values(array_unique($terms));
 	}
 
 	/**
@@ -500,13 +500,13 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_coupons( array $args ): array {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		if ( ! $order ) {
 			return [];
 		}
 
-		return array_map( 'strval', (array) $order->get_coupon_codes() );
+		return array_map('strval', (array) $order->get_coupon_codes());
 	}
 
 	/**
@@ -519,7 +519,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_methods( array $args ): array {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		if ( ! $order ) {
 			return [];
@@ -533,7 +533,7 @@ class Order {
 			}
 		}
 
-		return array_values( array_filter( array_unique( $methods ) ) );
+		return array_values(array_filter(array_unique($methods)));
 	}
 
 	/** -------------------------------------------------------------------------
@@ -550,7 +550,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_customer_id( array $args ): int {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (int) $order->get_customer_id() : 0;
 	}
@@ -565,7 +565,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_email( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_billing_email() : '';
 	}
@@ -580,7 +580,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_country( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_billing_country() : '';
 	}
@@ -595,7 +595,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_region( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_billing_state() : '';
 	}
@@ -610,7 +610,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_city( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_billing_city() : '';
 	}
@@ -625,7 +625,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_postcode( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_billing_postcode() : '';
 	}
@@ -640,7 +640,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_country( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_shipping_country() : '';
 	}
@@ -658,8 +658,8 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function has_country_mismatch( array $args ): bool {
-		$billing  = self::get_country( $args );
-		$shipping = self::get_shipping_country( $args );
+		$billing = self::get_country($args);
+		$shipping = self::get_shipping_country($args);
 
 		if ( '' === $billing || '' === $shipping ) {
 			return false;
@@ -680,15 +680,15 @@ class Order {
 	public static function get_shipping_classes( array $args ): array {
 		$classes = [];
 
-		foreach ( self::get_product_ids( $args ) as $product_id ) {
-			$class = Product::get_shipping_class( [ 'product_id' => $product_id ] );
+		foreach ( self::get_product_ids($args) as $product_id ) {
+			$class = Product::get_shipping_class([ 'product_id' => $product_id ]);
 
 			if ( '' !== $class ) {
 				$classes[] = $class;
 			}
 		}
 
-		return array_values( array_unique( $classes ) );
+		return array_values(array_unique($classes));
 	}
 
 	/**
@@ -706,13 +706,13 @@ class Order {
 	public static function get_tax_classes( array $args ): array {
 		$classes = [];
 
-		foreach ( self::get_product_ids( $args ) as $product_id ) {
-			$class = Product::get_tax_class( [ 'product_id' => $product_id ] );
+		foreach ( self::get_product_ids($args) as $product_id ) {
+			$class = Product::get_tax_class([ 'product_id' => $product_id ]);
 
 			$classes[] = '' === $class ? 'standard' : $class;
 		}
 
-		return array_values( array_unique( $classes ) );
+		return array_values(array_unique($classes));
 	}
 
 	/**
@@ -725,7 +725,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_phone( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_billing_phone() : '';
 	}
@@ -740,7 +740,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_company( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_billing_company() : '';
 	}
@@ -755,7 +755,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_address( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_billing_address_1() : '';
 	}
@@ -770,7 +770,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_region( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_shipping_state() : '';
 	}
@@ -785,7 +785,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_city( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_shipping_city() : '';
 	}
@@ -800,7 +800,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_postcode( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_shipping_postcode() : '';
 	}
@@ -815,7 +815,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_ip( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_customer_ip_address() : '';
 	}
@@ -830,7 +830,7 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_customer_note( array $args ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (string) $order->get_customer_note() : '';
 	}
@@ -849,10 +849,10 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_date_created( array $args ): string {
-		$order = self::get( $args );
-		$date  = $order?->get_date_created();
+		$order = self::get($args);
+		$date = $order?->get_date_created();
 
-		return $date ? $date->date( 'Y-m-d' ) : '';
+		return $date ? $date->date('Y-m-d') : '';
 	}
 
 	/**
@@ -865,10 +865,10 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_date_paid( array $args ): string {
-		$order = self::get( $args );
-		$date  = $order?->get_date_paid();
+		$order = self::get($args);
+		$date = $order?->get_date_paid();
 
-		return $date ? $date->date( 'Y-m-d' ) : '';
+		return $date ? $date->date('Y-m-d') : '';
 	}
 
 	/**
@@ -881,16 +881,19 @@ class Order {
 	 * @since 1.0.0
 	 */
 	public static function get_age( array $args ): int {
-		$order = self::get( $args );
-		$date  = $order?->get_date_created();
+		$order = self::get($args);
+		$date = $order?->get_date_created();
 
 		if ( ! $date ) {
 			return 0;
 		}
 
-		$parsed = Parse::number_unit( $args );
+		$parsed = Parse::number_unit($args);
 
-		return DateTime::get_age_from_timestamp( $date->getTimestamp(), $parsed['unit'] );
+		return DateTime::get_age_from_timestamp(
+			$date->getTimestamp(),
+			$parsed['unit'],
+		);
 	}
 	/** -------------------------------------------------------------------------
 	 * Subscriptions, relative spend and form heuristics
@@ -907,13 +910,13 @@ class Order {
 	 * @return bool|null Null without WooCommerce Subscriptions.
 	 */
 	public static function is_renewal( array $args ): ?bool {
-		if ( ! function_exists( 'wcs_order_contains_renewal' ) ) {
+		if ( ! function_exists('wcs_order_contains_renewal') ) {
 			return null;
 		}
 
-		$order = self::get( $args );
+		$order = self::get($args);
 
-		return $order ? (bool) wcs_order_contains_renewal( $order ) : false;
+		return $order ? (bool) wcs_order_contains_renewal($order) : false;
 	}
 
 	/**
@@ -924,13 +927,15 @@ class Order {
 	 * @return bool|null Null without WooCommerce Subscriptions.
 	 */
 	public static function contains_subscription( array $args ): ?bool {
-		if ( ! function_exists( 'wcs_order_contains_subscription' ) ) {
+		if ( ! function_exists('wcs_order_contains_subscription') ) {
 			return null;
 		}
 
-		$order = self::get( $args );
+		$order = self::get($args);
 
-		return $order ? (bool) wcs_order_contains_subscription( $order, 'parent' ) : false;
+		return $order
+			? (bool) wcs_order_contains_subscription($order, 'parent')
+			: false;
 	}
 
 	/**
@@ -941,13 +946,16 @@ class Order {
 	 * @return float|null Null for a first order.
 	 */
 	public static function get_total_to_average_ratio( array $args ): ?float {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		if ( ! $order ) {
 			return null;
 		}
 
-		return CustomerHelper::get_total_to_average_ratio( (float) $order->get_total(), (int) $order->get_id() );
+		return CustomerHelper::get_total_to_average_ratio(
+			(float) $order->get_total(),
+			(int) $order->get_id(),
+		);
 	}
 
 	/**
@@ -958,7 +966,7 @@ class Order {
 	 * @return bool
 	 */
 	public static function is_po_box( array $args ): bool {
-		return Address::is_po_box( self::get_address( $args ) );
+		return Address::is_po_box(self::get_address($args));
 	}
 
 	/**
@@ -969,9 +977,9 @@ class Order {
 	 * @return bool|null Null when there is no address to read.
 	 */
 	public static function has_street_number( array $args ): ?bool {
-		$address = self::get_address( $args );
+		$address = self::get_address($args);
 
-		return '' === $address ? null : Address::has_street_number( $address );
+		return '' === $address ? null : Address::has_street_number($address);
 	}
 
 	/**
@@ -982,9 +990,14 @@ class Order {
 	 * @return bool
 	 */
 	public static function names_identical( array $args ): bool {
-		$order = self::get( $args );
+		$order = self::get($args);
 
-		return $order ? Address::names_identical( (string) $order->get_billing_first_name(), (string) $order->get_billing_last_name() ) : false;
+		return $order
+			? Address::names_identical(
+				(string) $order->get_billing_first_name(),
+				(string) $order->get_billing_last_name(),
+			)
+			: false;
 	}
 
 	/**
@@ -995,21 +1008,21 @@ class Order {
 	 * @return bool|null Null when there is no name or email to compare.
 	 */
 	public static function name_matches_email( array $args ): ?bool {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		if ( ! $order ) {
 			return null;
 		}
 
 		$first = (string) $order->get_billing_first_name();
-		$last  = (string) $order->get_billing_last_name();
+		$last = (string) $order->get_billing_last_name();
 		$email = (string) $order->get_billing_email();
 
 		if ( '' === $email || ( '' === $first && '' === $last ) ) {
 			return null;
 		}
 
-		return Address::name_matches_email( $first, $last, $email );
+		return Address::name_matches_email($first, $last, $email);
 	}
 	/** -------------------------------------------------------------------------
 	 * Weight and size
@@ -1028,19 +1041,21 @@ class Order {
 	private static function get_physical_lines( array $args ): array {
 		$lines = [];
 
-		foreach ( self::get_items( $args ) as $item ) {
-			if ( ! is_object( $item ) || ! method_exists( $item, 'get_product' ) ) {
+		foreach ( self::get_items($args) as $item ) {
+			if ( ! is_object($item) || ! method_exists($item, 'get_product') ) {
 				continue;
 			}
 
 			$product = $item->get_product();
 
-			if ( ! $product instanceof WC_Product || $product->is_virtual() ) {
+			if ( ! ( $product instanceof WC_Product ) || $product->is_virtual() ) {
 				continue;
 			}
 
-			$quantity = method_exists( $item, 'get_quantity' ) ? max( 1, (int) $item->get_quantity() ) : 1;
-			$lines[]  = [ $product, $quantity ];
+			$quantity = method_exists($item, 'get_quantity')
+				? max(1, (int) $item->get_quantity())
+				: 1;
+			$lines[] = [ $product, $quantity ];
 		}
 
 		return $lines;
@@ -1056,11 +1071,11 @@ class Order {
 	public static function get_weight( array $args ): float {
 		$weight = 0.0;
 
-		foreach ( self::get_physical_lines( $args ) as [ $product, $quantity ] ) {
+		foreach ( self::get_physical_lines($args) as [$product, $quantity] ) {
 			$weight += (float) $product->get_weight() * $quantity;
 		}
 
-		return round( $weight, 4 );
+		return round($weight, 4);
 	}
 
 	/**
@@ -1076,9 +1091,9 @@ class Order {
 	public static function get_volume( array $args ): float {
 		$volume = 0.0;
 
-		foreach ( self::get_physical_lines( $args ) as [ $product, $quantity ] ) {
+		foreach ( self::get_physical_lines($args) as [$product, $quantity] ) {
 			$length = (float) $product->get_length();
-			$width  = (float) $product->get_width();
+			$width = (float) $product->get_width();
 			$height = (float) $product->get_height();
 
 			if ( $length <= 0 || $width <= 0 || $height <= 0 ) {
@@ -1088,7 +1103,7 @@ class Order {
 			$volume += $length * $width * $height * $quantity;
 		}
 
-		return round( $volume, 4 );
+		return round($volume, 4);
 	}
 
 	/**
@@ -1101,8 +1116,13 @@ class Order {
 	public static function get_max_dimension( array $args ): float {
 		$max = 0.0;
 
-		foreach ( self::get_physical_lines( $args ) as [ $product ] ) {
-			$max = max( $max, (float) $product->get_length(), (float) $product->get_width(), (float) $product->get_height() );
+		foreach ( self::get_physical_lines($args) as [$product] ) {
+			$max = max(
+				$max,
+				(float) $product->get_length(),
+				(float) $product->get_width(),
+				(float) $product->get_height(),
+			);
 		}
 
 		return $max;
@@ -1118,8 +1138,8 @@ class Order {
 	public static function get_max_weight( array $args ): float {
 		$max = 0.0;
 
-		foreach ( self::get_physical_lines( $args ) as [ $product ] ) {
-			$max = max( $max, (float) $product->get_weight() );
+		foreach ( self::get_physical_lines($args) as [$product] ) {
+			$max = max($max, (float) $product->get_weight());
 		}
 
 		return $max;
@@ -1138,15 +1158,15 @@ class Order {
 	 * @return string '' when nothing was recorded.
 	 */
 	public static function get_attribution( array $args, string $field ): string {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		if ( ! $order ) {
 			return '';
 		}
 
-		$value = $order->get_meta( '_wc_order_attribution_' . $field, true );
+		$value = $order->get_meta('_wc_order_attribution_' . $field, true);
 
-		return is_scalar( $value ) ? trim( (string) $value ) : '';
+		return is_scalar($value) ? trim( (string) $value) : '';
 	}
 
 	/**
@@ -1161,7 +1181,7 @@ class Order {
 	 * @return bool
 	 */
 	public static function has_attribution( array $args ): bool {
-		return '' !== self::get_attribution( $args, 'source_type' );
+		return '' !== self::get_attribution($args, 'source_type');
 	}
 
 	/**
@@ -1172,10 +1192,13 @@ class Order {
 	 *
 	 * @return int|null
 	 */
-	public static function get_attribution_number( array $args, string $field ): ?int {
-		$value = self::get_attribution( $args, $field );
+	public static function get_attribution_number(
+		array $args,
+		string $field,
+	): ?int {
+		$value = self::get_attribution($args, $field);
 
-		return is_numeric( $value ) ? (int) $value : null;
+		return is_numeric($value) ? (int) $value : null;
 	}
 
 	/** -------------------------------------------------------------------------
@@ -1190,20 +1213,21 @@ class Order {
 	 * @return array{brand: string, last4: string}
 	 */
 	public static function get_card_info( array $args ): array {
-		$order = self::get( $args );
-		$info  = [
+		$order = self::get($args);
+		$info = [
 			'brand' => '',
 			'last4' => '',
 		];
 
-		if ( ! $order || ! method_exists( $order, 'get_payment_card_info' ) ) {
+		if ( ! $order || ! method_exists($order, 'get_payment_card_info') ) {
 			return $info;
 		}
 
 		$card = (array) $order->get_payment_card_info();
 
-		$info['brand'] = strtolower( trim( (string) ( $card['brand'] ?? '' ) ) );
-		$info['last4'] = preg_replace( '/\D/', '', (string) ( $card['last4'] ?? '' ) ) ?? '';
+		$info['brand'] = strtolower(trim( (string) ( $card['brand'] ?? '' )));
+		$info['last4'] =
+			preg_replace('/\D/', '', (string) ( $card['last4'] ?? '' )) ?? '';
 
 		return $info;
 	}
@@ -1216,7 +1240,7 @@ class Order {
 	 * @return string
 	 */
 	public static function get_card_brand( array $args ): string {
-		return self::get_card_info( $args )['brand'];
+		return self::get_card_info($args)['brand'];
 	}
 
 	/**
@@ -1227,7 +1251,7 @@ class Order {
 	 * @return string
 	 */
 	public static function get_card_last4( array $args ): string {
-		return self::get_card_info( $args )['last4'];
+		return self::get_card_info($args)['last4'];
 	}
 
 	/**
@@ -1241,13 +1265,19 @@ class Order {
 	 * @return string '' when the gateway did not say.
 	 */
 	public static function get_card_fingerprint( array $args ): string {
-		$card = self::get_card_info( $args );
+		$card = self::get_card_info($args);
 
 		if ( '' === $card['brand'] || '' === $card['last4'] ) {
 			return '';
 		}
 
-		return Velocity::compute_card_fingerprint( $card['brand'], $card['last4'], null, null, self::get_country( $args ) );
+		return Velocity::compute_card_fingerprint(
+			$card['brand'],
+			$card['last4'],
+			null,
+			null,
+			self::get_country($args),
+		);
 	}
 
 	/**
@@ -1260,9 +1290,11 @@ class Order {
 	 * @return bool
 	 */
 	public static function used_saved_payment_method( array $args ): bool {
-		$order = self::get( $args );
+		$order = self::get($args);
 
-		return $order ? [] !== array_filter( (array) $order->get_payment_tokens() ) : false;
+		return $order
+			? [] !== array_filter( (array) $order->get_payment_tokens())
+			: false;
 	}
 
 	/** -------------------------------------------------------------------------
@@ -1279,12 +1311,14 @@ class Order {
 	private static function get_item_unit_prices( array $args ): array {
 		$prices = [];
 
-		foreach ( self::get_items( $args ) as $item ) {
-			if ( ! is_object( $item ) || ! method_exists( $item, 'get_subtotal' ) ) {
+		foreach ( self::get_items($args) as $item ) {
+			if ( ! is_object($item) || ! method_exists($item, 'get_subtotal') ) {
 				continue;
 			}
 
-			$quantity = method_exists( $item, 'get_quantity' ) ? max( 1, (int) $item->get_quantity() ) : 1;
+			$quantity = method_exists($item, 'get_quantity')
+				? max(1, (int) $item->get_quantity())
+				: 1;
 			$prices[] = (float) $item->get_subtotal() / $quantity;
 		}
 
@@ -1299,9 +1333,9 @@ class Order {
 	 * @return float|null Null for an order with no lines.
 	 */
 	public static function get_min_item_price( array $args ): ?float {
-		$prices = self::get_item_unit_prices( $args );
+		$prices = self::get_item_unit_prices($args);
 
-		return [] === $prices ? null : round( min( $prices ), 4 );
+		return [] === $prices ? null : round(min($prices), 4);
 	}
 
 	/**
@@ -1312,9 +1346,9 @@ class Order {
 	 * @return float|null Null for an order with no lines.
 	 */
 	public static function get_max_item_price( array $args ): ?float {
-		$prices = self::get_item_unit_prices( $args );
+		$prices = self::get_item_unit_prices($args);
 
-		return [] === $prices ? null : round( max( $prices ), 4 );
+		return [] === $prices ? null : round(max($prices), 4);
 	}
 
 	/**
@@ -1325,7 +1359,7 @@ class Order {
 	 * @return float
 	 */
 	public static function get_fee_total( array $args ): float {
-		$order = self::get( $args );
+		$order = self::get($args);
 
 		return $order ? (float) $order->get_total_fees() : 0.0;
 	}
@@ -1338,9 +1372,9 @@ class Order {
 	 * @return int
 	 */
 	public static function get_refunded_item_count( array $args ): int {
-		$order = self::get( $args );
+		$order = self::get($args);
 
-		return $order ? abs( (int) $order->get_total_qty_refunded() ) : 0;
+		return $order ? abs( (int) $order->get_total_qty_refunded()) : 0;
 	}
 
 	/**
@@ -1351,10 +1385,10 @@ class Order {
 	 * @return string '' until it is.
 	 */
 	public static function get_date_completed( array $args ): string {
-		$order = self::get( $args );
-		$date  = $order?->get_date_completed();
+		$order = self::get($args);
+		$date = $order?->get_date_completed();
 
-		return $date ? $date->date( 'Y-m-d' ) : '';
+		return $date ? $date->date('Y-m-d') : '';
 	}
 
 	/**
@@ -1365,9 +1399,13 @@ class Order {
 	 * @return float|null Null when cost of goods is not tracked.
 	 */
 	public static function get_cost_total( array $args ): ?float {
-		$order = self::get( $args );
+		$order = self::get($args);
 
-		if ( ! $order || ! ProductHelper::cogs_enabled() || ! method_exists( $order, 'get_cogs_total_value' ) ) {
+		if (
+			! $order ||
+			! ProductHelper::cogs_enabled() ||
+			! method_exists($order, 'get_cogs_total_value')
+		) {
 			return null;
 		}
 
@@ -1382,16 +1420,20 @@ class Order {
 	 * @return float|null Null when cost is not tracked or nothing was charged.
 	 */
 	public static function get_margin_percentage( array $args ): ?float {
-		$order = self::get( $args );
-		$cost  = self::get_cost_total( $args );
+		$order = self::get($args);
+		$cost = self::get_cost_total($args);
 
 		if ( ! $order || null === $cost ) {
 			return null;
 		}
 
-		$revenue = (float) $order->get_subtotal() - (float) $order->get_discount_total();
+		$revenue =
+			(float) $order->get_subtotal() -
+			(float) $order->get_discount_total();
 
-		return $revenue > 0 ? round( ( $revenue - $cost ) / $revenue * 100, 2 ) : null;
+		return $revenue > 0
+			? round(( ( $revenue - $cost ) / $revenue ) * 100, 2)
+			: null;
 	}
 
 	/**
@@ -1402,16 +1444,16 @@ class Order {
 	 * @return object[]
 	 */
 	private static function get_coupon_objects( array $args ): array {
-		if ( ! class_exists( 'WC_Coupon' ) ) {
+		if ( ! class_exists('WC_Coupon') ) {
 			return [];
 		}
 
 		$coupons = [];
 
-		foreach ( self::get_coupons( $args ) as $code ) {
-			$coupon = new \WC_Coupon( $code );
+		foreach ( self::get_coupons($args) as $code ) {
+			$coupon = new \WC_Coupon($code);
 
-			if ( method_exists( $coupon, 'get_id' ) && $coupon->get_id() ) {
+			if ( method_exists($coupon, 'get_id') && $coupon->get_id() ) {
 				$coupons[] = $coupon;
 			}
 		}
@@ -1429,11 +1471,11 @@ class Order {
 	public static function get_coupon_types( array $args ): array {
 		$types = [];
 
-		foreach ( self::get_coupon_objects( $args ) as $coupon ) {
+		foreach ( self::get_coupon_objects($args) as $coupon ) {
 			$types[] = (string) $coupon->get_discount_type();
 		}
 
-		return array_values( array_unique( array_filter( $types ) ) );
+		return array_values(array_unique(array_filter($types)));
 	}
 
 	/**
@@ -1444,12 +1486,22 @@ class Order {
 	 * @return bool
 	 */
 	public static function has_coupon_email_mismatch( array $args ): bool {
-		$emails = array_values( array_filter( [ self::get_email( $args ) ] ) );
+		$emails = array_values(array_filter([ self::get_email($args) ]));
 
-		foreach ( self::get_coupon_objects( $args ) as $coupon ) {
-			$restrictions = array_values( array_filter( array_map( 'strval', (array) $coupon->get_email_restrictions() ) ) );
+		foreach ( self::get_coupon_objects($args) as $coupon ) {
+			$restrictions = array_values(
+				array_filter(
+					array_map(
+						'strval',
+						(array) $coupon->get_email_restrictions(),
+					),
+				),
+			);
 
-			if ( [] !== $restrictions && ! CartHelper::email_matches_restrictions( $emails, $restrictions ) ) {
+			if (
+				[] !== $restrictions &&
+				! CartHelper::email_matches_restrictions($emails, $restrictions)
+			) {
 				return true;
 			}
 		}

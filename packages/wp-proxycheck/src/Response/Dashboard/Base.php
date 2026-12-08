@@ -4,16 +4,16 @@
  *
  * Provides common functionality for all dashboard response classes.
  *
- * @package     ArrayPress\ProxyCheck
- * @copyright   Copyright (c) 2024, ArrayPress Limited
+ * @package     Shotcowboystyle\ProxyCheck
+ * @copyright   Copyright (c) 2024, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\ProxyCheck\Response\Dashboard;
+namespace Shotcowboystyle\ProxyCheck\Response\Dashboard;
 
 /**
  * Abstract class BaseResponse
@@ -76,7 +76,7 @@ abstract class Base {
 	 * @return bool
 	 */
 	public function is_successful(): bool {
-		return ( $this->get_status() === 'ok' );
+		return $this->get_status() === 'ok';
 	}
 
 	/**
@@ -100,7 +100,11 @@ abstract class Base {
 	 *
 	 * @return int
 	 */
-	protected function get_nested_int( string $parent_key, string $key, int $default_value = 0 ): int {
+	protected function get_nested_int(
+		string $parent_key,
+		string $key,
+		int $default_value = 0,
+	): int {
 		return (int) ( $this->data[ $parent_key ][ $key ] ?? $default_value );
 	}
 
@@ -112,7 +116,10 @@ abstract class Base {
 	 *
 	 * @return string
 	 */
-	protected function get_string( string $key, string $default_value = '' ): string {
+	protected function get_string(
+		string $key,
+		string $default_value = '',
+	): string {
 		return (string) ( $this->data[ $key ] ?? $default_value );
 	}
 
@@ -125,6 +132,8 @@ abstract class Base {
 	 * @return array
 	 */
 	protected function get_array( string $key, array $default_value = [] ): array {
-		return is_array( $this->data[ $key ] ?? null ) ? $this->data[ $key ] : $default_value;
+		return is_array($this->data[ $key ] ?? null)
+			? $this->data[ $key ]
+			: $default_value;
 	}
 }

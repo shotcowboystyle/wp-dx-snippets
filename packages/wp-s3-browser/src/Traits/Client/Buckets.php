@@ -4,21 +4,21 @@
  *
  * Handles bucket-related operations for the S3 Client.
  *
- * @package     ArrayPress\S3\Traits
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Client;
+namespace Shotcowboystyle\S3\Traits\Client;
 
-use ArrayPress\S3\Interfaces\Response as ResponseInterface;
-use ArrayPress\S3\Responses\BucketsResponse;
-use ArrayPress\S3\Responses\SuccessResponse;
-use ArrayPress\S3\Responses\ErrorResponse;
+use Shotcowboystyle\S3\Interfaces\Response as ResponseInterface;
+use Shotcowboystyle\S3\Responses\BucketsResponse;
+use Shotcowboystyle\S3\Responses\SuccessResponse;
+use Shotcowboystyle\S3\Responses\ErrorResponse;
 use Exception;
 
 /**
@@ -40,56 +40,60 @@ trait Buckets {
 		int $max_keys = 1000,
 		string $prefix = '',
 		string $marker = '',
-		bool $use_cache = true
+		bool $use_cache = true,
 	): ResponseInterface {
 		// Apply contextual filter to modify request parameters
 		$params = $this->apply_contextual_filters(
-			'arraypress_s3_get_buckets_params',
+			'shotcowboystyle_s3_get_buckets_params',
 			[
-				'max_keys'  => $max_keys,
-				'prefix'    => $prefix,
-				'marker'    => $marker,
+				'max_keys' => $max_keys,
+				'prefix' => $prefix,
+				'marker' => $marker,
 				'use_cache' => $use_cache,
-			]
+			],
 		);
 
 		// Extract potentially modified values
-		$max_keys  = $params['max_keys'];
-		$prefix    = $params['prefix'];
-		$marker    = $params['marker'];
+		$max_keys = $params['max_keys'];
+		$prefix = $params['prefix'];
+		$marker = $params['marker'];
 		$use_cache = $params['use_cache'];
 
 		// Check cache if enabled
 		if ( $use_cache && $this->cache->is_enabled() ) {
-			$cache_key = $this->cache->key( 'buckets', [
+			$cache_key = $this->cache->key('buckets', [
 				'max_keys' => $max_keys,
-				'prefix'   => $prefix,
-				'marker'   => $marker,
-			] );
+				'prefix' => $prefix,
+				'marker' => $marker,
+			]);
 
-			$cached = $this->cache->get( $cache_key );
+			$cached = $this->cache->get($cache_key);
 			if ( $cached !== false ) {
 				return $cached;
 			}
 		}
 
 		// Use signer to list buckets
-		$result = $this->api->list_buckets( $max_keys, $prefix, $marker );
+		$result = $this->api->list_buckets($max_keys, $prefix, $marker);
 
 		// Debug logging if enabled
-		$this->debug( 'Client: Raw result from signer:', $result );
+		$this->debug('Client: Raw result from signer:', $result);
 
 		// Cache the result if successful
-		if ( $use_cache && $this->cache->is_enabled() && $result->is_successful() ) {
-			$this->cache->set( $cache_key, $result );
+		if (
+			$use_cache &&
+			$this->cache->is_enabled() &&
+			$result->is_successful()
+		) {
+			$this->cache->set($cache_key, $result);
 		}
 
 		// Apply contextual filter to final response
 		return $this->apply_contextual_filters(
-			'arraypress_s3_get_buckets_response',
+			'shotcowboystyle_s3_get_buckets_response',
 			$result,
 			$max_keys,
-			$prefix
+			$prefix,
 		);
 	}
 
@@ -121,7 +125,9 @@ trait Buckets {
 	 * @return self
 	 */
 	public function set_known_buckets( array $names ): self {
-		$this->known_buckets = array_values( array_unique( array_filter( array_map( 'strval', $names ) ) ) );
+		$this->known_buckets = array_values(
+			array_unique(array_filter(array_map('strval', $names))),
+		);
 
 		return $this;
 	}
@@ -130,17 +136,17 @@ trait Buckets {
 		int $max_keys = 1000,
 		string $prefix = '',
 		string $marker = '',
-		bool $use_cache = true
+		bool $use_cache = true,
 	): ResponseInterface {
 		// Apply contextual filter to modify request parameters
 		$params = $this->apply_contextual_filters(
-			'arraypress_s3_get_bucket_models_params',
+			'shotcowboystyle_s3_get_bucket_models_params',
 			[
-				'max_keys'  => $max_keys,
-				'prefix'    => $prefix,
-				'marker'    => $marker,
+				'max_keys' => $max_keys,
+				'prefix' => $prefix,
+				'marker' => $marker,
 				'use_cache' => $use_cache,
-			]
+			],
 		);
 
 		// Get buckets response
@@ -148,7 +154,7 @@ trait Buckets {
 			$params['max_keys'],
 			$params['prefix'],
 			$params['marker'],
-			$params['use_cache']
+			$params['use_cache'],
 		);
 
 		if ( ! ( $response instanceof BucketsResponse ) ) {
@@ -163,47 +169,66 @@ trait Buckets {
 			// consumers that prefer it.
 			$fallback_names = $this->known_buckets;
 			$fallback_names = (array) apply_filters(
-				'arraypress_s3_known_buckets_fallback',
+				'shotcowboystyle_s3_known_buckets_fallback',
 				$fallback_names,
-				$params['prefix']
+				$params['prefix'],
 			);
-			$fallback_names = array_values( array_unique( array_filter( array_map( 'strval', $fallback_names ) ) ) );
+			$fallback_names = array_values(
+				array_unique(
+					array_filter(array_map('strval', $fallback_names)),
+				),
+			);
 
-			if ( ! empty( $fallback_names ) ) {
+			if ( ! empty($fallback_names) ) {
 				$models = [];
 
 				foreach ( $fallback_names as $bucket_name ) {
-					if ( '' !== $params['prefix'] && 0 !== strpos( $bucket_name, $params['prefix'] ) ) {
+					if (
+						'' !== $params['prefix'] &&
+						0 !== strpos($bucket_name, $params['prefix'])
+					) {
 						continue;
 					}
 
-					$exists = $this->bucket_exists( $bucket_name, $params['use_cache'] );
+					$exists = $this->bucket_exists(
+						$bucket_name,
+						$params['use_cache'],
+					);
 					if ( $exists->is_successful() ) {
-						$models[] = new \ArrayPress\S3\Models\S3Bucket( [
-							'Name'         => $bucket_name,
+						$models[] = new \Shotcowboystyle\S3\Models\S3Bucket([
+							'Name' => $bucket_name,
 							'CreationDate' => '',
-						] );
+						]);
 					}
 				}
 
-				if ( ! empty( $models ) ) {
+				if ( ! empty($models) ) {
 					return new SuccessResponse(
-						__( 'Bucket models retrieved (scoped token).', 'arraypress' ),
+						__(
+							'Bucket models retrieved (scoped token).',
+							'shotcowboystyle',
+						),
 						200,
 						[
-							'buckets'         => $models,
-							'truncated'       => false,
-							'next_marker'     => '',
-							'owner'           => null,
+							'buckets' => $models,
+							'truncated' => false,
+							'next_marker' => '',
+							'owner' => null,
 							'response_object' => null,
-							'scoped'          => true,
-						]
+							'scoped' => true,
+						],
 					);
 				}
 			}
 
-			$code   = $response instanceof ErrorResponse ? $response->get_error_code() : '';
-			$status = $response instanceof ErrorResponse ? $response->get_status_code() : 0;
+			$code =
+				$response instanceof ErrorResponse
+					? $response->get_error_code()
+					: '';
+			$status =
+				$response instanceof ErrorResponse
+					? $response->get_status_code()
+					: 0;
 
 			// A 403 AccessDenied here is not a credential problem: the request
 			// was signed and accepted, the token simply lacks
@@ -215,12 +240,18 @@ trait Buckets {
 			// when the provider returned a parseable error document, and a 403
 			// on a service-level listing already means the request was signed
 			// and accepted but the token lacks ListAllMyBuckets.
-			if ( 403 === $status || in_array( $code, [ 'AccessDenied', 'access_denied' ], true ) ) {
+			if (
+				403 === $status ||
+				in_array($code, [ 'AccessDenied', 'access_denied' ], true)
+			) {
 				return new ErrorResponse(
-					__( 'This API token cannot list buckets. That is expected for a bucket-scoped token — specify the bucket name directly.', 'arraypress' ),
+					__(
+						'This API token cannot list buckets. That is expected for a bucket-scoped token — specify the bucket name directly.',
+						'shotcowboystyle',
+					),
 					'bucket_listing_forbidden',
 					403,
-					[ 'scoped_token' => true ]
+					[ 'scoped_token' => true ],
 				);
 			}
 
@@ -234,31 +265,31 @@ trait Buckets {
 			}
 
 			return new ErrorResponse(
-				__( 'Unable to retrieve buckets.', 'arraypress' ),
+				__('Unable to retrieve buckets.', 'shotcowboystyle'),
 				'' !== $code ? $code : 'bucket_retrieval_failed',
-				400
+				400,
 			);
 		}
 
 		// Return success response with transformed data
 		$success_response = new SuccessResponse(
-			__( 'Bucket models retrieved successfully', 'arraypress' ),
+			__('Bucket models retrieved successfully', 'shotcowboystyle'),
 			200,
 			[
-				'buckets'         => $response->to_bucket_models(),
-				'truncated'       => $response->is_truncated(),
-				'next_marker'     => $response->get_next_marker(),
-				'owner'           => $response->get_owner(),
+				'buckets' => $response->to_bucket_models(),
+				'truncated' => $response->is_truncated(),
+				'next_marker' => $response->get_next_marker(),
+				'owner' => $response->get_owner(),
 				'response_object' => $response,
-			]
+			],
 		);
 
 		// Apply contextual filter to final response
 		return $this->apply_contextual_filters(
-			'arraypress_s3_get_bucket_models_response',
+			'shotcowboystyle_s3_get_bucket_models_response',
 			$success_response,
 			$params['max_keys'],
-			$params['prefix']
+			$params['prefix'],
 		);
 	}
 
@@ -272,25 +303,25 @@ trait Buckets {
 	public function get_bucket_count( bool $use_cache = false ): ResponseInterface {
 		// Apply contextual filter to modify request parameters
 		$params = $this->apply_contextual_filters(
-			'arraypress_s3_get_bucket_count_params',
+			'shotcowboystyle_s3_get_bucket_count_params',
 			[
 				'use_cache' => $use_cache,
-			]
+			],
 		);
 
 		$use_cache = $params['use_cache'];
 
 		// Check cache if enabled
 		if ( $use_cache && $this->cache->is_enabled() ) {
-			$cache_key = $this->cache->key( 'bucket_count', [] );
-			$cached    = $this->cache->get( $cache_key );
+			$cache_key = $this->cache->key('bucket_count', []);
+			$cached = $this->cache->get($cache_key);
 			if ( $cached !== false ) {
 				return $cached;
 			}
 		}
 
 		// Get bucket models (limit high enough to get all buckets)
-		$result = $this->get_bucket_models( 1000, '', '', $use_cache );
+		$result = $this->get_bucket_models(1000, '', '', $use_cache);
 
 		if ( ! $result->is_successful() ) {
 			// Pass the underlying reason straight through. Wrapping it in
@@ -299,9 +330,9 @@ trait Buckets {
 			return $result;
 		}
 
-		$data         = $result->get_data();
-		$buckets      = $data['buckets'] ?? [];
-		$bucket_count = count( $buckets );
+		$data = $result->get_data();
+		$buckets = $data['buckets'] ?? [];
+		$bucket_count = count($buckets);
 
 		$response = new SuccessResponse(
 			sprintf(
@@ -310,28 +341,28 @@ trait Buckets {
 					'Found %d bucket',
 					'Found %d buckets',
 					$bucket_count,
-					'arraypress'
+					'shotcowboystyle',
 				),
-				$bucket_count
+				$bucket_count,
 			),
 			200,
 			[
-				'count'   => $bucket_count,
-				'buckets' => array_map( function ( $bucket ) {
+				'count' => $bucket_count,
+				'buckets' => array_map(function ( $bucket ) {
 					return $bucket->get_name();
-				}, $buckets ),
-			]
+				}, $buckets),
+			],
 		);
 
 		// Cache the result if successful
 		if ( $use_cache && $this->cache->is_enabled() ) {
-			$this->cache->set( $cache_key, $response );
+			$this->cache->set($cache_key, $response);
 		}
 
 		// Apply contextual filter to final response
 		return $this->apply_contextual_filters(
-			'arraypress_s3_get_bucket_count_response',
-			$response
+			'shotcowboystyle_s3_get_bucket_count_response',
+			$response,
 		);
 	}
 }

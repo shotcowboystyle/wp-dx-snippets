@@ -2,16 +2,16 @@
 /**
  * ProxyCheck.io Disposable Email Response Class
  *
- * @package     ArrayPress\ProxyCheck
- * @copyright   Copyright (c) 2024, ArrayPress Limited
+ * @package     Shotcowboystyle\ProxyCheck
+ * @copyright   Copyright (c) 2024, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\ProxyCheck\Response\Client;
+namespace Shotcowboystyle\ProxyCheck\Response\Client;
 
 /**
  * Class DisposableEmailResponse

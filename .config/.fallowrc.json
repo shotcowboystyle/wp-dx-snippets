@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  // PHP packages: JS/CSS assets are enqueued by path from PHP (wp_enqueue_script /
+  // wp-composer-assets), never imported, so every asset is an entry point.
+  "entry": [
+    "packages/*/assets/**/*.js",
+    "packages/*/assets/**/*.css",
+    "packages/*/tests/js/*.js",
+    "scripts/*.mjs"
+  ],
+  // Vendored third-party bundle (Chart.js v4, minified).
+  "ignorePatterns": ["packages/wp-register-reports/assets/js/chart.js"],
+  // Workspace deps mirror composer `require` so turbo orders tasks; nothing imports them.
+  "ignoreDependencies": ["@shotcowboystyle/*"],
+  // System CLIs installed through mise, not node_modules.
+  "ignoreBinaries": ["actionlint", "betterleaks", "yamllint", "composer", "php"]
+}

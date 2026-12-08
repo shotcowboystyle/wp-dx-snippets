@@ -9,13 +9,13 @@
  *   - `(event_type, date_created)` powers admin filtering
  *   - `(date_created)` alone powers retention-purge scans
  *
- * @package ArrayPress\WP\LoginActivity
+ * @package Shotcowboystyle\WP\LoginActivity
  * @since   2.0.0
  */
 
 declare( strict_types=1 );
 
-namespace ArrayPress\WP\LoginActivity\Database\Tables;
+namespace Shotcowboystyle\WP\LoginActivity\Database\Tables;
 
 defined( 'ABSPATH' ) || exit;
 

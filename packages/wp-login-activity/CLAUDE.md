@@ -12,7 +12,7 @@ Architecturally a sibling of `edd-fraud-filter` and `edd-serial-keys` — same B
 - **Constants prefix:** `WP_LOGIN_ACTIVITY_*`
 - **Hook prefix:** `wp_login_activity_*`
 - **Composer package:** `shotcowboystyle/wp-login-activity`
-- **Requires:** PHP 8.0+, WordPress 6.0+
+- **Requires:** PHP 8.3+, WordPress 6.0+
 
 PSR-4 autoloading via Composer (no custom `slurp()` here — the plugin is small enough that explicit `new` calls in `Plugin::boot()` are cleaner than auto-include scanning).
 
@@ -131,7 +131,7 @@ composer install --no-dev
 Vendor packages:
 
 - `berlindb/core` — declarative table component
-- `shotcowboystyle/visitor-country` — multi-source country resolver
+- `shotcowboystyle/wp-visitor-country` — multi-source country resolver
 - `shotcowboystyle/wp-ip-utils` — IP cascade resolver + GDPR anonymisation
 - `shotcowboystyle/wp-user-agent-utils` — browser/OS/device/bot classification
 

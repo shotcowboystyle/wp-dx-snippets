@@ -4,19 +4,19 @@
  *
  * Provides checkout-related utilities for EDD conditions.
  *
- * @package     ArrayPress\Conditions\Helpers\EDD
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Helpers\EDD
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\EDD;
+namespace Shotcowboystyle\Conditions\Integrations\EDD;
 
-use ArrayPress\Conditions\Helpers\Address;
-use ArrayPress\ArrayUtils\Arr;
+use Shotcowboystyle\Conditions\Helpers\Address;
+use Shotcowboystyle\ArrayUtils\Arr;
 
 /**
  * Class Checkout
@@ -37,13 +37,13 @@ class Checkout {
 	 * @return string
 	 */
 	public static function get_gateway( array $args ): string {
-		$gateway = self::posted( $args, [ 'edd-gateway' ] );
+		$gateway = self::posted($args, [ 'edd-gateway' ]);
 
 		if ( '' !== $gateway ) {
 			return $gateway;
 		}
 
-		if ( ! function_exists( 'edd_get_chosen_gateway' ) ) {
+		if ( ! function_exists('edd_get_chosen_gateway') ) {
 			return '';
 		}
 
@@ -62,10 +62,7 @@ class Checkout {
 	 * @return string
 	 */
 	public static function get_email( array $args ): string {
-		return self::posted( $args, [
-			'edd_email',
-			'edd-email',
-		] );
+		return self::posted($args, [ 'edd_email', 'edd-email' ]);
 	}
 
 	/**
@@ -76,10 +73,7 @@ class Checkout {
 	 * @return string
 	 */
 	public static function get_first_name( array $args ): string {
-		return self::posted( $args, [
-			'edd_first',
-			'edd-first',
-		] );
+		return self::posted($args, [ 'edd_first', 'edd-first' ]);
 	}
 
 	/**
@@ -90,10 +84,7 @@ class Checkout {
 	 * @return string
 	 */
 	public static function get_last_name( array $args ): string {
-		return self::posted( $args, [
-			'edd_last',
-			'edd-last',
-		] );
+		return self::posted($args, [ 'edd_last', 'edd-last' ]);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -108,11 +99,11 @@ class Checkout {
 	 * @return string
 	 */
 	public static function get_country( array $args ): string {
-		return self::posted( $args, [
+		return self::posted($args, [
 			'billing_country',
 			'edd_address.country',
 			'card_country',
-		] );
+		]);
 	}
 
 	/**
@@ -123,11 +114,11 @@ class Checkout {
 	 * @return string
 	 */
 	public static function get_region( array $args ): string {
-		return self::posted( $args, [
+		return self::posted($args, [
 			'billing_state',
 			'edd_address.state',
 			'card_state',
-		] );
+		]);
 	}
 
 	/**
@@ -138,11 +129,11 @@ class Checkout {
 	 * @return string
 	 */
 	public static function get_city( array $args ): string {
-		return self::posted( $args, [
+		return self::posted($args, [
 			'billing_city',
 			'edd_address.city',
 			'card_city',
-		] );
+		]);
 	}
 
 	/**
@@ -153,11 +144,11 @@ class Checkout {
 	 * @return string
 	 */
 	public static function get_postcode( array $args ): string {
-		return self::posted( $args, [
+		return self::posted($args, [
 			'billing_zip',
 			'edd_address.zip',
 			'card_zip',
-		] );
+		]);
 	}
 
 	/**
@@ -168,11 +159,11 @@ class Checkout {
 	 * @return string
 	 */
 	public static function get_address( array $args ): string {
-		return self::posted( $args, [
+		return self::posted($args, [
 			'card_address',
 			'edd_address.line1',
 			'billing_address_1',
-		] );
+		]);
 	}
 
 	/**
@@ -183,11 +174,11 @@ class Checkout {
 	 * @return string
 	 */
 	public static function get_address_2( array $args ): string {
-		return self::posted( $args, [
+		return self::posted($args, [
 			'card_address_2',
 			'edd_address.line2',
 			'billing_address_2',
-		] );
+		]);
 	}
 
 	/**
@@ -198,10 +189,7 @@ class Checkout {
 	 * @return string
 	 */
 	public static function get_discount_code( array $args ): string {
-		return self::posted( $args, [
-			'edd-discount',
-			'edd_discount',
-		] );
+		return self::posted($args, [ 'edd-discount', 'edd_discount' ]);
 	}
 
 	/**
@@ -212,7 +200,7 @@ class Checkout {
 	 * @return bool
 	 */
 	public static function has_discount_code( array $args ): bool {
-		return '' !== self::get_discount_code( $args );
+		return '' !== self::get_discount_code($args);
 	}
 
 	/**
@@ -230,13 +218,13 @@ class Checkout {
 	 * @return string
 	 */
 	private static function posted( array $args, array $keys ): string {
-		$value = Arr::get_first( (array) ( $args['posted'] ?? [] ), $keys, '' );
+		$value = Arr::get_first( (array) ( $args['posted'] ?? [] ), $keys, '');
 
-		if ( ! is_scalar( $value ) ) {
+		if ( ! is_scalar($value) ) {
 			return '';
 		}
 
-		return sanitize_text_field( wp_unslash( (string) $value ) );
+		return sanitize_text_field(wp_unslash( (string) $value));
 	}
 	/** -------------------------------------------------------------------------
 	 * Form heuristics
@@ -250,7 +238,7 @@ class Checkout {
 	 * @return bool
 	 */
 	public static function is_po_box( array $args ): bool {
-		return Address::is_po_box( self::get_address( $args ) );
+		return Address::is_po_box(self::get_address($args));
 	}
 
 	/**
@@ -261,9 +249,9 @@ class Checkout {
 	 * @return bool|null Null when the form has no address.
 	 */
 	public static function has_street_number( array $args ): ?bool {
-		$address = self::get_address( $args );
+		$address = self::get_address($args);
 
-		return '' === $address ? null : Address::has_street_number( $address );
+		return '' === $address ? null : Address::has_street_number($address);
 	}
 
 	/**
@@ -274,7 +262,10 @@ class Checkout {
 	 * @return bool
 	 */
 	public static function names_identical( array $args ): bool {
-		return Address::names_identical( self::get_first_name( $args ), self::get_last_name( $args ) );
+		return Address::names_identical(
+			self::get_first_name($args),
+			self::get_last_name($args),
+		);
 	}
 
 	/**
@@ -285,14 +276,14 @@ class Checkout {
 	 * @return bool|null Null when the form has no name or no email.
 	 */
 	public static function name_matches_email( array $args ): ?bool {
-		$first = self::get_first_name( $args );
-		$last  = self::get_last_name( $args );
-		$email = self::get_email( $args );
+		$first = self::get_first_name($args);
+		$last = self::get_last_name($args);
+		$email = self::get_email($args);
 
 		if ( '' === $email || ( '' === $first && '' === $last ) ) {
 			return null;
 		}
 
-		return Address::name_matches_email( $first, $last, $email );
+		return Address::name_matches_email($first, $last, $email);
 	}
 }

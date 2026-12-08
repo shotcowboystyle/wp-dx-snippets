@@ -1,0 +1,11 @@
+{
+  "name": "@shotcowboystyle/register-custom-columns-plugin",
+  "private": true,
+  "scripts": {
+    "composer:install": "composer install --no-interaction --no-progress"
+  },
+  "dependencies": {
+    "@shotcowboystyle/wp-edd-registrars": "workspace:*",
+    "@shotcowboystyle/wp-register-columns": "workspace:*"
+  }
+}

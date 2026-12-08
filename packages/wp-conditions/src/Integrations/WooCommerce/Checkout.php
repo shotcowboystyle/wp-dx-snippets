@@ -10,19 +10,19 @@
  * Where the form has not been posted yet, values fall back to the session and
  * the customer object, which is what a rule evaluated mid-checkout sees.
  *
- * @package     ArrayPress\Conditions\Integrations\WooCommerce
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Integrations\WooCommerce
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\WooCommerce;
+namespace Shotcowboystyle\Conditions\Integrations\WooCommerce;
 
-use ArrayPress\Conditions\Helpers\Address;
-use ArrayPress\ArrayUtils\Arr;
+use Shotcowboystyle\Conditions\Helpers\Address;
+use Shotcowboystyle\ArrayUtils\Arr;
 
 /**
  * Class Checkout
@@ -46,17 +46,17 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	private static function session( string $key, $default = '' ) {
-		if ( ! function_exists( 'WC' ) ) {
+		if ( ! function_exists('WC') ) {
 			return $default;
 		}
 
 		$wc = WC();
 
-		if ( ! isset( $wc->session ) || ! is_object( $wc->session ) ) {
+		if ( ! isset($wc->session) || ! is_object($wc->session) ) {
 			return $default;
 		}
 
-		$value = $wc->session->get( $key );
+		$value = $wc->session->get($key);
 
 		return null === $value ? $default : $value;
 	}
@@ -75,13 +75,13 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_gateway( array $args ): string {
-		$gateway = Arr::get_first( $args['posted'] ?? [], [ 'payment_method' ] );
+		$gateway = Arr::get_first($args['posted'] ?? [], [ 'payment_method' ]);
 
 		if ( $gateway ) {
 			return (string) $gateway;
 		}
 
-		return (string) self::session( 'chosen_payment_method' );
+		return (string) self::session('chosen_payment_method');
 	}
 
 	/**
@@ -99,17 +99,17 @@ class Checkout {
 	public static function get_shipping_methods( array $args ): array {
 		$posted = $args['posted']['shipping_method'] ?? null;
 
-		if ( is_array( $posted ) && ! empty( $posted ) ) {
-			return array_values( array_filter( array_map( 'strval', $posted ) ) );
+		if ( is_array($posted) && ! empty($posted) ) {
+			return array_values(array_filter(array_map('strval', $posted)));
 		}
 
-		$chosen = self::session( 'chosen_shipping_methods', [] );
+		$chosen = self::session('chosen_shipping_methods', []);
 
-		if ( ! is_array( $chosen ) ) {
+		if ( ! is_array($chosen) ) {
 			return [];
 		}
 
-		return array_values( array_filter( array_map( 'strval', $chosen ) ) );
+		return array_values(array_filter(array_map('strval', $chosen)));
 	}
 
 	/**
@@ -128,8 +128,8 @@ class Checkout {
 		// false, and WooCommerce reads it the same way. Checking for the
 		// key meant an unticked box fell through to the session's country
 		// mismatch, which could say yes.
-		if ( ! empty( $posted ) ) {
-			return ! empty( $posted['ship_to_different_address'] );
+		if ( ! empty($posted) ) {
+			return ! empty($posted['ship_to_different_address']);
 		}
 
 		return Customer::has_country_mismatch();
@@ -162,7 +162,7 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_email( array $args ): string {
-		$email = Arr::get_first( $args['posted'] ?? [], [ 'billing_email' ] );
+		$email = Arr::get_first($args['posted'] ?? [], [ 'billing_email' ]);
 
 		return $email ? (string) $email : Customer::get_email();
 	}
@@ -177,7 +177,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_first_name( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'billing_first_name' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'billing_first_name',
+		]);
 	}
 
 	/**
@@ -190,7 +192,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_last_name( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'billing_last_name' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'billing_last_name',
+		]);
 	}
 
 	/**
@@ -203,7 +207,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_company( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'billing_company' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'billing_company',
+		]);
 	}
 
 	/**
@@ -216,7 +222,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_phone( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'billing_phone' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'billing_phone',
+		]);
 	}
 
 	/**
@@ -229,7 +237,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_note( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'order_comments' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'order_comments',
+		]);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -246,7 +256,7 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_country( array $args ): string {
-		$value = Arr::get_first( $args['posted'] ?? [], [ 'billing_country' ] );
+		$value = Arr::get_first($args['posted'] ?? [], [ 'billing_country' ]);
 
 		return $value ? (string) $value : Customer::get_billing_country();
 	}
@@ -261,7 +271,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_region( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'billing_state' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'billing_state',
+		]);
 	}
 
 	/**
@@ -274,7 +286,7 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_city( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'billing_city' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [ 'billing_city' ]);
 	}
 
 	/**
@@ -287,7 +299,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_postcode( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'billing_postcode' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'billing_postcode',
+		]);
 	}
 
 	/**
@@ -300,7 +314,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_address( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'billing_address_1' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'billing_address_1',
+		]);
 	}
 
 	/**
@@ -313,7 +329,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_address_2( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'billing_address_2' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'billing_address_2',
+		]);
 	}
 
 	/**
@@ -343,7 +361,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_first_name( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'shipping_first_name' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'shipping_first_name',
+		]);
 	}
 
 	/**
@@ -356,7 +376,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_last_name( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'shipping_last_name' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'shipping_last_name',
+		]);
 	}
 
 	/**
@@ -369,7 +391,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_address( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'shipping_address_1' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'shipping_address_1',
+		]);
 	}
 
 	/**
@@ -382,7 +406,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_city( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'shipping_city' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'shipping_city',
+		]);
 	}
 
 	/**
@@ -395,7 +421,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_region( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'shipping_state' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'shipping_state',
+		]);
 	}
 
 	/**
@@ -414,11 +442,14 @@ class Checkout {
 		// When the shopper is not shipping elsewhere WooCommerce ships to the
 		// billing address, whatever a shipping field or the session still
 		// holds from an earlier visit.
-		if ( ! empty( $args['posted'] ) && ! self::is_shipping_to_different_address( $args ) ) {
-			return self::get_country( $args );
+		if (
+			! empty($args['posted']) &&
+			! self::is_shipping_to_different_address($args)
+		) {
+			return self::get_country($args);
 		}
 
-		$value = Arr::get_first( $args['posted'] ?? [], [ 'shipping_country' ] );
+		$value = Arr::get_first($args['posted'] ?? [], [ 'shipping_country' ]);
 
 		if ( $value ) {
 			return (string) $value;
@@ -426,7 +457,7 @@ class Checkout {
 
 		$customer = Customer::get_shipping_country();
 
-		return '' !== $customer ? $customer : self::get_country( $args );
+		return '' !== $customer ? $customer : self::get_country($args);
 	}
 
 	/**
@@ -439,7 +470,9 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_postcode( array $args ): string {
-		return (string) Arr::get_first( $args['posted'] ?? [], [ 'shipping_postcode' ] );
+		return (string) Arr::get_first($args['posted'] ?? [], [
+			'shipping_postcode',
+		]);
 	}
 
 	/**
@@ -452,8 +485,8 @@ class Checkout {
 	 * @since 1.0.0
 	 */
 	public static function has_country_mismatch( array $args ): bool {
-		$billing  = self::get_country( $args );
-		$shipping = self::get_shipping_country( $args );
+		$billing = self::get_country($args);
+		$shipping = self::get_shipping_country($args);
 
 		if ( '' === $billing || '' === $shipping ) {
 			return false;
@@ -473,7 +506,7 @@ class Checkout {
 	 * @return bool
 	 */
 	public static function is_po_box( array $args ): bool {
-		return Address::is_po_box( self::get_address( $args ) );
+		return Address::is_po_box(self::get_address($args));
 	}
 
 	/**
@@ -484,9 +517,9 @@ class Checkout {
 	 * @return bool|null Null when the form has no address.
 	 */
 	public static function has_street_number( array $args ): ?bool {
-		$address = self::get_address( $args );
+		$address = self::get_address($args);
 
-		return '' === $address ? null : Address::has_street_number( $address );
+		return '' === $address ? null : Address::has_street_number($address);
 	}
 
 	/**
@@ -497,7 +530,10 @@ class Checkout {
 	 * @return bool
 	 */
 	public static function names_identical( array $args ): bool {
-		return Address::names_identical( self::get_first_name( $args ), self::get_last_name( $args ) );
+		return Address::names_identical(
+			self::get_first_name($args),
+			self::get_last_name($args),
+		);
 	}
 
 	/**
@@ -508,14 +544,14 @@ class Checkout {
 	 * @return bool|null Null when the form has no name or no email.
 	 */
 	public static function name_matches_email( array $args ): ?bool {
-		$first = self::get_first_name( $args );
-		$last  = self::get_last_name( $args );
-		$email = self::get_email( $args );
+		$first = self::get_first_name($args);
+		$last = self::get_last_name($args);
+		$email = self::get_email($args);
 
 		if ( '' === $email || ( '' === $first && '' === $last ) ) {
 			return null;
 		}
 
-		return Address::name_matches_email( $first, $last, $email );
+		return Address::name_matches_email($first, $last, $email);
 	}
 }

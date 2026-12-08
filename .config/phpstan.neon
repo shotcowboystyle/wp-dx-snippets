@@ -1,0 +1,14 @@
+# Gate: `pnpm analyse`. Existing findings live in the baseline; new code
+# must be clean. Regenerate after fixing baseline entries:
+#   vendor/bin/phpstan analyse -c .config/phpstan.neon --generate-baseline .config/phpstan-baseline.neon
+includes:
+  - phpstan-base.neon
+  - phpstan-baseline.neon
+
+parameters:
+  reportUnmatchedIgnoredErrors: false
+  ignoreErrors:
+    # Dead code is a report (`pnpm deadcode`), not a gate.
+    - identifier: shipmonk.deadMethod
+    - identifier: shipmonk.deadConstant
+    - identifier: shipmonk.deadProperty.neverRead

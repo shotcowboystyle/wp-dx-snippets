@@ -1,70 +1,58 @@
 {
-  "name": "@shotcowboystyle/astro-snippets",
-  "version": "1.0.0",
-  "description": "Share buttons for Astro: the device share sheet (iMessage, WhatsApp, AirDrop…), X, Bluesky, Threads, LinkedIn, WhatsApp and more, plus copy link. Inline SVG, zero dependencies, no third-party requests, CSP-safe.",
-  "type": "module",
-  "files": [
-    "src/",
-    "README.md",
-    "CHANGELOG.md",
-    "LICENSE"
-  ],
-  "exports": {
-    ".": {
-      "types": "./src/index.ts",
-      "default": "./src/index.ts"
-    },
-    "./Share.astro": "./src/Share.astro",
-    "./links": {
-      "types": "./src/links.ts",
-      "default": "./src/links.ts"
-    },
-    "./icons": {
-      "types": "./src/icons.ts",
-      "default": "./src/icons.ts"
-    },
-    "./types": {
-      "types": "./src/types.ts",
-      "default": "./src/types.ts"
-    },
-    "./package.json": "./package.json"
-  },
-  "keywords": [
-    "astro",
-    "astro-component",
-    "share",
-    "share-buttons",
-    "social-share",
-    "web-share-api",
-    "navigator-share",
-    "bluesky",
-    "whatsapp",
-    "withastro"
-  ],
-  "author": "Shotcowboystyle",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/shotcowboystyle/astro-snippets.git"
-  },
-  "engines": {
-    "node": ">=18.0.0"
-  },
-  "publishConfig": {
-    "access": "restricted",
-    "registry": "https://registry.npmjs.org/"
-  },
-  "peerDependencies": {
-    "astro": "^6.0.0 || ^7.0.0"
+  "name": "wp-dx-snippets",
+  "version": "0.0.0",
+  "private": true,
+  "description": "WordPress quality-of-life developer packages (Composer), managed as one monorepo.",
+  "author": {
+    "name": "Curtis Blanton",
+    "url": "https://github.com/shotcowboystyle/wp-dx-snippets"
   },
   "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "prepare": "lefthook install",
+    "preinstall": "npx -y only-allow pnpm",
+    "commit": "git-cz",
+    "php:install": "turbo run composer:install",
+    "test": "turbo run test",
+    "test:js": "turbo run test:js",
+    "lint": "turbo run lint",
+    "format": "turbo run format",
+    "format:check": "turbo run format:check",
+    "analyse": "vendor/bin/phpstan analyse --no-progress --memory-limit=4G -c .config/phpstan.neon",
+    "deadcode": "vendor/bin/phpstan analyse --no-progress --memory-limit=4G -c .config/phpstan-deadcode.neon",
+    "complexity": "vendor/bin/phpmd \"$(ls -d packages/*/src packages/*-plugin/*.php examples/*/*.php | paste -sd, -)\" text .config/phpmd.xml",
+    "dupes": "jscpd --config .config/.jscpd.json packages",
+    "fallow": "fallow dead-code -c .config/.fallowrc.json",
+    "spellcheck": "cspell lint --no-progress --config .config/cspell.json \"**/*.{php,js,md,json}\"",
+    "lint:md": "markdownlint-cli2 --config .config/.markdownlint-cli2.jsonc \"**/*.md\"",
+    "lint:yaml": "yamllint -c .config/yamllint.yml .",
+    "lint:actions": "actionlint",
+    "secrets": "betterleaks git . --verbose --config .config/gitleaks.toml",
+    "deps:report": "node scripts/workspace.mjs report",
+    "workspace:sync": "node scripts/workspace.mjs sync",
+    "fallow:report": "fallow -c .config/.fallowrc.json",
+    "check:namespaces": "node scripts/check-namespaces.mjs"
   },
+  "config": {
+    "commitizen": {
+      "path": "@commitlint/cz-commitlint"
+    }
+  },
+  "engines": {
+    "node": ">=26.9.0",
+    "pnpm": ">=12.9.1"
+  },
+  "packageManager": "pnpm@12.9.1",
   "devDependencies": {
-    "astro": "^7.3.5",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.9"
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/cz-commitlint": "^21.3.0",
+    "commitizen": "^5.0.2",
+    "cspell": "^10.7.0",
+    "fallow": "^3.53.0",
+    "jscpd": "^5.4.3",
+    "lefthook": "^2.2.4",
+    "markdownlint-cli2": "^0.24.2",
+    "oxfmt": "^0.81.0",
+    "turbo": "^2.11.13"
   }
 }

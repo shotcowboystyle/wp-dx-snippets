@@ -503,7 +503,7 @@ class Logger {
 	 * @return string
 	 */
 	private function resolve_user_agent(): string {
-		$ua = (string) UserAgent::get();
+		$ua = UserAgent::current();
 
 		if ( $ua === '' ) {
 			return '';

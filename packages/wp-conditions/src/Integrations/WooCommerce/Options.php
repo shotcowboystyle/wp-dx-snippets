@@ -6,18 +6,18 @@
  * fields. Every method degrades to an empty list when WooCommerce is not
  * loaded, so the rule editor renders an empty select rather than fataling.
  *
- * @package     ArrayPress\Conditions\Integrations\WooCommerce
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Integrations\WooCommerce
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\WooCommerce;
+namespace Shotcowboystyle\Conditions\Integrations\WooCommerce;
 
-use ArrayPress\ArrayUtils\Arr;
+use Shotcowboystyle\ArrayUtils\Arr;
 
 /**
  * Class Options
@@ -40,37 +40,40 @@ class Options {
 	 *
 	 * @since 1.0.0
 	 */
-	public static function get_product_options( ?string $search, ?array $ids ): array {
-		if ( ! function_exists( 'wc_get_products' ) ) {
+	public static function get_product_options(
+		?string $search,
+		?array $ids,
+	): array {
+		if ( ! function_exists('wc_get_products') ) {
 			return [];
 		}
 
 		$args = [
-			'limit'  => 20,
+			'limit' => 20,
 			'status' => [ 'publish', 'private', 'draft' ],
 		];
 
 		if ( $ids ) {
-			$args['include'] = array_map( 'intval', $ids );
-			$args['limit']   = count( $args['include'] );
+			$args['include'] = array_map('intval', $ids);
+			$args['limit'] = count($args['include']);
 		} elseif ( $search ) {
 			$args['s'] = $search;
 		}
 
-		$products = wc_get_products( $args );
+		$products = wc_get_products($args);
 
-		if ( empty( $products ) ) {
+		if ( empty($products) ) {
 			return [];
 		}
 
 		$options = [];
 
 		foreach ( (array) $products as $product ) {
-			if ( ! is_object( $product ) || ! method_exists( $product, 'get_id' ) ) {
+			if ( ! is_object($product) || ! method_exists($product, 'get_id') ) {
 				continue;
 			}
 
-			$sku   = (string) $product->get_sku();
+			$sku = (string) $product->get_sku();
 			$label = (string) $product->get_name();
 
 			if ( '' !== $sku ) {
@@ -99,34 +102,40 @@ class Options {
 	 *
 	 * @since 1.0.0
 	 */
-	public static function get_variation_options( ?string $search, ?array $ids ): array {
-		if ( ! function_exists( 'wc_get_products' ) ) {
+	public static function get_variation_options(
+		?string $search,
+		?array $ids,
+	): array {
+		if ( ! function_exists('wc_get_products') ) {
 			return [];
 		}
 
 		$args = [
-			'limit'  => 20,
-			'type'   => 'variation',
+			'limit' => 20,
+			'type' => 'variation',
 			'status' => [ 'publish', 'private' ],
 		];
 
 		if ( $ids ) {
-			$args['include'] = array_map( 'intval', $ids );
-			$args['limit']   = count( $args['include'] );
+			$args['include'] = array_map('intval', $ids);
+			$args['limit'] = count($args['include']);
 		} elseif ( $search ) {
 			$args['s'] = $search;
 		}
 
-		$variations = wc_get_products( $args );
+		$variations = wc_get_products($args);
 
-		if ( empty( $variations ) ) {
+		if ( empty($variations) ) {
 			return [];
 		}
 
 		$options = [];
 
 		foreach ( (array) $variations as $variation ) {
-			if ( ! is_object( $variation ) || ! method_exists( $variation, 'get_id' ) ) {
+			if (
+				! is_object($variation) ||
+				! method_exists($variation, 'get_id')
+			) {
 				continue;
 			}
 
@@ -147,11 +156,11 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_product_types(): array {
-		if ( ! function_exists( 'wc_get_product_types' ) ) {
+		if ( ! function_exists('wc_get_product_types') ) {
 			return [];
 		}
 
-		return Arr::to_options( wc_get_product_types() );
+		return Arr::to_options(wc_get_product_types());
 	}
 
 	/**
@@ -162,11 +171,11 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_stock_statuses(): array {
-		if ( ! function_exists( 'wc_get_product_stock_status_options' ) ) {
+		if ( ! function_exists('wc_get_product_stock_status_options') ) {
 			return [];
 		}
 
-		return Arr::to_options( wc_get_product_stock_status_options() );
+		return Arr::to_options(wc_get_product_stock_status_options());
 	}
 
 	/**
@@ -177,20 +186,20 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_tax_classes(): array {
-		if ( ! class_exists( 'WC_Tax' ) ) {
+		if ( ! class_exists('WC_Tax') ) {
 			return [];
 		}
 
 		$options = [
 			[
 				'value' => '',
-				'label' => __( 'Standard', 'arraypress' ),
+				'label' => __('Standard', 'shotcowboystyle'),
 			],
 		];
 
 		foreach ( (array) \WC_Tax::get_tax_classes() as $class ) {
 			$options[] = [
-				'value' => sanitize_title( (string) $class ),
+				'value' => sanitize_title( (string) $class),
 				'label' => (string) $class,
 			];
 		}
@@ -209,15 +218,15 @@ class Options {
 		return [
 			[
 				'value' => 'taxable',
-				'label' => __( 'Taxable', 'arraypress' ),
+				'label' => __('Taxable', 'shotcowboystyle'),
 			],
 			[
 				'value' => 'shipping',
-				'label' => __( 'Shipping only', 'arraypress' ),
+				'label' => __('Shipping only', 'shotcowboystyle'),
 			],
 			[
 				'value' => 'none',
-				'label' => __( 'None', 'arraypress' ),
+				'label' => __('None', 'shotcowboystyle'),
 			],
 		];
 	}
@@ -237,7 +246,7 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_order_statuses(): array {
-		if ( ! function_exists( 'wc_get_order_statuses' ) ) {
+		if ( ! function_exists('wc_get_order_statuses') ) {
 			return [];
 		}
 
@@ -245,7 +254,7 @@ class Options {
 
 		foreach ( wc_get_order_statuses() as $slug => $label ) {
 			$options[] = [
-				'value' => (string) preg_replace( '/^wc-/', '', (string) $slug ),
+				'value' => (string) preg_replace('/^wc-/', '', (string) $slug),
 				'label' => (string) $label,
 			];
 		}
@@ -265,26 +274,33 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_gateways(): array {
-		if ( ! function_exists( 'WC' ) ) {
+		if ( ! function_exists('WC') ) {
 			return [];
 		}
 
 		$wc = WC();
 
-		if ( ! isset( $wc->payment_gateways ) || ! is_object( $wc->payment_gateways ) ) {
+		if (
+			! isset($wc->payment_gateways) ||
+			! is_object($wc->payment_gateways)
+		) {
 			return [];
 		}
 
 		$options = [];
 
-		foreach ( (array) $wc->payment_gateways->payment_gateways() as $gateway ) {
-			if ( ! is_object( $gateway ) || ! isset( $gateway->id ) ) {
+		foreach (
+			(array) $wc->payment_gateways->payment_gateways()
+			as $gateway
+		) {
+			if ( ! is_object($gateway) || ! isset($gateway->id) ) {
 				continue;
 			}
 
 			$options[] = [
 				'value' => (string) $gateway->id,
-				'label' => (string) ( $gateway->get_method_title() ?: $gateway->id ),
+				'label' =>
+					(string) ( $gateway->get_method_title() ?: $gateway->id ),
 			];
 		}
 
@@ -299,11 +315,11 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_currencies(): array {
-		if ( ! function_exists( 'get_woocommerce_currencies' ) ) {
+		if ( ! function_exists('get_woocommerce_currencies') ) {
 			return [];
 		}
 
-		return Arr::to_options( get_woocommerce_currencies() );
+		return Arr::to_options(get_woocommerce_currencies());
 	}
 
 	/**
@@ -314,17 +330,17 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_countries(): array {
-		if ( ! function_exists( 'WC' ) ) {
+		if ( ! function_exists('WC') ) {
 			return [];
 		}
 
 		$wc = WC();
 
-		if ( ! isset( $wc->countries ) || ! is_object( $wc->countries ) ) {
+		if ( ! isset($wc->countries) || ! is_object($wc->countries) ) {
 			return [];
 		}
 
-		return Arr::to_options( (array) $wc->countries->get_countries() );
+		return Arr::to_options( (array) $wc->countries->get_countries());
 	}
 
 	/** -------------------------------------------------------------------------
@@ -344,39 +360,42 @@ class Options {
 	 *
 	 * @since 1.0.0
 	 */
-	public static function get_coupon_options( ?string $search, ?array $codes ): array {
+	public static function get_coupon_options(
+		?string $search,
+		?array $codes,
+	): array {
 		if ( $codes ) {
-			return array_map( static function ( $code ): array {
+			return array_map(static function ( $code ): array {
 				return [
 					'value' => (string) $code,
 					'label' => (string) $code,
 				];
-			}, $codes );
+			}, $codes);
 		}
 
 		$query = [
-			'post_type'      => 'shop_coupon',
-			'post_status'    => 'publish',
+			'post_type' => 'shop_coupon',
+			'post_status' => 'publish',
 			'posts_per_page' => 20,
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-			'fields'         => 'ids',
+			'orderby' => 'title',
+			'order' => 'ASC',
+			'fields' => 'ids',
 		];
 
 		if ( $search ) {
 			$query['s'] = $search;
 		}
 
-		$posts = get_posts( $query );
+		$posts = get_posts($query);
 
-		if ( empty( $posts ) ) {
+		if ( empty($posts) ) {
 			return [];
 		}
 
 		$options = [];
 
 		foreach ( $posts as $post_id ) {
-			$code = get_post_field( 'post_title', $post_id );
+			$code = get_post_field('post_title', $post_id);
 
 			if ( ! $code ) {
 				continue;
@@ -399,22 +418,28 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_methods(): array {
-		if ( ! function_exists( 'WC' ) ) {
+		if ( ! function_exists('WC') ) {
 			return [];
 		}
 
 		$wc = WC();
 
-		if ( ! isset( $wc->shipping ) || ! is_object( $wc->shipping ) ) {
+		if ( ! isset($wc->shipping) || ! is_object($wc->shipping) ) {
 			return [];
 		}
 
 		$options = [];
 
-		foreach ( (array) $wc->shipping->get_shipping_methods() as $id => $method ) {
+		foreach (
+			(array) $wc->shipping->get_shipping_methods()
+			as $id => $method
+		) {
 			$options[] = [
 				'value' => (string) $id,
-				'label' => is_object( $method ) && ! empty( $method->method_title ) ? (string) $method->method_title : (string) $id,
+				'label' =>
+					is_object($method) && ! empty($method->method_title)
+						? (string) $method->method_title
+						: (string) $id,
 			];
 		}
 
@@ -429,20 +454,20 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_classes(): array {
-		if ( ! function_exists( 'WC' ) ) {
+		if ( ! function_exists('WC') ) {
 			return [];
 		}
 
 		$wc = WC();
 
-		if ( ! isset( $wc->shipping ) || ! is_object( $wc->shipping ) ) {
+		if ( ! isset($wc->shipping) || ! is_object($wc->shipping) ) {
 			return [];
 		}
 
 		$options = [];
 
 		foreach ( (array) $wc->shipping->get_shipping_classes() as $class ) {
-			if ( ! is_object( $class ) ) {
+			if ( ! is_object($class) ) {
 				continue;
 			}
 
@@ -463,12 +488,12 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_catalog_visibilities(): array {
-		return Arr::to_options( [
-			'visible' => __( 'Shop and search results', 'arraypress' ),
-			'catalog' => __( 'Shop only', 'arraypress' ),
-			'search'  => __( 'Search results only', 'arraypress' ),
-			'hidden'  => __( 'Hidden', 'arraypress' ),
-		] );
+		return Arr::to_options([
+			'visible' => __('Shop and search results', 'shotcowboystyle'),
+			'catalog' => __('Shop only', 'shotcowboystyle'),
+			'search' => __('Search results only', 'shotcowboystyle'),
+			'hidden' => __('Hidden', 'shotcowboystyle'),
+		]);
 	}
 
 	/**
@@ -479,11 +504,11 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_backorder_options(): array {
-		return Arr::to_options( [
-			'no'     => __( 'Do not allow', 'arraypress' ),
-			'notify' => __( 'Allow, but notify customer', 'arraypress' ),
-			'yes'    => __( 'Allow', 'arraypress' ),
-		] );
+		return Arr::to_options([
+			'no' => __('Do not allow', 'shotcowboystyle'),
+			'notify' => __('Allow, but notify customer', 'shotcowboystyle'),
+			'yes' => __('Allow', 'shotcowboystyle'),
+		]);
 	}
 
 	/**
@@ -494,11 +519,11 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_tax_based_on_options(): array {
-		return Arr::to_options( [
-			'shipping' => __( 'Customer shipping address', 'arraypress' ),
-			'billing'  => __( 'Customer billing address', 'arraypress' ),
-			'base'     => __( 'Shop base address', 'arraypress' ),
-		] );
+		return Arr::to_options([
+			'shipping' => __('Customer shipping address', 'shotcowboystyle'),
+			'billing' => __('Customer billing address', 'shotcowboystyle'),
+			'base' => __('Shop base address', 'shotcowboystyle'),
+		]);
 	}
 
 	/**
@@ -512,12 +537,12 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_created_via_options(): array {
-		return Arr::to_options( [
-			'checkout'  => __( 'Checkout', 'arraypress' ),
-			'store-api' => __( 'Store API (blocks checkout)', 'arraypress' ),
-			'rest-api'  => __( 'REST API', 'arraypress' ),
-			'admin'     => __( 'Admin', 'arraypress' ),
-		] );
+		return Arr::to_options([
+			'checkout' => __('Checkout', 'shotcowboystyle'),
+			'store-api' => __('Store API (blocks checkout)', 'shotcowboystyle'),
+			'rest-api' => __('REST API', 'shotcowboystyle'),
+			'admin' => __('Admin', 'shotcowboystyle'),
+		]);
 	}
 
 	/**
@@ -530,20 +555,27 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_attribute_taxonomies(): array {
-		if ( ! function_exists( 'wc_get_attribute_taxonomies' ) || ! function_exists( 'wc_attribute_taxonomy_name' ) ) {
+		if (
+			! function_exists('wc_get_attribute_taxonomies') ||
+			! function_exists('wc_attribute_taxonomy_name')
+		) {
 			return [];
 		}
 
 		$options = [];
 
 		foreach ( (array) wc_get_attribute_taxonomies() as $attribute ) {
-			if ( ! is_object( $attribute ) || empty( $attribute->attribute_name ) ) {
+			if ( ! is_object($attribute) || empty($attribute->attribute_name) ) {
 				continue;
 			}
 
 			$options[] = [
-				'value' => (string) wc_attribute_taxonomy_name( $attribute->attribute_name ),
-				'label' => (string) ( $attribute->attribute_label ?: $attribute->attribute_name ),
+				'value' => (string) wc_attribute_taxonomy_name(
+					$attribute->attribute_name,
+				),
+				'label' =>
+					(string) ( $attribute->attribute_label ?:
+					$attribute->attribute_name ),
 			];
 		}
 
@@ -558,20 +590,20 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_class_slugs(): array {
-		if ( ! function_exists( 'WC' ) ) {
+		if ( ! function_exists('WC') ) {
 			return [];
 		}
 
 		$wc = WC();
 
-		if ( ! isset( $wc->shipping ) || ! is_object( $wc->shipping ) ) {
+		if ( ! isset($wc->shipping) || ! is_object($wc->shipping) ) {
 			return [];
 		}
 
 		$options = [];
 
 		foreach ( (array) $wc->shipping->get_shipping_classes() as $class ) {
-			if ( ! is_object( $class ) ) {
+			if ( ! is_object($class) ) {
 				continue;
 			}
 
@@ -598,17 +630,17 @@ class Options {
 		$options = [
 			[
 				'value' => 'standard',
-				'label' => __( 'Standard', 'arraypress' ),
+				'label' => __('Standard', 'shotcowboystyle'),
 			],
 		];
 
-		if ( ! class_exists( 'WC_Tax' ) ) {
+		if ( ! class_exists('WC_Tax') ) {
 			return $options;
 		}
 
 		foreach ( (array) \WC_Tax::get_tax_classes() as $class ) {
 			$options[] = [
-				'value' => sanitize_title( (string) $class ),
+				'value' => sanitize_title( (string) $class),
 				'label' => (string) $class,
 			];
 		}
@@ -631,21 +663,21 @@ class Options {
 	 * @since 1.0.0
 	 */
 	public static function get_date_ranges(): array {
-		return Arr::to_options( [
-			'today'        => __( 'Today', 'arraypress' ),
-			'yesterday'    => __( 'Yesterday', 'arraypress' ),
-			'this_week'    => __( 'This week', 'arraypress' ),
-			'last_week'    => __( 'Last week', 'arraypress' ),
-			'this_month'   => __( 'This month', 'arraypress' ),
-			'last_month'   => __( 'Last month', 'arraypress' ),
-			'this_quarter' => __( 'This quarter', 'arraypress' ),
-			'this_year'    => __( 'This year', 'arraypress' ),
-			'last_year'    => __( 'Last year', 'arraypress' ),
-			'last_7_days'  => __( 'Last 7 days', 'arraypress' ),
-			'last_30_days' => __( 'Last 30 days', 'arraypress' ),
-			'last_90_days' => __( 'Last 90 days', 'arraypress' ),
-			'all_time'     => __( 'All time', 'arraypress' ),
-		] );
+		return Arr::to_options([
+			'today' => __('Today', 'shotcowboystyle'),
+			'yesterday' => __('Yesterday', 'shotcowboystyle'),
+			'this_week' => __('This week', 'shotcowboystyle'),
+			'last_week' => __('Last week', 'shotcowboystyle'),
+			'this_month' => __('This month', 'shotcowboystyle'),
+			'last_month' => __('Last month', 'shotcowboystyle'),
+			'this_quarter' => __('This quarter', 'shotcowboystyle'),
+			'this_year' => __('This year', 'shotcowboystyle'),
+			'last_year' => __('Last year', 'shotcowboystyle'),
+			'last_7_days' => __('Last 7 days', 'shotcowboystyle'),
+			'last_30_days' => __('Last 30 days', 'shotcowboystyle'),
+			'last_90_days' => __('Last 90 days', 'shotcowboystyle'),
+			'all_time' => __('All time', 'shotcowboystyle'),
+		]);
 	}
 	/**
 	 * Shipping zone options, the uncovered-locations zone included.
@@ -653,14 +685,14 @@ class Options {
 	 * @return array<array{value: string, label: string}>
 	 */
 	public static function get_shipping_zone_options(): array {
-		if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+		if ( ! class_exists('WC_Shipping_Zones') ) {
 			return [];
 		}
 
 		$options = [];
 
 		foreach ( (array) \WC_Shipping_Zones::get_zones() as $zone ) {
-			if ( ! is_array( $zone ) || ! isset( $zone['id'] ) ) {
+			if ( ! is_array($zone) || ! isset($zone['id']) ) {
 				continue;
 			}
 
@@ -672,7 +704,10 @@ class Options {
 
 		$options[] = [
 			'value' => '0',
-			'label' => __( 'Locations not covered by your other zones', 'arraypress' ),
+			'label' => __(
+				'Locations not covered by your other zones',
+				'shotcowboystyle',
+			),
 		];
 
 		return $options;
@@ -684,15 +719,15 @@ class Options {
 	 * @return array<array{value: string, label: string}>
 	 */
 	public static function get_coupon_types(): array {
-		if ( function_exists( 'wc_get_coupon_types' ) ) {
-			return Arr::to_options( (array) wc_get_coupon_types() );
+		if ( function_exists('wc_get_coupon_types') ) {
+			return Arr::to_options( (array) wc_get_coupon_types());
 		}
 
-		return Arr::to_options( [
-			'percent'       => __( 'Percentage discount', 'arraypress' ),
-			'fixed_cart'    => __( 'Fixed cart discount', 'arraypress' ),
-			'fixed_product' => __( 'Fixed product discount', 'arraypress' ),
-		] );
+		return Arr::to_options([
+			'percent' => __('Percentage discount', 'shotcowboystyle'),
+			'fixed_cart' => __('Fixed cart discount', 'shotcowboystyle'),
+			'fixed_product' => __('Fixed product discount', 'shotcowboystyle'),
+		]);
 	}
 
 	/**
@@ -701,16 +736,16 @@ class Options {
 	 * @return array<array{value: string, label: string}>
 	 */
 	public static function get_card_brands(): array {
-		return Arr::to_options( [
-			'visa'       => 'Visa',
+		return Arr::to_options([
+			'visa' => 'Visa',
 			'mastercard' => 'Mastercard',
-			'amex'       => 'American Express',
-			'discover'   => 'Discover',
-			'diners'     => 'Diners Club',
-			'jcb'        => 'JCB',
-			'interac'    => 'Interac',
-			'unionpay'   => 'UnionPay',
-		] );
+			'amex' => 'American Express',
+			'discover' => 'Discover',
+			'diners' => 'Diners Club',
+			'jcb' => 'JCB',
+			'interac' => 'Interac',
+			'unionpay' => 'UnionPay',
+		]);
 	}
 
 	/**
@@ -719,15 +754,15 @@ class Options {
 	 * @return array<array{value: string, label: string}>
 	 */
 	public static function get_attribution_source_types(): array {
-		return Arr::to_options( [
-			'typein'     => __( 'Direct', 'arraypress' ),
-			'organic'    => __( 'Organic search', 'arraypress' ),
-			'referral'   => __( 'Referral', 'arraypress' ),
-			'utm'        => __( 'Campaign (UTM)', 'arraypress' ),
-			'admin'      => __( 'Admin', 'arraypress' ),
-			'mobile_app' => __( 'Mobile app', 'arraypress' ),
-			'unknown'    => __( 'Unknown', 'arraypress' ),
-		] );
+		return Arr::to_options([
+			'typein' => __('Direct', 'shotcowboystyle'),
+			'organic' => __('Organic search', 'shotcowboystyle'),
+			'referral' => __('Referral', 'shotcowboystyle'),
+			'utm' => __('Campaign (UTM)', 'shotcowboystyle'),
+			'admin' => __('Admin', 'shotcowboystyle'),
+			'mobile_app' => __('Mobile app', 'shotcowboystyle'),
+			'unknown' => __('Unknown', 'shotcowboystyle'),
+		]);
 	}
 
 	/**
@@ -736,11 +771,11 @@ class Options {
 	 * @return array<array{value: string, label: string}>
 	 */
 	public static function get_attribution_device_types(): array {
-		return Arr::to_options( [
-			'desktop' => __( 'Desktop', 'arraypress' ),
-			'mobile'  => __( 'Mobile', 'arraypress' ),
-			'tablet'  => __( 'Tablet', 'arraypress' ),
-			'unknown' => __( 'Unknown', 'arraypress' ),
-		] );
+		return Arr::to_options([
+			'desktop' => __('Desktop', 'shotcowboystyle'),
+			'mobile' => __('Mobile', 'shotcowboystyle'),
+			'tablet' => __('Tablet', 'shotcowboystyle'),
+			'unknown' => __('Unknown', 'shotcowboystyle'),
+		]);
 	}
 }

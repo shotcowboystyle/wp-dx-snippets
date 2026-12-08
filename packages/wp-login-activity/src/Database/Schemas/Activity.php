@@ -8,13 +8,13 @@
  * untrusted user input on `orderby` / `where` is filtered against this
  * list rather than a hand-maintained allowlist.
  *
- * @package ArrayPress\WP\LoginActivity
+ * @package Shotcowboystyle\WP\LoginActivity
  * @since   2.0.0
  */
 
 declare( strict_types=1 );
 
-namespace ArrayPress\WP\LoginActivity\Database\Schemas;
+namespace Shotcowboystyle\WP\LoginActivity\Database\Schemas;
 
 defined( 'ABSPATH' ) || exit;
 

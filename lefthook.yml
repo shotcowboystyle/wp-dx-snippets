@@ -1,0 +1,33 @@
+pre-commit:
+  parallel: true
+  commands:
+    php:
+      glob: ['packages/**/*.php', 'examples/**/*.php']
+      exclude: ['packages/*/vendor/**', 'examples/*/vendor/**']
+      run: scripts/staged-php.sh {staged_files} && node scripts/check-namespaces.mjs
+    cspell:
+      glob: ['*.{php,js,md}', '**/*.{php,js,md}']
+      run: pnpm exec cspell lint --no-progress --no-must-find-files --config ./.config/cspell.json {staged_files}
+    markdownlint:
+      glob: ['*.md', '**/*.md']
+      run: pnpm exec markdownlint-cli2 --config ./.config/.markdownlint-cli2.jsonc {staged_files}
+    yamllint:
+      glob: ['*.{yml,yaml}', '**/*.{yml,yaml}']
+      exclude: 'pnpm-lock.yaml'
+      run: yamllint -c ./.config/yamllint.yml {staged_files}
+    oxfmt:
+      glob: 'packages/*/assets/**/*.{js,css}'
+      run: pnpm exec oxfmt --check --no-error-on-unmatched-pattern {staged_files}
+    workspace:
+      glob: ['packages/*/composer.json', 'examples/*/composer.json']
+      run: node scripts/workspace.mjs sync && git diff --exit-code -- 'packages/*/package.json' 'examples/*/package.json'
+    betterleaks:
+      run: betterleaks git . --staged --verbose --config ./.config/gitleaks.toml
+      skip:
+        - merge
+        - rebase
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --config ./.config/commitlint.config.mjs --edit {1}

@@ -4,16 +4,16 @@
  *
  * Handles response data from the ProxyCheck.io API for list operations.
  *
- * @package     ArrayPress\ProxyCheck
- * @copyright   Copyright (c) 2024, ArrayPress Limited
+ * @package     Shotcowboystyle\ProxyCheck
+ * @copyright   Copyright (c) 2024, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\ProxyCheck\Response\Dashboard;
+namespace Shotcowboystyle\ProxyCheck\Response\Dashboard;
 
 class ListEntries extends Base {
 
@@ -24,18 +24,24 @@ class ListEntries extends Base {
 	 */
 	public function get_entries(): array {
 		// Check for empty list message
-		if ( isset( $this->data['message'] ) && $this->data['message'] === 'This list is empty.' ) {
+		if (
+			isset($this->data['message']) &&
+			$this->data['message'] === 'This list is empty.'
+		) {
 			return [];
 		}
 
 		// Check for addresses array
-		if ( isset( $this->data['addresses'] ) && is_array( $this->data['addresses'] ) ) {
+		if (
+			isset($this->data['addresses']) &&
+			is_array($this->data['addresses'])
+		) {
 			return $this->data['addresses'];
 		}
 
 		// Check for Raw array (alternative format)
-		if ( isset( $this->data['Raw'] ) && is_array( $this->data['Raw'] ) ) {
-			return array_filter( $this->data['Raw'] ); // Remove any empty entries
+		if ( isset($this->data['Raw']) && is_array($this->data['Raw']) ) {
+			return array_filter($this->data['Raw']); // Remove any empty entries
 		}
 
 		return [];
@@ -49,8 +55,8 @@ class ListEntries extends Base {
 	public function format(): array {
 		return [
 			'entries' => $this->get_entries(),
-			'count'   => count( $this->get_entries() ),
-			'status'  => $this->get_status(),
+			'count' => count($this->get_entries()),
+			'status' => $this->get_status(),
 			'message' => $this->get_message(),
 		];
 	}
@@ -63,7 +69,7 @@ class ListEntries extends Base {
 	public function __toString(): string {
 		$entries = $this->get_entries();
 
-		return ! empty( $entries ) ? implode( "\n", $entries ) : '';
+		return ! empty($entries) ? implode("\n", $entries) : '';
 	}
 
 	/**
@@ -72,6 +78,6 @@ class ListEntries extends Base {
 	 * @return bool
 	 */
 	public function is_empty(): bool {
-		return empty( $this->get_entries() );
+		return empty($this->get_entries());
 	}
 }

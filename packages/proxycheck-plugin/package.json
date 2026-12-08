@@ -1,0 +1,10 @@
+{
+  "name": "@shotcowboystyle/proxycheck-plugin",
+  "private": true,
+  "scripts": {
+    "composer:install": "composer install --no-interaction --no-progress"
+  },
+  "dependencies": {
+    "@shotcowboystyle/wp-proxycheck": "workspace:*"
+  }
+}

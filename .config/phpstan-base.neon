@@ -1,0 +1,27 @@
+# Shared by phpstan.neon (gate) and phpstan-deadcode.neon (report).
+# Root `composer install` links every package through path repositories, so
+# one autoloader sees the whole graph. WordPress stubs and the dead-code
+# detector load through phpstan/extension-installer.
+parameters:
+  level: 5
+  tmpDir: ../.turbo/phpstan
+  paths:
+    - ../packages
+    - ../examples
+  excludePaths:
+    analyseAndScan:
+      - ../packages/*/vendor/*
+      - ../examples/*/vendor/*
+      - ../examples/*/node_modules/*
+      - ../packages/*/node_modules/*
+      - ../packages/*/tests/*
+      - ../packages/*/bin/*
+      - ../packages/*/example/*
+      - ../packages/*/examples/*
+  # Declared at runtime too: autoloading a subclass needs its parent to exist.
+  bootstrapFiles:
+    - phpstan-stubs/edd.php
+  scanFiles:
+    - phpstan-stubs/edd-functions.php
+    - ../vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+  treatPhpDocTypesAsCertain: false

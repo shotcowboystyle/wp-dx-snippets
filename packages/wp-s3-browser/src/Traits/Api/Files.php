@@ -5,22 +5,22 @@
  * Handles object-related operations for S3-compatible storage using centralized
  * Provider URL building methods, Headers trait, and XML parsing methods.
  *
- * @package     ArrayPress\S3\Traits
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Api;
+namespace Shotcowboystyle\S3\Traits\Api;
 
-use ArrayPress\S3\Interfaces\Response as ResponseInterface;
-use ArrayPress\S3\Responses\ObjectsResponse;
-use ArrayPress\S3\Responses\ErrorResponse;
-use ArrayPress\S3\Xml\Parser;
-use ArrayPress\S3\Xml\Response;
+use Shotcowboystyle\S3\Interfaces\Response as ResponseInterface;
+use Shotcowboystyle\S3\Responses\ObjectsResponse;
+use Shotcowboystyle\S3\Responses\ErrorResponse;
+use Shotcowboystyle\S3\Xml\Parser;
+use Shotcowboystyle\S3\Xml\Response;
 /**
  * Trait Files
  *
@@ -88,7 +88,7 @@ trait Files {
 		int $max_keys = 1000,
 		string $prefix = '',
 		string $delimiter = '/',
-		string $continuation_token = ''
+		string $continuation_token = '',
 	): ResponseInterface {
 		// Prepare query parameters for ListObjectsV2
 		$query_params = [
@@ -99,15 +99,15 @@ trait Files {
 			$query_params['max-keys'] = $max_keys;
 		}
 
-		if ( ! empty( $prefix ) ) {
+		if ( ! empty($prefix) ) {
 			$query_params['prefix'] = $prefix;
 		}
 
-		if ( ! empty( $delimiter ) ) {
+		if ( ! empty($delimiter) ) {
 			$query_params['delimiter'] = $delimiter;
 		}
 
-		if ( ! empty( $continuation_token ) ) {
+		if ( ! empty($continuation_token) ) {
 			$query_params['continuation-token'] = $continuation_token;
 		}
 
@@ -116,48 +116,60 @@ trait Files {
 			'GET',
 			$bucket,
 			'',
-			$query_params
+			$query_params,
 		);
 
 		// Add base request headers (including user agent)
-		$headers = $this->get_base_request_headers( $headers );
+		$headers = $this->get_base_request_headers($headers);
 
 		// Use provider method for URL building with query parameters
-		$url = $this->provider->build_url_with_query( $bucket, '', $query_params );
+		$url = $this->provider->build_url_with_query(
+			$bucket,
+			'',
+			$query_params,
+		);
 
 		// Debug the request
-		$this->debug_request_details( 'list_objects', $url, $headers );
+		$this->debug_request_details('list_objects', $url, $headers);
 
 		// Make the request with appropriate timeout
-		$response = wp_remote_get( $url, [
+		$response = wp_remote_get($url, [
 			'headers' => $headers,
-			'timeout' => $this->get_operation_timeout( 'list_objects' ),
-		] );
+			'timeout' => $this->get_operation_timeout('list_objects'),
+		]);
 
 		// Handle errors
-		if ( is_wp_error( $response ) ) {
-			return ErrorResponse::from_wp_error( $response, 400, $this->provider->get_endpoint() );
+		if ( is_wp_error($response) ) {
+			return ErrorResponse::from_wp_error(
+				$response,
+				400,
+				$this->provider->get_endpoint(),
+			);
 		}
 
-		$status_code = wp_remote_retrieve_response_code( $response );
-		$body        = wp_remote_retrieve_body( $response );
+		$status_code = wp_remote_retrieve_response_code($response);
+		$body = wp_remote_retrieve_body($response);
 
 		// Debug the response
-		$this->debug_response_details( 'list_objects', $status_code, $body );
+		$this->debug_response_details('list_objects', $status_code, $body);
 
 		// Check for error status code
 		if ( $status_code < 200 || $status_code >= 300 ) {
-			return Response::error( $status_code, $body, 'Failed to list objects' );
+			return Response::error(
+				$status_code,
+				$body,
+				'Failed to list objects',
+			);
 		}
 
 		// Parse XML response
-		$xml = Parser::parse( $body );
+		$xml = Parser::parse($body);
 		if ( $xml instanceof ErrorResponse ) {
 			return $xml;
 		}
 
 		// Use the new XML parsing method
-		$parsed = Response::objects( $xml );
+		$parsed = Response::objects($xml);
 
 		// Pass the current prefix to ObjectsResponse for filtering
 		return new ObjectsResponse(
@@ -167,7 +179,7 @@ trait Files {
 			$parsed['truncated'],
 			$parsed['continuation_token'],
 			$xml,
-			$prefix
+			$prefix,
 		);
 	}
 }

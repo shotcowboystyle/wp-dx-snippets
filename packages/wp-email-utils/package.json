@@ -1,0 +1,11 @@
+{
+  "name": "@shotcowboystyle/wp-email-utils",
+  "private": true,
+  "scripts": {
+    "composer:install": "composer install --no-interaction --no-progress",
+    "test": "composer test",
+    "lint": "composer lint",
+    "format": "composer format",
+    "format:check": "composer format:check"
+  }
+}

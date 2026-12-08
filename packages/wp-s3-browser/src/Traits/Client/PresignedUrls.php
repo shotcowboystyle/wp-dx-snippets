@@ -4,21 +4,21 @@
  *
  * Handles upload-related operations for the S3 Client.
  *
- * @package     ArrayPress\S3\Traits
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Client;
+namespace Shotcowboystyle\S3\Traits\Client;
 
-use ArrayPress\S3\Interfaces\Response as ResponseInterface;
-use ArrayPress\S3\Responses\ErrorResponse;
-use ArrayPress\S3\Utils\File;
-use ArrayPress\S3\Utils\Mime;
+use Shotcowboystyle\S3\Interfaces\Response as ResponseInterface;
+use Shotcowboystyle\S3\Responses\ErrorResponse;
+use Shotcowboystyle\S3\Utils\File;
+use Shotcowboystyle\S3\Utils\Mime;
 
 /**
  * Trait PresignedUrls
@@ -34,10 +34,13 @@ trait PresignedUrls {
 	 *
 	 * @return ResponseInterface Pre-signed URL response, URL string, or error
 	 */
-	public function get_presigned_url( string $bucket, string $object_key, int $expires = 60 ): ResponseInterface {
-		return $this->api->get_presigned_url( $bucket, $object_key, $expires );
+	public function get_presigned_url(
+		string $bucket,
+		string $object_key,
+		int $expires = 60,
+	): ResponseInterface {
+		return $this->api->get_presigned_url($bucket, $object_key, $expires);
 	}
-
 
 	/**
 	 * Generate a presigned URL with fallback
@@ -90,9 +93,9 @@ trait PresignedUrls {
 		string $bucket,
 		string $object_key,
 		int $expires = 60,
-		string $fallback = ''
+		string $fallback = '',
 	): string {
-		$response = $this->get_presigned_url( $bucket, $object_key, $expires );
+		$response = $this->get_presigned_url($bucket, $object_key, $expires);
 
 		return $response->is_successful() ? $response->get_url() : $fallback;
 	}
@@ -106,23 +109,34 @@ trait PresignedUrls {
 	 *
 	 * @return ResponseInterface Pre-signed URL response or error
 	 */
-	public function get_presigned_upload_url( string $bucket, string $object_key, int $expires = 15 ): ResponseInterface {
-		$filename = basename( $object_key );
+	public function get_presigned_upload_url(
+		string $bucket,
+		string $object_key,
+		int $expires = 15,
+	): ResponseInterface {
+		$filename = basename($object_key);
 
 		// SECURITY: Validate file type using context-aware filtering
-		if ( ! Mime::is_allowed_extension( $filename, $this->get_context() ) ) {
+		if ( ! Mime::is_allowed_extension($filename, $this->get_context()) ) {
 			return new ErrorResponse(
 				sprintf(
 					/* translators: %s: file extension */
-					__( 'File type ".%s" is not allowed for upload', 'arraypress' ),
-					File::extension( $filename )
+					__(
+						'File type ".%s" is not allowed for upload',
+						'shotcowboystyle',
+					),
+					File::extension($filename),
 				),
 				'invalid_file_type',
-				400
+				400,
 			);
 		}
 
-		return $this->api->get_presigned_upload_url( $bucket, $object_key, $expires );
+		return $this->api->get_presigned_upload_url(
+			$bucket,
+			$object_key,
+			$expires,
+		);
 	}
 
 	/**
@@ -163,9 +177,13 @@ trait PresignedUrls {
 		string $bucket,
 		string $object_key,
 		int $expires = 15,
-		string $fallback = ''
+		string $fallback = '',
 	): string {
-		$response = $this->get_presigned_upload_url( $bucket, $object_key, $expires );
+		$response = $this->get_presigned_upload_url(
+			$bucket,
+			$object_key,
+			$expires,
+		);
 
 		return $response->is_successful() ? $response->get_url() : $fallback;
 	}

@@ -2,22 +2,22 @@
 /**
  * Presigned URL Operations Trait
  *
- * @package     ArrayPress\S3\Traits
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     2.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Api;
+namespace Shotcowboystyle\S3\Traits\Api;
 
-use ArrayPress\S3\Interfaces\Response as ResponseInterface;
-use ArrayPress\S3\Responses\PresignedUrlResponse;
-use ArrayPress\S3\Responses\ErrorResponse;
-use ArrayPress\S3\Utils\Timestamp;
-use ArrayPress\S3Signer\Enums\Method;
+use Shotcowboystyle\S3\Interfaces\Response as ResponseInterface;
+use Shotcowboystyle\S3\Responses\PresignedUrlResponse;
+use Shotcowboystyle\S3\Responses\ErrorResponse;
+use Shotcowboystyle\S3\Utils\Timestamp;
+use Shotcowboystyle\S3Signer\Enums\Method;
 use InvalidArgumentException;
 
 /**
@@ -39,8 +39,17 @@ trait PresignedUrls {
 	 *
 	 * @return ResponseInterface Presigned URL response
 	 */
-	public function get_presigned_url( string $bucket, string $object_key, int $expires = 60 ): ResponseInterface {
-		return $this->build_presigned_url( Method::GET, $bucket, $object_key, $expires );
+	public function get_presigned_url(
+		string $bucket,
+		string $object_key,
+		int $expires = 60,
+	): ResponseInterface {
+		return $this->build_presigned_url(
+			Method::GET,
+			$bucket,
+			$object_key,
+			$expires,
+		);
 	}
 
 	/**
@@ -52,8 +61,17 @@ trait PresignedUrls {
 	 *
 	 * @return ResponseInterface Presigned URL response
 	 */
-	public function get_presigned_upload_url( string $bucket, string $object_key, int $expires = 15 ): ResponseInterface {
-		return $this->build_presigned_url( Method::PUT, $bucket, $object_key, $expires );
+	public function get_presigned_upload_url(
+		string $bucket,
+		string $object_key,
+		int $expires = 15,
+	): ResponseInterface {
+		return $this->build_presigned_url(
+			Method::PUT,
+			$bucket,
+			$object_key,
+			$expires,
+		);
 	}
 
 	/**
@@ -70,28 +88,38 @@ trait PresignedUrls {
 		Method $method,
 		string $bucket,
 		string $object_key,
-		int $expires
+		int $expires,
 	): ResponseInterface {
 		if ( '' === $bucket || '' === $object_key ) {
 			return new ErrorResponse(
-				__( 'Bucket and object key are required', 'arraypress' ),
+				__('Bucket and object key are required', 'shotcowboystyle'),
 				'invalid_parameters',
-				400
+				400,
 			);
 		}
 
 		// Negative or zero values produce malformed URLs; absurdly large ones
 		// are rejected by the provider, but only after the credential scope has
 		// gone over the wire. Clamp before signing.
-		$expires    = max( 1, min( $expires, self::$max_presign_minutes ) );
-		$expires_at = Timestamp::in_minutes( $expires );
+		$expires = max(1, min($expires, self::$max_presign_minutes));
+		$expires_at = Timestamp::in_minutes($expires);
 
 		try {
-			$url = $this->sigv4()->presign( $method, $bucket, $object_key, [], $expires * 60 );
+			$url = $this->sigv4()->presign(
+				$method,
+				$bucket,
+				$object_key,
+				[],
+				$expires * 60,
+			);
 		} catch ( InvalidArgumentException $e ) {
-			return new ErrorResponse( $e->getMessage(), 'invalid_parameters', 400 );
+			return new ErrorResponse(
+				$e->getMessage(),
+				'invalid_parameters',
+				400,
+			);
 		}
 
-		return new PresignedUrlResponse( $url, $expires_at );
+		return new PresignedUrlResponse($url, $expires_at);
 	}
 }

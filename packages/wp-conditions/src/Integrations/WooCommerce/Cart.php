@@ -7,21 +7,21 @@
  * WooCommerce has not always finished booting -- REST, cron, an admin screen --
  * and a rule asking about the cart there should simply not match.
  *
- * @package     ArrayPress\Conditions\Integrations\WooCommerce
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Integrations\WooCommerce
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\WooCommerce;
+namespace Shotcowboystyle\Conditions\Integrations\WooCommerce;
 
 use WC_Coupon;
-use ArrayPress\Conditions\Integrations\WooCommerce\Product as ProductHelper;
-use ArrayPress\Conditions\Integrations\WooCommerce\Customer as CustomerHelper;
-use ArrayPress\Conditions\Helpers\Parse;
+use Shotcowboystyle\Conditions\Integrations\WooCommerce\Product as ProductHelper;
+use Shotcowboystyle\Conditions\Integrations\WooCommerce\Customer as CustomerHelper;
+use Shotcowboystyle\Conditions\Helpers\Parse;
 use WC_Cart;
 use WC_Product;
 
@@ -47,13 +47,15 @@ class Cart {
 	 * @since 1.0.0
 	 */
 	public static function get(): ?WC_Cart {
-		if ( ! function_exists( 'WC' ) ) {
+		if ( ! function_exists('WC') ) {
 			return null;
 		}
 
 		$wc = WC();
 
-		return isset( $wc->cart ) && $wc->cart instanceof WC_Cart ? $wc->cart : null;
+		return isset($wc->cart) && $wc->cart instanceof WC_Cart
+			? $wc->cart
+			: null;
 	}
 
 	/** -------------------------------------------------------------------------
@@ -70,7 +72,7 @@ class Cart {
 	public static function get_total(): float {
 		$cart = self::get();
 
-		return $cart ? (float) $cart->get_total( 'edit' ) : 0.0;
+		return $cart ? (float) $cart->get_total('edit') : 0.0;
 	}
 
 	/**
@@ -199,7 +201,7 @@ class Cart {
 	 * @since 1.0.0
 	 */
 	public static function get_fee_count(): int {
-		return count( self::get_fees() );
+		return count(self::get_fees());
 	}
 
 	/**
@@ -219,7 +221,7 @@ class Cart {
 			return 0.0;
 		}
 
-		return round( ( self::get_shipping_total() / $subtotal ) * 100, 2 );
+		return round(( self::get_shipping_total() / $subtotal ) * 100, 2);
 	}
 
 	/**
@@ -239,7 +241,7 @@ class Cart {
 			return 0.0;
 		}
 
-		return round( ( self::get_discount_total() / $subtotal ) * 100, 2 );
+		return round(( self::get_discount_total() / $subtotal ) * 100, 2);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -267,7 +269,7 @@ class Cart {
 	 * @since 1.0.0
 	 */
 	public static function get_item_count(): int {
-		return count( self::get_items() );
+		return count(self::get_items());
 	}
 
 	/**
@@ -297,7 +299,7 @@ class Cart {
 		$max = 0;
 
 		foreach ( self::get_items() as $item ) {
-			$max = max( $max, (int) ( $item['quantity'] ?? 0 ) );
+			$max = max($max, (int) ( $item['quantity'] ?? 0 ));
 		}
 
 		return $max;
@@ -327,12 +329,12 @@ class Cart {
 		$ids = [];
 
 		foreach ( self::get_items() as $item ) {
-			if ( ! empty( $item['product_id'] ) ) {
+			if ( ! empty($item['product_id']) ) {
 				$ids[] = (int) $item['product_id'];
 			}
 		}
 
-		return array_values( array_unique( $ids ) );
+		return array_values(array_unique($ids));
 	}
 
 	/**
@@ -346,12 +348,12 @@ class Cart {
 		$ids = [];
 
 		foreach ( self::get_items() as $item ) {
-			if ( ! empty( $item['variation_id'] ) ) {
+			if ( ! empty($item['variation_id']) ) {
 				$ids[] = (int) $item['variation_id'];
 			}
 		}
 
-		return array_values( array_unique( $ids ) );
+		return array_values(array_unique($ids));
 	}
 
 	/**
@@ -367,9 +369,9 @@ class Cart {
 		$terms = [];
 
 		foreach ( self::get_product_ids() as $product_id ) {
-			$found = get_the_terms( $product_id, $taxonomy );
+			$found = get_the_terms($product_id, $taxonomy);
 
-			if ( ! is_array( $found ) ) {
+			if ( ! is_array($found) ) {
 				continue;
 			}
 
@@ -378,7 +380,7 @@ class Cart {
 			}
 		}
 
-		return array_values( array_unique( $terms ) );
+		return array_values(array_unique($terms));
 	}
 
 	/**
@@ -399,7 +401,7 @@ class Cart {
 			}
 		}
 
-		return array_values( array_unique( array_filter( $types ) ) );
+		return array_values(array_unique(array_filter($types)));
 	}
 
 	/**
@@ -415,14 +417,14 @@ class Cart {
 	public static function is_virtual(): bool {
 		$items = self::get_items();
 
-		if ( empty( $items ) ) {
+		if ( empty($items) ) {
 			return false;
 		}
 
 		foreach ( $items as $item ) {
 			$product = $item['data'] ?? null;
 
-			if ( ! $product instanceof WC_Product || ! $product->is_virtual() ) {
+			if ( ! ( $product instanceof WC_Product ) || ! $product->is_virtual() ) {
 				return false;
 			}
 		}
@@ -440,14 +442,17 @@ class Cart {
 	public static function is_downloadable(): bool {
 		$items = self::get_items();
 
-		if ( empty( $items ) ) {
+		if ( empty($items) ) {
 			return false;
 		}
 
 		foreach ( $items as $item ) {
 			$product = $item['data'] ?? null;
 
-			if ( ! $product instanceof WC_Product || ! $product->is_downloadable() ) {
+			if (
+				! ( $product instanceof WC_Product ) ||
+				! $product->is_downloadable()
+			) {
 				return false;
 			}
 		}
@@ -533,7 +538,7 @@ class Cart {
 			}
 		}
 
-		return array_values( array_unique( array_filter( $classes ) ) );
+		return array_values(array_unique(array_filter($classes)));
 	}
 
 	/**
@@ -553,7 +558,7 @@ class Cart {
 		foreach ( self::get_items() as $item ) {
 			$product = $item['data'] ?? null;
 
-			if ( ! $product instanceof WC_Product ) {
+			if ( ! ( $product instanceof WC_Product ) ) {
 				continue;
 			}
 
@@ -562,7 +567,7 @@ class Cart {
 			$classes[] = '' === $class ? 'standard' : $class;
 		}
 
-		return array_values( array_unique( $classes ) );
+		return array_values(array_unique($classes));
 	}
 
 	/**
@@ -576,7 +581,10 @@ class Cart {
 		foreach ( self::get_items() as $item ) {
 			$product = $item['data'] ?? null;
 
-			if ( $product instanceof WC_Product && 'taxable' === $product->get_tax_status() ) {
+			if (
+				$product instanceof WC_Product &&
+				'taxable' === $product->get_tax_status()
+			) {
 				return true;
 			}
 		}
@@ -595,7 +603,10 @@ class Cart {
 		foreach ( self::get_items() as $item ) {
 			$product = $item['data'] ?? null;
 
-			if ( $product instanceof WC_Product && 'onbackorder' === $product->get_stock_status() ) {
+			if (
+				$product instanceof WC_Product &&
+				'onbackorder' === $product->get_stock_status()
+			) {
 				return true;
 			}
 		}
@@ -643,22 +654,26 @@ class Cart {
 		foreach ( self::get_items() as $item ) {
 			$product = $item['data'] ?? null;
 
-			if ( ! $product instanceof WC_Product ) {
+			if ( ! ( $product instanceof WC_Product ) ) {
 				continue;
 			}
 
 			$length = (float) $product->get_length();
-			$width  = (float) $product->get_width();
+			$width = (float) $product->get_width();
 			$height = (float) $product->get_height();
 
 			if ( $length <= 0 || $width <= 0 || $height <= 0 ) {
 				continue;
 			}
 
-			$volume += $length * $width * $height * max( 1, (int) ( $item['quantity'] ?? 1 ) );
+			$volume +=
+				$length *
+				$width *
+				$height *
+				max(1, (int) ( $item['quantity'] ?? 1 ));
 		}
 
-		return round( $volume, 4 );
+		return round($volume, 4);
 	}
 
 	/**
@@ -677,11 +692,16 @@ class Cart {
 		foreach ( self::get_items() as $item ) {
 			$product = $item['data'] ?? null;
 
-			if ( ! $product instanceof WC_Product ) {
+			if ( ! ( $product instanceof WC_Product ) ) {
 				continue;
 			}
 
-			$max = max( $max, (float) $product->get_length(), (float) $product->get_width(), (float) $product->get_height() );
+			$max = max(
+				$max,
+				(float) $product->get_length(),
+				(float) $product->get_width(),
+				(float) $product->get_height(),
+			);
 		}
 
 		return $max;
@@ -701,7 +721,7 @@ class Cart {
 			$product = $item['data'] ?? null;
 
 			if ( $product instanceof WC_Product ) {
-				$max = max( $max, (float) $product->get_weight() );
+				$max = max($max, (float) $product->get_weight());
 			}
 		}
 
@@ -723,12 +743,12 @@ class Cart {
 		$ages = [];
 		// time(), not current_time( 'timestamp' ): the product's date is a
 		// real epoch, and the site's shifted wall clock is off by its offset.
-		$now  = time();
+		$now = time();
 
 		foreach ( self::get_items() as $item ) {
 			$product = $item['data'] ?? null;
 
-			if ( ! $product instanceof WC_Product ) {
+			if ( ! ( $product instanceof WC_Product ) ) {
 				continue;
 			}
 
@@ -738,7 +758,10 @@ class Cart {
 				continue;
 			}
 
-			$ages[] = max( 0, ( $now - $created->getTimestamp() ) / DAY_IN_SECONDS );
+			$ages[] = max(
+				0,
+				( $now - $created->getTimestamp() ) / DAY_IN_SECONDS,
+			);
 		}
 
 		return $ages;
@@ -758,11 +781,11 @@ class Cart {
 	public static function get_average_product_age(): float {
 		$ages = self::get_product_ages();
 
-		if ( empty( $ages ) ) {
+		if ( empty($ages) ) {
 			return 0.0;
 		}
 
-		return round( array_sum( $ages ) / count( $ages ), 2 );
+		return round(array_sum($ages) / count($ages), 2);
 	}
 
 	/**
@@ -775,7 +798,7 @@ class Cart {
 	public static function get_newest_product_age(): float {
 		$ages = self::get_product_ages();
 
-		return empty( $ages ) ? 0.0 : round( min( $ages ), 2 );
+		return empty($ages) ? 0.0 : round(min($ages), 2);
 	}
 
 	/**
@@ -788,7 +811,7 @@ class Cart {
 	public static function get_oldest_product_age(): float {
 		$ages = self::get_product_ages();
 
-		return empty( $ages ) ? 0.0 : round( max( $ages ), 2 );
+		return empty($ages) ? 0.0 : round(max($ages), 2);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -803,7 +826,7 @@ class Cart {
 	 * @since 1.0.0
 	 */
 	public static function get_variation_count(): int {
-		return count( self::get_variation_ids() );
+		return count(self::get_variation_ids());
 	}
 
 	/**
@@ -814,7 +837,7 @@ class Cart {
 	 * @since 1.0.0
 	 */
 	public static function has_variations(): bool {
-		return ! empty( self::get_variation_ids() );
+		return ! empty(self::get_variation_ids());
 	}
 
 	/**
@@ -829,14 +852,16 @@ class Cart {
 	 *
 	 * @since 1.0.0
 	 */
-	public static function get_variation_attribute_from_rule( $value = null ): array {
-		if ( ! is_string( $value ) || ! str_contains( $value, ':' ) ) {
+	public static function get_variation_attribute_from_rule(
+		$value = null,
+	): array {
+		if ( ! is_string($value) || ! str_contains($value, ':') ) {
 			return [];
 		}
 
 		// Not strtok(): for a value of ":" it answers false, which trim()
 		// refuses under strict types.
-		return self::get_variation_attribute( Parse::meta( $value )['key'] );
+		return self::get_variation_attribute(Parse::meta($value)['key']);
 	}
 
 	/**
@@ -856,18 +881,20 @@ class Cart {
 			return [];
 		}
 
-		$key    = str_starts_with( $name, 'attribute_' ) ? $name : 'attribute_' . $name;
+		$key = str_starts_with($name, 'attribute_')
+			? $name
+			: 'attribute_' . $name;
 		$values = [];
 
 		foreach ( self::get_items() as $item ) {
 			$variation = $item['variation'] ?? [];
 
-			if ( is_array( $variation ) && ! empty( $variation[ $key ] ) ) {
+			if ( is_array($variation) && ! empty($variation[ $key ]) ) {
 				$values[] = (string) $variation[ $key ];
 			}
 		}
 
-		return array_values( array_unique( $values ) );
+		return array_values(array_unique($values));
 	}
 
 	/** -------------------------------------------------------------------------
@@ -884,7 +911,9 @@ class Cart {
 	public static function get_coupons(): array {
 		$cart = self::get();
 
-		return $cart ? array_map( 'strval', (array) $cart->get_applied_coupons() ) : [];
+		return $cart
+			? array_map('strval', (array) $cart->get_applied_coupons())
+			: [];
 	}
 
 	/**
@@ -895,7 +924,7 @@ class Cart {
 	 * @since 1.0.0
 	 */
 	public static function get_coupon_count(): int {
-		return count( self::get_coupons() );
+		return count(self::get_coupons());
 	}
 	/** -------------------------------------------------------------------------
 	 * Item prices and subscriptions
@@ -931,7 +960,7 @@ class Cart {
 	public static function get_min_item_price(): ?float {
 		$prices = self::get_item_prices();
 
-		return [] === $prices ? null : min( $prices );
+		return [] === $prices ? null : min($prices);
 	}
 
 	/**
@@ -942,7 +971,7 @@ class Cart {
 	public static function get_max_item_price(): ?float {
 		$prices = self::get_item_prices();
 
-		return [] === $prices ? null : max( $prices );
+		return [] === $prices ? null : max($prices);
 	}
 
 	/**
@@ -951,7 +980,13 @@ class Cart {
 	 * @return bool|null Null without WooCommerce Subscriptions.
 	 */
 	public static function has_subscription(): ?bool {
-		if ( ! class_exists( 'WC_Subscriptions_Cart' ) || ! method_exists( 'WC_Subscriptions_Cart', 'cart_contains_subscription' ) ) {
+		if (
+			! class_exists('WC_Subscriptions_Cart') ||
+			! method_exists(
+				'WC_Subscriptions_Cart',
+				'cart_contains_subscription',
+			)
+		) {
 			return null;
 		}
 
@@ -964,7 +999,7 @@ class Cart {
 	 * @return bool|null Null without WooCommerce Subscriptions.
 	 */
 	public static function has_renewal(): ?bool {
-		if ( ! function_exists( 'wcs_cart_contains_renewal' ) ) {
+		if ( ! function_exists('wcs_cart_contains_renewal') ) {
 			return null;
 		}
 
@@ -985,16 +1020,21 @@ class Cart {
 	public static function get_median_product_age(): float {
 		$ages = self::get_product_ages();
 
-		if ( empty( $ages ) ) {
+		if ( empty($ages) ) {
 			return 0.0;
 		}
 
-		sort( $ages );
+		sort($ages);
 
-		$count  = count( $ages );
-		$middle = intdiv( $count, 2 );
+		$count = count($ages);
+		$middle = intdiv($count, 2);
 
-		return round( 0 === $count % 2 ? ( $ages[ $middle - 1 ] + $ages[ $middle ] ) / 2 : $ages[ $middle ], 2 );
+		return round(
+			0 === $count % 2
+				? ( $ages[ $middle - 1 ] + $ages[ $middle ] ) / 2
+				: $ages[ $middle ],
+			2,
+		);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -1013,7 +1053,12 @@ class Cart {
 			return [];
 		}
 
-		return array_values( array_filter( (array) $cart->get_coupons(), static fn( $coupon ) => $coupon instanceof WC_Coupon ) );
+		return array_values(
+			array_filter(
+				(array) $cart->get_coupons(),
+				static fn( $coupon ) => $coupon instanceof WC_Coupon,
+			),
+		);
 	}
 
 	/**
@@ -1028,7 +1073,7 @@ class Cart {
 			$types[] = (string) $coupon->get_discount_type();
 		}
 
-		return array_values( array_unique( array_filter( $types ) ) );
+		return array_values(array_unique(array_filter($types)));
 	}
 
 	/**
@@ -1043,7 +1088,7 @@ class Cart {
 		$max = null;
 
 		foreach ( self::get_coupon_objects() as $coupon ) {
-			$max = max( (float) $max, (float) $coupon->get_amount() );
+			$max = max( (float) $max, (float) $coupon->get_amount());
 		}
 
 		return $max;
@@ -1073,7 +1118,7 @@ class Cart {
 		$max = null;
 
 		foreach ( self::get_coupon_objects() as $coupon ) {
-			$max = max( (int) $max, (int) $coupon->get_usage_count() );
+			$max = max( (int) $max, (int) $coupon->get_usage_count());
 		}
 
 		return $max;
@@ -1094,8 +1139,10 @@ class Cart {
 				continue;
 			}
 
-			$days    = (int) ceil( ( $expires->getTimestamp() - time() ) / DAY_IN_SECONDS );
-			$soonest = null === $soonest ? $days : min( $soonest, $days );
+			$days = (int) ceil(
+				( $expires->getTimestamp() - time() ) / DAY_IN_SECONDS,
+			);
+			$soonest = null === $soonest ? $days : min($soonest, $days);
 		}
 
 		return $soonest;
@@ -1111,12 +1158,27 @@ class Cart {
 	 * @return bool
 	 */
 	public static function has_coupon_email_mismatch(): bool {
-		$emails = array_values( array_filter( [ CustomerHelper::get_email(), self::current_user_email() ] ) );
+		$emails = array_values(
+			array_filter([
+				CustomerHelper::get_email(),
+				self::current_user_email(),
+			]),
+		);
 
 		foreach ( self::get_coupon_objects() as $coupon ) {
-			$restrictions = array_values( array_filter( array_map( 'strval', (array) $coupon->get_email_restrictions() ) ) );
+			$restrictions = array_values(
+				array_filter(
+					array_map(
+						'strval',
+						(array) $coupon->get_email_restrictions(),
+					),
+				),
+			);
 
-			if ( [] !== $restrictions && ! self::email_matches_restrictions( $emails, $restrictions ) ) {
+			if (
+				[] !== $restrictions &&
+				! self::email_matches_restrictions($emails, $restrictions)
+			) {
 				return true;
 			}
 		}
@@ -1135,11 +1197,17 @@ class Cart {
 	 *
 	 * @return bool
 	 */
-	public static function email_matches_restrictions( array $emails, array $restrictions ): bool {
-		$emails = array_map( static fn( $email ) => strtolower( trim( (string) $email ) ), $emails );
+	public static function email_matches_restrictions(
+		array $emails,
+		array $restrictions,
+	): bool {
+		$emails = array_map(
+			static fn( $email ) => strtolower(trim( (string) $email)),
+			$emails,
+		);
 
 		foreach ( $restrictions as $restriction ) {
-			$restriction = strtolower( trim( (string) $restriction ) );
+			$restriction = strtolower(trim( (string) $restriction));
 
 			if ( '' === $restriction ) {
 				continue;
@@ -1154,7 +1222,10 @@ class Cart {
 					return true;
 				}
 
-				if ( str_starts_with( $restriction, '*@' ) && str_ends_with( $email, substr( $restriction, 1 ) ) ) {
+				if (
+					str_starts_with($restriction, '*@') &&
+					str_ends_with($email, substr($restriction, 1))
+				) {
 					return true;
 				}
 			}
@@ -1169,13 +1240,13 @@ class Cart {
 	 * @return string
 	 */
 	private static function current_user_email(): string {
-		if ( ! function_exists( 'wp_get_current_user' ) ) {
+		if ( ! function_exists('wp_get_current_user') ) {
 			return '';
 		}
 
 		$user = wp_get_current_user();
 
-		return is_object( $user ) ? (string) ( $user->user_email ?? '' ) : '';
+		return is_object($user) ? (string) ( $user->user_email ?? '' ) : '';
 	}
 
 	/** -------------------------------------------------------------------------
@@ -1190,20 +1261,26 @@ class Cart {
 	public static function get_shipping_zone_id(): ?int {
 		$cart = self::get();
 
-		if ( ! $cart || ! class_exists( 'WC_Shipping_Zones' ) || ! self::needs_shipping() ) {
+		if (
+			! $cart ||
+			! class_exists('WC_Shipping_Zones') ||
+			! self::needs_shipping()
+		) {
 			return null;
 		}
 
 		$packages = (array) $cart->get_shipping_packages();
-		$package  = reset( $packages );
+		$package = reset($packages);
 
-		if ( ! is_array( $package ) ) {
+		if ( ! is_array($package) ) {
 			return null;
 		}
 
-		$zone = \WC_Shipping_Zones::get_zone_matching_package( $package );
+		$zone = \WC_Shipping_Zones::get_zone_matching_package($package);
 
-		return is_object( $zone ) && method_exists( $zone, 'get_id' ) ? (int) $zone->get_id() : null;
+		return is_object($zone) && method_exists($zone, 'get_id')
+			? (int) $zone->get_id()
+			: null;
 	}
 
 	/**
@@ -1221,12 +1298,17 @@ class Cart {
 		foreach ( self::get_items() as $item ) {
 			$product = $item['data'] ?? null;
 
-			if ( $product instanceof WC_Product && method_exists( $product, 'get_cogs_effective_value' ) ) {
-				$total += (float) $product->get_cogs_effective_value() * max( 1, (int) ( $item['quantity'] ?? 1 ) );
+			if (
+				$product instanceof WC_Product &&
+				method_exists($product, 'get_cogs_effective_value')
+			) {
+				$total +=
+					(float) $product->get_cogs_effective_value() *
+					max(1, (int) ( $item['quantity'] ?? 1 ));
 			}
 		}
 
-		return round( $total, 4 );
+		return round($total, 4);
 	}
 
 	/**
@@ -1235,14 +1317,14 @@ class Cart {
 	 * @return float|null Null when cost is not tracked or the cart is free.
 	 */
 	public static function get_margin_percentage(): ?float {
-		$cost    = self::get_cost_total();
+		$cost = self::get_cost_total();
 		$revenue = self::get_contents_total();
 
 		if ( null === $cost || $revenue <= 0 ) {
 			return null;
 		}
 
-		return round( ( $revenue - $cost ) / $revenue * 100, 2 );
+		return round(( ( $revenue - $cost ) / $revenue ) * 100, 2);
 	}
 
 	/**
@@ -1254,12 +1336,19 @@ class Cart {
 	 * @return bool
 	 */
 	public static function contains_repurchase(): bool {
-		$in_cart = array_merge( self::get_product_ids(), self::get_variation_ids() );
+		$in_cart = array_merge(
+			self::get_product_ids(),
+			self::get_variation_ids(),
+		);
 
 		if ( [] === $in_cart ) {
 			return false;
 		}
 
-		return [] !== array_intersect( $in_cart, CustomerHelper::get_purchased_product_ids() );
+		return [] !==
+			array_intersect(
+				$in_cart,
+				CustomerHelper::get_purchased_product_ids(),
+			);
 	}
 }

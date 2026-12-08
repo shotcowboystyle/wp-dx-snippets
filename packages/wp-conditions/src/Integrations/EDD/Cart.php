@@ -4,18 +4,18 @@
  *
  * Provides cart-related utilities for EDD conditions.
  *
- * @package     ArrayPress\Conditions\Conditions\BuiltIn\EDD\Helpers
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Conditions\BuiltIn\EDD\Helpers
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\EDD;
+namespace Shotcowboystyle\Conditions\Integrations\EDD;
 
-use ArrayPress\Conditions\Helpers\Address;
+use Shotcowboystyle\Conditions\Helpers\Address;
 /**
  * Class Cart
  *
@@ -33,7 +33,7 @@ class Cart {
 	 * @return float
 	 */
 	public static function get_total(): float {
-		if ( ! function_exists( 'edd_get_cart_total' ) ) {
+		if ( ! function_exists('edd_get_cart_total') ) {
 			return 0.0;
 		}
 
@@ -46,7 +46,7 @@ class Cart {
 	 * @return float
 	 */
 	public static function get_subtotal(): float {
-		if ( ! function_exists( 'edd_get_cart_subtotal' ) ) {
+		if ( ! function_exists('edd_get_cart_subtotal') ) {
 			return 0.0;
 		}
 
@@ -59,7 +59,7 @@ class Cart {
 	 * @return float
 	 */
 	public static function get_tax(): float {
-		if ( ! function_exists( 'edd_get_cart_tax' ) ) {
+		if ( ! function_exists('edd_get_cart_tax') ) {
 			return 0.0;
 		}
 
@@ -72,7 +72,7 @@ class Cart {
 	 * @return float
 	 */
 	public static function get_discount_amount(): float {
-		if ( ! function_exists( 'edd_get_cart_discounted_amount' ) ) {
+		if ( ! function_exists('edd_get_cart_discounted_amount') ) {
 			return 0.0;
 		}
 
@@ -85,7 +85,7 @@ class Cart {
 	 * @return float
 	 */
 	public static function get_fee_total(): float {
-		if ( ! function_exists( 'edd_get_cart_fee_total' ) ) {
+		if ( ! function_exists('edd_get_cart_fee_total') ) {
 			return 0.0;
 		}
 
@@ -98,7 +98,7 @@ class Cart {
 	 * @return int
 	 */
 	public static function get_quantity(): int {
-		if ( ! function_exists( 'edd_get_cart_quantity' ) ) {
+		if ( ! function_exists('edd_get_cart_quantity') ) {
 			return 0;
 		}
 
@@ -111,7 +111,7 @@ class Cart {
 	 * @return bool
 	 */
 	public static function has_discounts(): bool {
-		if ( ! function_exists( 'edd_cart_has_discounts' ) ) {
+		if ( ! function_exists('edd_cart_has_discounts') ) {
 			return false;
 		}
 
@@ -130,24 +130,26 @@ class Cart {
 	 * @return array<int>
 	 */
 	public static function get_term_ids( string $taxonomy ): array {
-		if ( ! function_exists( 'edd_get_cart_contents' ) ) {
+		if ( ! function_exists('edd_get_cart_contents') ) {
 			return [];
 		}
 
 		$contents = edd_get_cart_contents();
 
-		if ( empty( $contents ) ) {
+		if ( empty($contents) ) {
 			return [];
 		}
 
 		$term_ids = [];
 
 		foreach ( $contents as $item ) {
-			$terms    = wp_get_object_terms( $item['id'], $taxonomy, [ 'fields' => 'ids' ] );
-			$term_ids = array_merge( $term_ids, is_array( $terms ) ? $terms : [] );
+			$terms = wp_get_object_terms($item['id'], $taxonomy, [
+				'fields' => 'ids',
+			]);
+			$term_ids = array_merge($term_ids, is_array($terms) ? $terms : []);
 		}
 
-		return array_unique( $term_ids );
+		return array_unique($term_ids);
 	}
 
 	/**
@@ -156,17 +158,17 @@ class Cart {
 	 * @return array<int>
 	 */
 	public static function get_product_ids(): array {
-		if ( ! function_exists( 'edd_get_cart_contents' ) ) {
+		if ( ! function_exists('edd_get_cart_contents') ) {
 			return [];
 		}
 
 		$contents = edd_get_cart_contents();
 
-		if ( empty( $contents ) ) {
+		if ( empty($contents) ) {
 			return [];
 		}
 
-		return array_unique( array_column( $contents, 'id' ) );
+		return array_unique(array_column($contents, 'id'));
 	}
 
 	/** -------------------------------------------------------------------------
@@ -181,22 +183,25 @@ class Cart {
 	 * @return int
 	 */
 	public static function count_by_type( string $type ): int {
-		if ( ! function_exists( 'edd_get_cart_contents' ) ) {
+		if ( ! function_exists('edd_get_cart_contents') ) {
 			return 0;
 		}
 
 		$contents = edd_get_cart_contents();
 
-		if ( empty( $contents ) ) {
+		if ( empty($contents) ) {
 			return 0;
 		}
 
 		$count = 0;
 
 		foreach ( $contents as $item ) {
-			$download = edd_get_download( $item['id'] );
+			$download = edd_get_download($item['id']);
 
-			if ( $download && strtolower( $download->get_type() ) === strtolower( $type ) ) {
+			if (
+				$download &&
+				strtolower($download->get_type()) === strtolower($type)
+			) {
 				$count += $item['quantity'] ?? 1;
 			}
 		}
@@ -210,20 +215,23 @@ class Cart {
 	 * @return int
 	 */
 	public static function count_subscriptions(): int {
-		if ( ! function_exists( 'EDD_Recurring' ) || ! function_exists( 'edd_get_cart_contents' ) ) {
+		if (
+			! function_exists('EDD_Recurring') ||
+			! function_exists('edd_get_cart_contents')
+		) {
 			return 0;
 		}
 
 		$contents = edd_get_cart_contents();
 
-		if ( empty( $contents ) ) {
+		if ( empty($contents) ) {
 			return 0;
 		}
 
 		$count = 0;
 
 		foreach ( $contents as $item ) {
-			if ( EDD_Recurring()->is_recurring( $item['id'] ) ) {
+			if ( EDD_Recurring()->is_recurring($item['id']) ) {
 				$count += $item['quantity'] ?? 1;
 			}
 		}
@@ -237,20 +245,23 @@ class Cart {
 	 * @return int
 	 */
 	public static function count_licensed(): int {
-		if ( ! class_exists( 'EDD_SL_Download' ) || ! function_exists( 'edd_get_cart_contents' ) ) {
+		if (
+			! class_exists('EDD_SL_Download') ||
+			! function_exists('edd_get_cart_contents')
+		) {
 			return 0;
 		}
 
 		$contents = edd_get_cart_contents();
 
-		if ( empty( $contents ) ) {
+		if ( empty($contents) ) {
 			return 0;
 		}
 
 		$count = 0;
 
 		foreach ( $contents as $item ) {
-			$download = new \EDD_SL_Download( $item['id'] );
+			$download = new \EDD_SL_Download($item['id']);
 
 			if ( $download->licensing_enabled() ) {
 				$count += $item['quantity'] ?? 1;
@@ -266,13 +277,16 @@ class Cart {
 	 * @return int
 	 */
 	public static function count_renewals(): int {
-		if ( ! class_exists( 'EDD_SL_Download' ) || ! function_exists( 'edd_get_cart_contents' ) ) {
+		if (
+			! class_exists('EDD_SL_Download') ||
+			! function_exists('edd_get_cart_contents')
+		) {
 			return 0;
 		}
 
 		$contents = edd_get_cart_contents();
 
-		if ( empty( $contents ) ) {
+		if ( empty($contents) ) {
 			return 0;
 		}
 
@@ -281,7 +295,10 @@ class Cart {
 		foreach ( $contents as $item ) {
 			$options = $item['options'] ?? [];
 
-			if ( ! empty( $options['is_renewal'] ) && isset( $options['license_id'] ) ) {
+			if (
+				! empty($options['is_renewal']) &&
+				isset($options['license_id'])
+			) {
 				$count += $item['quantity'] ?? 1;
 			}
 		}
@@ -295,13 +312,13 @@ class Cart {
 	 * @return int
 	 */
 	public static function count_free(): int {
-		if ( ! function_exists( 'edd_get_cart_content_details' ) ) {
+		if ( ! function_exists('edd_get_cart_content_details') ) {
 			return 0;
 		}
 
 		$details = edd_get_cart_content_details();
 
-		if ( empty( $details ) ) {
+		if ( empty($details) ) {
 			return 0;
 		}
 
@@ -326,20 +343,20 @@ class Cart {
 	 * @return array<int>
 	 */
 	public static function get_discount_ids(): array {
-		if ( ! function_exists( 'edd_get_cart_discounts' ) ) {
+		if ( ! function_exists('edd_get_cart_discounts') ) {
 			return [];
 		}
 
 		$codes = edd_get_cart_discounts();
 
-		if ( empty( $codes ) ) {
+		if ( empty($codes) ) {
 			return [];
 		}
 
 		$discount_ids = [];
 
 		foreach ( $codes as $code ) {
-			$discount = edd_get_discount_by_code( $code );
+			$discount = edd_get_discount_by_code($code);
 
 			if ( $discount ) {
 				$discount_ids[] = $discount->id;
@@ -356,7 +373,7 @@ class Cart {
 	 */
 	public static function get_unique_product_count(): int {
 		$product_ids = self::get_product_ids();
-		return count( array_unique( $product_ids ) );
+		return count(array_unique($product_ids));
 	}
 
 	/**
@@ -405,7 +422,7 @@ class Cart {
 			return 0.0;
 		}
 
-		return round( ( self::get_discount_amount() / $subtotal ) * 100, 2 );
+		return round(( self::get_discount_amount() / $subtotal ) * 100, 2);
 	}
 
 	/**
@@ -414,11 +431,11 @@ class Cart {
 	 * @return int
 	 */
 	public static function get_fee_count(): int {
-		if ( ! function_exists( 'edd_get_cart_fees' ) ) {
+		if ( ! function_exists('edd_get_cart_fees') ) {
 			return 0;
 		}
 
-		return count( (array) edd_get_cart_fees() );
+		return count( (array) edd_get_cart_fees());
 	}
 
 	/** -------------------------------------------------------------------------
@@ -431,19 +448,19 @@ class Cart {
 	 * @return int[]
 	 */
 	public static function get_price_ids(): array {
-		if ( ! function_exists( 'edd_get_cart_contents' ) ) {
+		if ( ! function_exists('edd_get_cart_contents') ) {
 			return [];
 		}
 
 		$ids = [];
 
 		foreach ( (array) edd_get_cart_contents() as $item ) {
-			if ( isset( $item['options']['price_id'] ) ) {
+			if ( isset($item['options']['price_id']) ) {
 				$ids[] = (int) $item['options']['price_id'];
 			}
 		}
 
-		return array_values( array_unique( $ids ) );
+		return array_values(array_unique($ids));
 	}
 
 	/** -------------------------------------------------------------------------
@@ -457,22 +474,22 @@ class Cart {
 	 */
 	private static function get_product_ages(): array {
 		$ages = [];
-		$now  = (int) current_time( 'timestamp' );
+		$now = (int) current_time('timestamp');
 
 		foreach ( self::get_product_ids() as $product_id ) {
-			$published = get_post_field( 'post_date_gmt', $product_id );
+			$published = get_post_field('post_date_gmt', $product_id);
 
 			if ( ! $published ) {
 				continue;
 			}
 
-			$timestamp = strtotime( $published . ' UTC' );
+			$timestamp = strtotime($published . ' UTC');
 
 			if ( ! $timestamp ) {
 				continue;
 			}
 
-			$ages[] = max( 0, ( $now - $timestamp ) / DAY_IN_SECONDS );
+			$ages[] = max(0, ( $now - $timestamp ) / DAY_IN_SECONDS);
 		}
 
 		return $ages;
@@ -490,7 +507,7 @@ class Cart {
 	public static function get_average_product_age(): float {
 		$ages = self::get_product_ages();
 
-		return empty( $ages ) ? 0.0 : round( array_sum( $ages ) / count( $ages ), 2 );
+		return empty($ages) ? 0.0 : round(array_sum($ages) / count($ages), 2);
 	}
 
 	/**
@@ -501,7 +518,7 @@ class Cart {
 	public static function get_newest_product_age(): float {
 		$ages = self::get_product_ages();
 
-		return empty( $ages ) ? 0.0 : round( min( $ages ), 2 );
+		return empty($ages) ? 0.0 : round(min($ages), 2);
 	}
 
 	/**
@@ -512,7 +529,7 @@ class Cart {
 	public static function get_oldest_product_age(): float {
 		$ages = self::get_product_ages();
 
-		return empty( $ages ) ? 0.0 : round( max( $ages ), 2 );
+		return empty($ages) ? 0.0 : round(max($ages), 2);
 	}
 	/** -------------------------------------------------------------------------
 	 * Item prices
@@ -524,14 +541,18 @@ class Cart {
 	 * @return float[]
 	 */
 	private static function get_item_prices(): array {
-		if ( ! function_exists( 'edd_get_cart_content_details' ) ) {
+		if ( ! function_exists('edd_get_cart_content_details') ) {
 			return [];
 		}
 
 		$prices = [];
 
 		foreach ( (array) edd_get_cart_content_details() as $item ) {
-			if ( is_array( $item ) && isset( $item['item_price'] ) && is_numeric( $item['item_price'] ) ) {
+			if (
+				is_array($item) &&
+				isset($item['item_price']) &&
+				is_numeric($item['item_price'])
+			) {
 				$prices[] = (float) $item['item_price'];
 			}
 		}
@@ -550,7 +571,7 @@ class Cart {
 	public static function get_min_item_price(): ?float {
 		$prices = self::get_item_prices();
 
-		return [] === $prices ? null : min( $prices );
+		return [] === $prices ? null : min($prices);
 	}
 
 	/**
@@ -561,7 +582,7 @@ class Cart {
 	public static function get_max_item_price(): ?float {
 		$prices = self::get_item_prices();
 
-		return [] === $prices ? null : max( $prices );
+		return [] === $prices ? null : max($prices);
 	}
 	/**
 	 * Median age, in days, of the products in the cart.
@@ -574,16 +595,21 @@ class Cart {
 	public static function get_median_product_age(): float {
 		$ages = self::get_product_ages();
 
-		if ( empty( $ages ) ) {
+		if ( empty($ages) ) {
 			return 0.0;
 		}
 
-		sort( $ages );
+		sort($ages);
 
-		$count  = count( $ages );
-		$middle = intdiv( $count, 2 );
+		$count = count($ages);
+		$middle = intdiv($count, 2);
 
-		return round( 0 === $count % 2 ? ( $ages[ $middle - 1 ] + $ages[ $middle ] ) / 2 : $ages[ $middle ], 2 );
+		return round(
+			0 === $count % 2
+				? ( $ages[ $middle - 1 ] + $ages[ $middle ] ) / 2
+				: $ages[ $middle ],
+			2,
+		);
 	}
 
 	/**
@@ -603,6 +629,10 @@ class Cart {
 			return false;
 		}
 
-		return [] !== array_intersect( array_map( 'intval', $in_cart ), array_map( 'intval', Customer::get_product_ids( $args ) ) );
+		return [] !==
+			array_intersect(
+				array_map('intval', $in_cart),
+				array_map('intval', Customer::get_product_ids($args)),
+			);
 	}
 }

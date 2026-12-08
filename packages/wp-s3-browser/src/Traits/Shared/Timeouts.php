@@ -4,16 +4,16 @@
  *
  * Provides standardized timeout management for S3 operations.
  *
- * @package     ArrayPress\S3\Traits\Common
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits\Common
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Shared;
+namespace Shotcowboystyle\S3\Traits\Shared;
 
 /**
  * Trait Timeouts
@@ -29,32 +29,32 @@ trait Timeouts {
 	 */
 	private static array $operation_timeouts = [
 		// Quick operations (HEAD, DELETE)
-		'head_object'        => 15,
-		'head_bucket'        => 15,
-		'delete_object'      => 15,
-		'delete_bucket'      => 15,
+		'head_object' => 15,
+		'head_bucket' => 15,
+		'delete_object' => 15,
+		'delete_bucket' => 15,
 
 		// Standard operations (GET, PUT, LIST)
-		'get_object'         => 30,
-		'put_object'         => 30,
-		'list_objects'       => 30,
-		'list_buckets'       => 30,
-		'copy_object'        => 30,
-		'create_bucket'      => 30,
+		'get_object' => 30,
+		'put_object' => 30,
+		'list_objects' => 30,
+		'list_buckets' => 30,
+		'copy_object' => 30,
+		'create_bucket' => 30,
 
 		// Batch/bulk operations
-		'batch_delete'       => 60,
-		'batch_copy'         => 60,
-		'multipart_init'     => 60,
-		'multipart_upload'   => 120,
+		'batch_delete' => 60,
+		'batch_copy' => 60,
+		'multipart_init' => 60,
+		'multipart_upload' => 120,
 		'multipart_complete' => 60,
 
 		// Upload operations
-		'upload_object'      => 120,
-		'upload_large'       => 180,
+		'upload_object' => 120,
+		'upload_large' => 180,
 
 		// Default fallback
-		'default'            => 30,
+		'default' => 30,
 	];
 
 	/**
@@ -65,6 +65,7 @@ trait Timeouts {
 	 * @return int Timeout in seconds
 	 */
 	protected function get_operation_timeout( string $operation ): int {
-		return self::$operation_timeouts[ $operation ] ?? self::$operation_timeouts['default'];
+		return self::$operation_timeouts[ $operation ] ??
+			self::$operation_timeouts['default'];
 	}
 }

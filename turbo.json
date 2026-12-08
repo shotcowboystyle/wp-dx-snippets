@@ -1,0 +1,65 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [
+    "composer.json"
+  ],
+  "tasks": {
+    "composer:install": {
+      "inputs": [
+        "composer.json"
+      ],
+      "outputs": [],
+      "cache": false
+    },
+    "test": {
+      "dependsOn": [
+        "composer:install"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "templates/**",
+        "composer.json",
+        "phpunit.xml*"
+      ],
+      "outputs": []
+    },
+    "test:js": {
+      "inputs": [
+        "assets/**/*.js",
+        "tests/js/**"
+      ],
+      "outputs": []
+    },
+    "lint": {
+      "dependsOn": [
+        "composer:install"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "*.php",
+        "phpcs.xml.dist"
+      ],
+      "outputs": []
+    },
+    "format": {
+      "dependsOn": [
+        "composer:install"
+      ],
+      "cache": false
+    },
+    "format:check": {
+      "dependsOn": [
+        "composer:install"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "*.php",
+        "phpcs-format.xml.dist"
+      ],
+      "outputs": []
+    }
+  }
+}

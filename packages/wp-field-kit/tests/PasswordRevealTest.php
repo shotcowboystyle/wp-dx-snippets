@@ -66,7 +66,7 @@ final class PasswordRevealTest extends TestCase {
 		$assets = (string) file_get_contents( dirname( __DIR__ ) . '/src/Assets.php' );
 
 		foreach ( [ 'showPassword', 'hidePassword' ] as $key ) {
-			$this->assertStringContainsString( "t( '" . $key . "'", $js, "The script does not read $key." );
+			$this->assertMatchesRegularExpression( '/\\bt\(\s*[\'"]' . $key . '[\'"]/', $js, "The script does not read $key." );
 			$this->assertStringContainsString( "'" . $key . "'", $assets, "$key is not localised." );
 		}
 	}

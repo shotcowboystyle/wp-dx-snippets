@@ -15,13 +15,13 @@
  *   ] );
  *   foreach ( $query->items as $row ) { ... }
  *
- * @package ArrayPress\WP\LoginActivity
+ * @package Shotcowboystyle\WP\LoginActivity
  * @since   2.0.0
  */
 
 declare( strict_types=1 );
 
-namespace ArrayPress\WP\LoginActivity\Database\Queries;
+namespace Shotcowboystyle\WP\LoginActivity\Database\Queries;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -65,7 +65,7 @@ class Activity extends Query {
 	 * @since 2.0.0
 	 * @var   string
 	 */
-	protected $item_shape = \ArrayPress\WP\LoginActivity\Database\Rows\Activity::class;
+	protected $item_shape = \Shotcowboystyle\WP\LoginActivity\Database\Rows\Activity::class;
 
 	/**
 	 * Cache group — namespaces all cached queries against this table
@@ -83,6 +83,6 @@ class Activity extends Query {
 	 * @since 2.0.0
 	 * @var   string
 	 */
-	protected $table_schema = \ArrayPress\WP\LoginActivity\Database\Schemas\Activity::class;
+	protected $table_schema = \Shotcowboystyle\WP\LoginActivity\Database\Schemas\Activity::class;
 
 }

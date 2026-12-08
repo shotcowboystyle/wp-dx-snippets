@@ -1,0 +1,15 @@
+{
+  "name": "@shotcowboystyle/wp-field-kit",
+  "private": true,
+  "scripts": {
+    "composer:install": "composer install --no-interaction --no-progress",
+    "test": "composer test",
+    "test:js": "node tests/js/smoke.js",
+    "lint": "composer lint",
+    "format": "composer format",
+    "format:check": "composer format:check"
+  },
+  "dependencies": {
+    "@shotcowboystyle/wp-countries": "workspace:*"
+  }
+}

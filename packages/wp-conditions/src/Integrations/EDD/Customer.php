@@ -4,20 +4,20 @@
  *
  * Provides customer-related utilities for EDD conditions.
  *
- * @package     ArrayPress\Conditions\Helpers\EDD
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Helpers\EDD
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\EDD;
+namespace Shotcowboystyle\Conditions\Integrations\EDD;
 
-use ArrayPress\Conditions\Helpers\Velocity;
-use ArrayPress\Conditions\Helpers\DateTime;
-use ArrayPress\Conditions\Helpers\Parse;
+use Shotcowboystyle\Conditions\Helpers\Velocity;
+use Shotcowboystyle\Conditions\Helpers\DateTime;
+use Shotcowboystyle\Conditions\Helpers\Parse;
 use EDD_Customer;
 
 /**
@@ -33,11 +33,11 @@ class Customer {
 	 * @return int
 	 */
 	public static function get_current_id(): int {
-		if ( ! function_exists( 'edd_get_customer_by' ) || ! is_user_logged_in() ) {
+		if ( ! function_exists('edd_get_customer_by') || ! is_user_logged_in() ) {
 			return 0;
 		}
 
-		$customer = edd_get_customer_by( 'user_id', get_current_user_id() );
+		$customer = edd_get_customer_by('user_id', get_current_user_id());
 
 		return $customer ? (int) $customer->id : 0;
 	}
@@ -50,18 +50,18 @@ class Customer {
 	 * @return EDD_Customer|null
 	 */
 	public static function get( array $args ): ?EDD_Customer {
-		if ( ! function_exists( 'edd_get_customer' ) ) {
+		if ( ! function_exists('edd_get_customer') ) {
 			return null;
 		}
 
 		$customer_id = $args['customer_id'] ?? self::get_current_id();
 
 		if ( ! $customer_id ) {
-			return self::get_guest( $args );
+			return self::get_guest($args);
 		}
 
 		// EDD answers false for a missing row, and false is not ?EDD_Customer.
-		$customer = edd_get_customer( $customer_id );
+		$customer = edd_get_customer($customer_id);
 
 		return $customer instanceof EDD_Customer ? $customer : null;
 	}
@@ -82,13 +82,16 @@ class Customer {
 	private static function get_guest( array $args ): ?EDD_Customer {
 		$email = (string) ( $args['email'] ?? '' );
 
-		if ( '' === $email || ! function_exists( 'edd_get_customer_by' ) ) {
+		if ( '' === $email || ! function_exists('edd_get_customer_by') ) {
 			return null;
 		}
 
-		$customer = edd_get_customer_by( 'email', $email );
+		$customer = edd_get_customer_by('email', $email);
 
-		if ( ! $customer instanceof EDD_Customer || (int) $customer->user_id > 0 ) {
+		if (
+			! ( $customer instanceof EDD_Customer ) ||
+			(int) $customer->user_id > 0
+		) {
 			return null;
 		}
 
@@ -107,7 +110,7 @@ class Customer {
 	 * @return string The customer segment identifier.
 	 */
 	public static function get_segment( array $args ): string {
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
 		// No customer record yet (brand-new email at checkout, before
 		// the order is created) — they're a first-time buyer by
@@ -125,11 +128,18 @@ class Customer {
 		// returning customer read as first_time, the segment fraud rules
 		// single out.
 		$count = (int) $customer->purchase_count;
-		if ( ! empty( $args['order_id'] ) && function_exists( 'edd_get_order' ) ) {
-			$order = edd_get_order( $args['order_id'] );
+		if ( ! empty($args['order_id']) && function_exists('edd_get_order') ) {
+			$order = edd_get_order($args['order_id']);
 
-			if ( is_object( $order ) && in_array( (string) ( $order->status ?? '' ), edd_get_complete_order_statuses(), true ) ) {
-				$count = max( 0, $count - 1 );
+			if (
+				is_object($order) &&
+				in_array(
+					(string) ( $order->status ?? '' ),
+					edd_get_complete_order_statuses(),
+					true,
+				)
+			) {
+				$count = max(0, $count - 1);
 			}
 		}
 
@@ -145,11 +155,11 @@ class Customer {
 		return [
 			[
 				'value' => 'first_time',
-				'label' => __( 'First-Time Buyer', 'arraypress' ),
+				'label' => __('First-Time Buyer', 'shotcowboystyle'),
 			],
 			[
 				'value' => 'returning',
-				'label' => __( 'Returning Customer', 'arraypress' ),
+				'label' => __('Returning Customer', 'shotcowboystyle'),
 			],
 		];
 	}
@@ -162,7 +172,7 @@ class Customer {
 	 * @return string
 	 */
 	public static function get_email( array $args ): string {
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
 		return $customer ? $customer->email : '';
 	}
@@ -175,15 +185,15 @@ class Customer {
 	 * @return int
 	 */
 	public static function get_account_age( array $args ): int {
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
-		if ( ! $customer || empty( $customer->date_created ) ) {
+		if ( ! $customer || empty($customer->date_created) ) {
 			return 0;
 		}
 
-		$parsed = Parse::number_unit( $args );
+		$parsed = Parse::number_unit($args);
 
-		return DateTime::get_age( $customer->date_created, $parsed['unit'] );
+		return DateTime::get_age($customer->date_created, $parsed['unit']);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -198,7 +208,7 @@ class Customer {
 	 * @return int
 	 */
 	public static function get_order_count( array $args ): int {
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
 		return $customer ? (int) $customer->purchase_count : 0;
 	}
@@ -211,7 +221,7 @@ class Customer {
 	 * @return float
 	 */
 	public static function get_total_spent( array $args ): float {
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
 		return $customer ? (float) $customer->purchase_value : 0.0;
 	}
@@ -224,13 +234,14 @@ class Customer {
 	 * @return float
 	 */
 	public static function get_average_order_value( array $args ): float {
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
 		if ( ! $customer || ! $customer->purchase_count ) {
 			return 0.0;
 		}
 
-		return (float) $customer->purchase_value / (int) $customer->purchase_count;
+		return (float) $customer->purchase_value /
+			(int) $customer->purchase_count;
 	}
 
 	/**
@@ -243,33 +254,35 @@ class Customer {
 	public static function get_product_ids( array $args ): array {
 		$customer_id = $args['customer_id'] ?? self::get_current_id();
 
-		if ( ! $customer_id || ! function_exists( 'edd_get_customer' ) ) {
+		if ( ! $customer_id || ! function_exists('edd_get_customer') ) {
 			return [];
 		}
 
-		$customer = edd_get_customer( $customer_id );
+		$customer = edd_get_customer($customer_id);
 
 		if ( ! $customer ) {
 			return [];
 		}
 
-		$order_ids = $customer->get_order_ids( edd_get_complete_order_statuses() );
+		$order_ids = $customer->get_order_ids(
+			edd_get_complete_order_statuses(),
+		);
 
-		if ( empty( $order_ids ) ) {
+		if ( empty($order_ids) ) {
 			return [];
 		}
 
-		$items = edd_get_order_items( [
+		$items = edd_get_order_items([
 			'order_id__in' => $order_ids,
-			'status__in'   => edd_get_deliverable_order_item_statuses(),
-			'number'       => 999999,
-		] );
+			'status__in' => edd_get_deliverable_order_item_statuses(),
+			'number' => 999999,
+		]);
 
-		if ( empty( $items ) ) {
+		if ( empty($items) ) {
 			return [];
 		}
 
-		return array_unique( array_column( $items, 'product_id' ) );
+		return array_unique(array_column($items, 'product_id'));
 	}
 
 	/**
@@ -281,20 +294,22 @@ class Customer {
 	 * @return array<int>
 	 */
 	public static function get_term_ids( array $args, string $taxonomy ): array {
-		$product_ids = self::get_product_ids( $args );
+		$product_ids = self::get_product_ids($args);
 
-		if ( empty( $product_ids ) ) {
+		if ( empty($product_ids) ) {
 			return [];
 		}
 
 		$term_ids = [];
 
 		foreach ( $product_ids as $product_id ) {
-			$terms    = wp_get_object_terms( $product_id, $taxonomy, [ 'fields' => 'ids' ] );
-			$term_ids = array_merge( $term_ids, is_array( $terms ) ? $terms : [] );
+			$terms = wp_get_object_terms($product_id, $taxonomy, [
+				'fields' => 'ids',
+			]);
+			$term_ids = array_merge($term_ids, is_array($terms) ? $terms : []);
 		}
 
-		return array_unique( $term_ids );
+		return array_unique($term_ids);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -315,9 +330,9 @@ class Customer {
 			return 0;
 		}
 
-		$parsed = Parse::number_unit( $args, 'this_month' );
+		$parsed = Parse::number_unit($args, 'this_month');
 
-		return Stats::get_customer_order_count( $customer_id, $parsed['unit'] );
+		return Stats::get_customer_order_count($customer_id, $parsed['unit']);
 	}
 
 	/**
@@ -334,9 +349,12 @@ class Customer {
 			return 0.0;
 		}
 
-		$parsed = Parse::number_unit( $args, 'this_month' );
+		$parsed = Parse::number_unit($args, 'this_month');
 
-		return Stats::get_customer_lifetime_value( $customer_id, $parsed['unit'] );
+		return Stats::get_customer_lifetime_value(
+			$customer_id,
+			$parsed['unit'],
+		);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -357,20 +375,20 @@ class Customer {
 			return 0;
 		}
 
-		$orders = edd_get_orders( [
-			'type'        => 'sale',
+		$orders = edd_get_orders([
+			'type' => 'sale',
 			'customer_id' => $customer_id,
-			'status__in'  => edd_get_complete_order_statuses(),
-			'number'      => 999999,
-		] );
+			'status__in' => edd_get_complete_order_statuses(),
+			'number' => 999999,
+		]);
 
-		if ( empty( $orders ) ) {
+		if ( empty($orders) ) {
 			return 0;
 		}
 
-		$ips = array_unique( array_filter( array_column( $orders, 'ip' ) ) );
+		$ips = array_unique(array_filter(array_column($orders, 'ip')));
 
-		return count( $ips );
+		return count($ips);
 	}
 
 	/**
@@ -407,32 +425,36 @@ class Customer {
 			return false;
 		}
 
-		$orders = edd_get_orders( [
-			'type'        => 'sale',
+		$orders = edd_get_orders([
+			'type' => 'sale',
 			'customer_id' => $customer_id,
-			'status__in'  => edd_get_complete_order_statuses(),
-			'number'      => 5,
-			'orderby'     => 'date_created',
-			'order'       => 'DESC',
-		] );
+			'status__in' => edd_get_complete_order_statuses(),
+			'number' => 5,
+			'orderby' => 'date_created',
+			'order' => 'DESC',
+		]);
 
-		if ( empty( $orders ) ) {
+		if ( empty($orders) ) {
 			return false;
 		}
 
 		$past_uas = [];
 		foreach ( $orders as $order ) {
-			$ua = (string) edd_get_order_meta( $order->id, '_edd_user_agent', true );
+			$ua = (string) edd_get_order_meta(
+				$order->id,
+				'_edd_user_agent',
+				true,
+			);
 			if ( $ua !== '' ) {
 				$past_uas[] = $ua;
 			}
 		}
 
-		if ( empty( $past_uas ) ) {
+		if ( empty($past_uas) ) {
 			return false;
 		}
 
-		return ! in_array( $current_ua, $past_uas, true );
+		return ! in_array($current_ua, $past_uas, true);
 	}
 
 	/**
@@ -462,7 +484,7 @@ class Customer {
 	 * @return bool True when the country has drifted; false otherwise.
 	 */
 	public static function is_ip_country_changed( array $args ): bool {
-		$current_country = strtoupper( (string) ( $args['ip_country'] ?? '' ) );
+		$current_country = strtoupper( (string) ( $args['ip_country'] ?? '' ));
 		if ( $current_country === '' ) {
 			return false;
 		}
@@ -472,36 +494,40 @@ class Customer {
 			return false;
 		}
 
-		$orders = edd_get_orders( [
-			'type'        => 'sale',
+		$orders = edd_get_orders([
+			'type' => 'sale',
 			'customer_id' => $customer_id,
-			'status__in'  => edd_get_complete_order_statuses(),
-			'number'      => 5,
-			'orderby'     => 'date_created',
-			'order'       => 'DESC',
-		] );
+			'status__in' => edd_get_complete_order_statuses(),
+			'number' => 5,
+			'orderby' => 'date_created',
+			'order' => 'DESC',
+		]);
 
-		if ( empty( $orders ) ) {
+		if ( empty($orders) ) {
 			return false;
 		}
 
 		$past_countries = [];
 		foreach ( $orders as $order ) {
-			$country = (string) edd_get_order_meta( $order->id, '_edd_ip_country', true );
+			$country = (string) edd_get_order_meta(
+				$order->id,
+				'_edd_ip_country',
+				true,
+			);
 			if ( $country === '' ) {
 				$country = (string) ( $order->address->country ?? '' );
 			}
-			$country = strtoupper( $country );
+			$country = strtoupper($country);
 			if ( $country !== '' ) {
 				$past_countries[] = $country;
 			}
 		}
 
-		if ( empty( $past_countries ) ) {
+		if ( empty($past_countries) ) {
 			return false;
 		}
 
-		return ! in_array( $current_country, $past_countries, true );
+		return ! in_array($current_country, $past_countries, true);
 	}
 
 	/**
@@ -518,11 +544,11 @@ class Customer {
 			return 0;
 		}
 
-		return edd_count_orders( [
-			'type'        => 'sale',
+		return edd_count_orders([
+			'type' => 'sale',
 			'customer_id' => $customer_id,
-			'status'      => 'refunded',
-		] );
+			'status' => 'refunded',
+		]);
 	}
 
 	/**
@@ -539,21 +565,21 @@ class Customer {
 			return 0.0;
 		}
 
-		$total_orders = edd_count_orders( [
-			'type'        => 'sale',
+		$total_orders = edd_count_orders([
+			'type' => 'sale',
 			'customer_id' => $customer_id,
-			'status__in'  => edd_get_complete_order_statuses(),
-		] );
+			'status__in' => edd_get_complete_order_statuses(),
+		]);
 
 		if ( ! $total_orders ) {
 			return 0.0;
 		}
 
-		$refunded_orders = edd_count_orders( [
-			'type'        => 'sale',
+		$refunded_orders = edd_count_orders([
+			'type' => 'sale',
 			'customer_id' => $customer_id,
-			'status'      => 'refunded',
-		] );
+			'status' => 'refunded',
+		]);
 
 		return ( $refunded_orders / $total_orders ) * 100;
 	}
@@ -566,13 +592,13 @@ class Customer {
 	 * @return string Y-m-d formatted date or empty string.
 	 */
 	public static function get_date_created( array $args ): string {
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
-		if ( ! $customer || empty( $customer->date_created ) ) {
+		if ( ! $customer || empty($customer->date_created) ) {
 			return '';
 		}
 
-		return wp_date( 'Y-m-d', strtotime( $customer->date_created ) );
+		return wp_date('Y-m-d', strtotime($customer->date_created));
 	}
 
 	/**
@@ -583,26 +609,26 @@ class Customer {
 	 * @return string Y-m-d formatted date or empty string.
 	 */
 	public static function get_last_order_date( array $args ): string {
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
 		if ( ! $customer ) {
 			return '';
 		}
 
-		$orders = edd_get_orders( [
-			'type'        => 'sale',
+		$orders = edd_get_orders([
+			'type' => 'sale',
 			'customer_id' => $customer->id,
-			'status__in'  => edd_get_complete_order_statuses(),
-			'number'      => 1,
-			'orderby'     => 'date_created',
-			'order'       => 'DESC',
-		] );
+			'status__in' => edd_get_complete_order_statuses(),
+			'number' => 1,
+			'orderby' => 'date_created',
+			'order' => 'DESC',
+		]);
 
-		if ( empty( $orders ) ) {
+		if ( empty($orders) ) {
 			return '';
 		}
 
-		return wp_date( 'Y-m-d', strtotime( $orders[0]->date_created ) );
+		return wp_date('Y-m-d', strtotime($orders[0]->date_created));
 	}
 
 	/**
@@ -613,20 +639,20 @@ class Customer {
 	 * @return int
 	 */
 	public static function get_days_since_last_order( array $args ): int {
-		$last_order_date = self::get_last_order_date( $args );
+		$last_order_date = self::get_last_order_date($args);
 
 		// No prior order — return a sentinel high value so "less
 		// than" comparisons fail safe. A brand-new customer should
 		// not match "Days Since Last Order < 7" just because the
 		// helper returned 0; semantically the answer is "infinity
 		// days, they've never had a last order".
-		if ( empty( $last_order_date ) ) {
+		if ( empty($last_order_date) ) {
 			return PHP_INT_MAX;
 		}
 
-		$parsed = Parse::number_unit( $args );
+		$parsed = Parse::number_unit($args);
 
-		return DateTime::get_age( $last_order_date, $parsed['unit'] );
+		return DateTime::get_age($last_order_date, $parsed['unit']);
 	}
 	/** -------------------------------------------------------------------------
 	 * Relative spend
@@ -645,8 +671,11 @@ class Customer {
 	 *
 	 * @return float|null Null when there is no earlier order to average.
 	 */
-	public static function get_prior_average_order_value( array $args, float $total ): ?float {
-		$customer = self::get( $args );
+	public static function get_prior_average_order_value(
+		array $args,
+		float $total,
+	): ?float {
+		$customer = self::get($args);
 
 		if ( ! $customer ) {
 			return null;
@@ -655,10 +684,17 @@ class Customer {
 		$count = (int) $customer->purchase_count;
 		$value = (float) $customer->purchase_value;
 
-		if ( ! empty( $args['order_id'] ) && function_exists( 'edd_get_order' ) ) {
-			$order = edd_get_order( $args['order_id'] );
+		if ( ! empty($args['order_id']) && function_exists('edd_get_order') ) {
+			$order = edd_get_order($args['order_id']);
 
-			if ( is_object( $order ) && in_array( (string) ( $order->status ?? '' ), edd_get_complete_order_statuses(), true ) ) {
+			if (
+				is_object($order) &&
+				in_array(
+					(string) ( $order->status ?? '' ),
+					edd_get_complete_order_statuses(),
+					true,
+				)
+			) {
 				--$count;
 				$value -= $total;
 			}
@@ -678,10 +714,13 @@ class Customer {
 	 *
 	 * @return float|null Null for a first-time customer, who has no usual.
 	 */
-	public static function get_total_to_average_ratio( array $args, float $total ): ?float {
-		$average = self::get_prior_average_order_value( $args, $total );
+	public static function get_total_to_average_ratio(
+		array $args,
+		float $total,
+	): ?float {
+		$average = self::get_prior_average_order_value($args, $total);
 
-		return null === $average ? null : round( $total / $average, 2 );
+		return null === $average ? null : round($total / $average, 2);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -699,24 +738,24 @@ class Customer {
 	 * @return int|null Null without the add-on.
 	 */
 	public static function get_active_subscription_count( array $args ): ?int {
-		if ( ! class_exists( 'EDD_Subscriptions_DB' ) ) {
+		if ( ! class_exists('EDD_Subscriptions_DB') ) {
 			return null;
 		}
 
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
 		if ( ! $customer ) {
 			return 0;
 		}
 
 		$subs_db = new \EDD_Subscriptions_DB();
-		$count   = 0;
+		$count = 0;
 
 		foreach ( [ 'active', 'trialling' ] as $status ) {
-			$count += (int) $subs_db->count( [
+			$count += (int) $subs_db->count([
 				'customer_id' => (int) $customer->id,
-				'status'      => $status,
-			] );
+				'status' => $status,
+			]);
 		}
 
 		return $count;
@@ -730,7 +769,7 @@ class Customer {
 	 * @return bool|null Null without EDD Recurring.
 	 */
 	public static function has_active_subscription( array $args ): ?bool {
-		$count = self::get_active_subscription_count( $args );
+		$count = self::get_active_subscription_count($args);
 
 		return null === $count ? null : $count > 0;
 	}
@@ -746,27 +785,30 @@ class Customer {
 	 * @return int|null Null without the add-on.
 	 */
 	public static function get_active_license_count( array $args ): ?int {
-		if ( ! function_exists( 'edd_software_licensing' ) ) {
+		if ( ! function_exists('edd_software_licensing') ) {
 			return null;
 		}
 
 		$licensing = edd_software_licensing();
 
-		if ( ! isset( $licensing->licenses_db ) || ! method_exists( $licensing->licenses_db, 'count' ) ) {
+		if (
+			! isset($licensing->licenses_db) ||
+			! method_exists($licensing->licenses_db, 'count')
+		) {
 			return null;
 		}
 
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
 		if ( ! $customer ) {
 			return 0;
 		}
 
-		return (int) $licensing->licenses_db->count( [
+		return (int) $licensing->licenses_db->count([
 			'customer_id' => (int) $customer->id,
-			'status'      => 'active',
-			'parent'      => 0,
-		] );
+			'status' => 'active',
+			'parent' => 0,
+		]);
 	}
 
 	/**
@@ -777,7 +819,7 @@ class Customer {
 	 * @return bool|null Null without Software Licensing.
 	 */
 	public static function has_active_license( array $args ): ?bool {
-		$count = self::get_active_license_count( $args );
+		$count = self::get_active_license_count($args);
 
 		return null === $count ? null : $count > 0;
 	}
@@ -794,9 +836,12 @@ class Customer {
 	 * @return string
 	 */
 	private static function window_start( array $args ): string {
-		[ $number, $unit ] = Velocity::resolve_window( $args );
+		[$number, $unit] = Velocity::resolve_window($args);
 
-		return gmdate( 'Y-m-d H:i:s', time() - ( $number * DateTime::get_multiplier( $unit ) ) );
+		return gmdate(
+			'Y-m-d H:i:s',
+			time() - $number * DateTime::get_multiplier($unit),
+		);
 	}
 
 	/**
@@ -807,22 +852,22 @@ class Customer {
 	 * @return int
 	 */
 	public static function get_downloads_in_window( array $args ): int {
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
-		if ( ! $customer || ! function_exists( 'edd_count_file_download_logs' ) ) {
+		if ( ! $customer || ! function_exists('edd_count_file_download_logs') ) {
 			return 0;
 		}
 
-		return (int) edd_count_file_download_logs( [
+		return (int) edd_count_file_download_logs([
 			'customer_id' => (int) $customer->id,
-			'date_query'  => [
+			'date_query' => [
 				[
-					'column'    => 'date_created',
-					'after'     => self::window_start( $args ),
+					'column' => 'date_created',
+					'after' => self::window_start($args),
 					'inclusive' => true,
 				],
 			],
-		] );
+		]);
 	}
 
 	/**
@@ -836,23 +881,23 @@ class Customer {
 	 * @return int
 	 */
 	public static function get_download_ip_count( array $args ): int {
-		$customer = self::get( $args );
+		$customer = self::get($args);
 
-		if ( ! $customer || ! function_exists( 'edd_get_file_download_logs' ) ) {
+		if ( ! $customer || ! function_exists('edd_get_file_download_logs') ) {
 			return 0;
 		}
 
-		$logs = edd_get_file_download_logs( [
+		$logs = edd_get_file_download_logs([
 			'customer_id' => (int) $customer->id,
-			'number'      => 9999,
-			'date_query'  => [
+			'number' => 9999,
+			'date_query' => [
 				[
-					'column'    => 'date_created',
-					'after'     => self::window_start( $args ),
+					'column' => 'date_created',
+					'after' => self::window_start($args),
 					'inclusive' => true,
 				],
 			],
-		] );
+		]);
 
 		$ips = [];
 
@@ -864,6 +909,6 @@ class Customer {
 			}
 		}
 
-		return count( $ips );
+		return count($ips);
 	}
 }
