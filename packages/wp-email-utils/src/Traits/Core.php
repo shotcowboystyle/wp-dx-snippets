@@ -105,7 +105,7 @@ trait Core {
 	 */
 	public static function parse( string $email ): ?static {
 		try {
-			$instance = new self( $email );
+			$instance = new static( $email );
 
 			return $instance->valid() ? $instance : null;
 		} catch ( InvalidArgumentException $e ) {

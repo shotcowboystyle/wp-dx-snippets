@@ -91,7 +91,7 @@ class Commissions extends Columns {
 	 * @return mixed
 	 */
 	protected function get_meta( $object_id, string $meta_key ) {
-		return eddc_get_commission_meta( $object_id->id, $meta_key, true );
+		return eddc_get_commission_meta( ( is_object( $object_id ) ? $object_id->id : $object_id ), $meta_key, true );
 	}
 
 	protected function is_screen(): bool {

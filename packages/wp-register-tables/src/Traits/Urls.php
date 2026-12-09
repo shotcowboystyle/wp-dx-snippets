@@ -117,7 +117,7 @@ trait Urls {
 
         // Preserve custom filters
         if ( ! empty( $config['filters'] ) ) {
-            foreach ( $config['filters'] as $filter_key => $filter ) {
+            foreach ( array_keys( $config['filters'] ) as $filter_key ) {
                 if ( Request::filled( $filter_key ) ) {
                     $url = add_query_arg( $filter_key, Request::text( $filter_key ), $url );
                 }

@@ -67,7 +67,6 @@ class RewardBalance extends Component {
 		// Tier info (optional)
 		if ( ! empty( $tier_info ) ) {
 			$tier_name      = $tier_info['name'] ?? '';
-			$tier_progress  = $tier_info['progress'] ?? 0;
 			$next_tier      = $tier_info['next_tier'] ?? '';
 			$points_to_next = $tier_info['points_to_next'] ?? 0;
 

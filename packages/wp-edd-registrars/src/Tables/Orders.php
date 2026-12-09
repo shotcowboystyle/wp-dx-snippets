@@ -65,7 +65,7 @@ class Orders extends Columns {
 	 * @return mixed
 	 */
 	protected function get_meta( $object_id, string $meta_key ) {
-		return edd_get_order_meta( $object_id->id, $meta_key, true );
+		return edd_get_order_meta( ( is_object( $object_id ) ? $object_id->id : $object_id ), $meta_key, true );
 	}
 
 	protected function is_screen(): bool {

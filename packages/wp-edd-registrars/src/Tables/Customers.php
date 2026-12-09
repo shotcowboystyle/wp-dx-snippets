@@ -57,7 +57,7 @@ class Customers extends Columns {
 	protected function register_dynamic_column_filters(): void {
 		$custom_columns = self::get_columns( $this->object_type );
 
-		foreach ( $custom_columns as $column_name => $column_config ) {
+		foreach ( array_keys( $custom_columns ) as $column_name ) {
 			add_filter( "edd_customers_column_{$column_name}", function ( $value, $customer_id ) use ( $column_name ) {
 				return $this->render_column_content( (string) $value, (string) $column_name, (int) $customer_id );
 			}, 10, 2 );
@@ -81,7 +81,7 @@ class Customers extends Columns {
 	 * @return mixed
 	 */
 	protected function get_meta( $object_id, string $meta_key ) {
-		return edd_get_customer_meta( $object_id->id, $meta_key, true );
+		return edd_get_customer_meta( ( is_object( $object_id ) ? $object_id->id : $object_id ), $meta_key, true );
 	}
 
 	protected function is_screen(): bool {

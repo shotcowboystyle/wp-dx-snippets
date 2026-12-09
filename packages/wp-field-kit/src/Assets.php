@@ -111,7 +111,7 @@ final class Assets {
 	/**
 	 * Enqueue the kit and whatever a field set additionally needs.
 	 *
-	 * @param array{scripts: string[], styles: string[]} $dependencies Extra handles.
+	 * @param array{scripts?: string[], styles?: string[]} $dependencies Extra handles.
 	 *
 	 * @return void
 	 */

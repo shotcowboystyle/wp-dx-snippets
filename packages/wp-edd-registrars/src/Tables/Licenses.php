@@ -58,7 +58,7 @@ class Licenses extends Columns {
 	protected function register_dynamic_column_filters(): void {
 		$custom_columns = self::get_columns( $this->object_type );
 
-		foreach ( $custom_columns as $column_name => $column_config ) {
+		foreach ( array_keys( $custom_columns ) as $column_name ) {
 			add_action( "edd_sl_column_{$column_name}", function ( $item ) use ( $column_name ) {
 				echo $this->render_license_column( $column_name, $item );
 			} );

@@ -32,6 +32,8 @@ use Stringable;
  *
  * Immutable value object representing an email address with comprehensive
  * validation, analysis, and transformation capabilities.
+ *
+ * @phpstan-consistent-constructor
  */
 class Email implements JsonSerializable, Stringable {
 

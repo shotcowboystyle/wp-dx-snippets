@@ -338,7 +338,7 @@ trait ColumnRenderer {
         $values = [];
 
         if ( $quick ) {
-            foreach ( InlineEdit::fields( $this->id, $this->config, 'quick_edit' ) as $name => $field ) {
+            foreach ( array_keys( InlineEdit::fields( $this->id, $this->config, 'quick_edit' ) ) as $name ) {
                 $values[ $name ] = (string) Row::get( $item, (string) $name, '' );
             }
         }

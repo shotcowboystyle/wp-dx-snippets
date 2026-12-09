@@ -146,7 +146,6 @@ class IP {
 			return false;
 		}
 
-		$ip_bits = strlen( $ip ) * 8;
 		$bits    = (int) $bits;
 
 		// Create a mask based on the prefix length

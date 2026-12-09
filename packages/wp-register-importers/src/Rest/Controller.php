@@ -481,7 +481,7 @@ final class Controller {
 	private static function mapping( array $mapping, Operation $operation ): array|WP_Error {
 		$clean = [];
 
-		foreach ( $operation->fields() as $key => $field ) {
+		foreach ( array_keys( $operation->fields() ) as $key ) {
 			$column = trim( (string) ( $mapping[ $key ] ?? '' ) );
 
 			if ( '' !== $column ) {

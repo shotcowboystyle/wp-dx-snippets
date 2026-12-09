@@ -95,7 +95,7 @@ class SinglePriceOptions extends BaseFieldRegistry {
 	public function render_sections( int $post_id ): void {
 		?>
         <div id="edd-custom-single-price-options" class="edd-custom-single" data-edd-requires-variable-pricing="false">
-			<?php foreach ( $this->sections as $section_id => $section ) : ?>
+			<?php foreach ( $this->sections as $section ) : ?>
 				<?php if ( isset( $section['fields'] ) && is_array( $section['fields'] ) ) : ?>
 					<?php foreach ( $section['fields'] as $field_data ) : ?>
 						<?php
