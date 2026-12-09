@@ -13,21 +13,9 @@ parameters:
 			path: ../packages/ipinfo-plugin/ipinfo-plugin.php
 
 		-
-			message: '#^Method Shotcowboystyle\\IPQualityScore\\Plugin\:\:render_url_results\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: ../packages/ipqualityscore-plugin/ipqualityscore-plugin.php
-
-		-
 			message: '#^Parameter \#3 \$callback of function add_settings_section expects callable\(\)\: mixed, null given\.$#'
 			identifier: argument.type
 			count: 1
-			path: ../packages/ipqualityscore-plugin/ipqualityscore-plugin.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 5
 			path: ../packages/ipqualityscore-plugin/ipqualityscore-plugin.php
 
 		-
@@ -47,36 +35,6 @@ parameters:
 			identifier: empty.variable
 			count: 1
 			path: ../packages/proxycheck-plugin/traits/dashboard.php
-
-		-
-			message: '#^Unsafe usage of new static\(\)\.$#'
-			identifier: new.static
-			count: 1
-			path: ../packages/wp-breadcrumbs/src/Breadcrumbs.php
-
-		-
-			message: '#^PHPDoc tag @var for property Shotcowboystyle\\Conditions\\Clients\\AbuseIPDB\:\:\$clients with type Shotcowboystyle\\AbuseIPDB\\Client\|null is incompatible with native type array\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: ../packages/wp-conditions/src/Clients/AbuseIPDB.php
-
-		-
-			message: '#^PHPDoc tag @var for property Shotcowboystyle\\Conditions\\Clients\\IPInfo\:\:\$clients with type Shotcowboystyle\\IPInfo\\Client\|null is incompatible with native type array\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: ../packages/wp-conditions/src/Clients/IPInfo.php
-
-		-
-			message: '#^PHPDoc tag @var for property Shotcowboystyle\\Conditions\\Clients\\IPQualityScore\:\:\$clients with type Shotcowboystyle\\IPQualityScore\\Client\|null is incompatible with native type array\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: ../packages/wp-conditions/src/Clients/IPQualityScore.php
-
-		-
-			message: '#^PHPDoc tag @var for property Shotcowboystyle\\Conditions\\Clients\\ProxyCheck\:\:\$clients with type Shotcowboystyle\\ProxyCheck\\Client\|null is incompatible with native type array\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: ../packages/wp-conditions/src/Clients/ProxyCheck.php
 
 		-
 			message: '#^Property WooCommerce\:\:\$session \(WC_Session\) on left side of \?\? is not nullable\.$#'
@@ -877,12 +835,6 @@ parameters:
 			path: ../packages/wp-edd-registrars/src/EmailTags.php
 
 		-
-			message: '#^Property Shotcowboystyle\\EDD\\Register\\EmailTags\:\:\$file is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: ../packages/wp-edd-registrars/src/EmailTags.php
-
-		-
 			message: '#^Function edd_debug_log not found\.$#'
 			identifier: function.notFound
 			count: 1
@@ -967,12 +919,6 @@ parameters:
 			path: ../packages/wp-edd-registrars/src/Sections/Configurable.php
 
 		-
-			message: '#^Cannot access property \$id on int\|object\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: ../packages/wp-edd-registrars/src/Tables/Commissions.php
-
-		-
 			message: '#^Function eddc_get_commission not found\.$#'
 			identifier: function.notFound
 			count: 1
@@ -985,12 +931,6 @@ parameters:
 			path: ../packages/wp-edd-registrars/src/Tables/Commissions.php
 
 		-
-			message: '#^Cannot access property \$id on int\|object\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: ../packages/wp-edd-registrars/src/Tables/Customers.php
-
-		-
 			message: '#^Function edd_get_customer not found\.$#'
 			identifier: function.notFound
 			count: 1
@@ -1001,12 +941,6 @@ parameters:
 			identifier: function.notFound
 			count: 1
 			path: ../packages/wp-edd-registrars/src/Tables/Customers.php
-
-		-
-			message: '#^Cannot access property \$id on int\|object\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: ../packages/wp-edd-registrars/src/Tables/Discounts.php
 
 		-
 			message: '#^Function edd_get_adjustment_meta not found\.$#'
@@ -1033,12 +967,6 @@ parameters:
 			path: ../packages/wp-edd-registrars/src/Tables/Licenses.php
 
 		-
-			message: '#^Cannot access property \$id on int\|object\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: ../packages/wp-edd-registrars/src/Tables/Orders.php
-
-		-
 			message: '#^Function edd_get_order not found\.$#'
 			identifier: function.notFound
 			count: 1
@@ -1057,12 +985,6 @@ parameters:
 			path: ../packages/wp-edd-registrars/src/Tables/Orders.php
 
 		-
-			message: '#^Cannot access property \$id on int\|object\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: ../packages/wp-edd-registrars/src/Tables/Subscriptions.php
-
-		-
 			message: '#^Function EDD not found\.$#'
 			identifier: function.notFound
 			count: 1
@@ -1073,24 +995,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: ../packages/wp-edd-registrars/src/Tables/Subscriptions.php
-
-		-
-			message: '#^Trait Shotcowboystyle\\EDD\\Register\\Traits\\Request is used zero times and is not analysed\.$#'
-			identifier: trait.unused
-			count: 1
-			path: ../packages/wp-edd-registrars/src/Traits/Request.php
-
-		-
-			message: '#^Method Shotcowboystyle\\EmailUtils\\Email\:\:parse\(\) should return static\(Shotcowboystyle\\EmailUtils\\Email\)\|null but returns Shotcowboystyle\\EmailUtils\\Email\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: ../packages/wp-email-utils/src/Email.php
-
-		-
-			message: '#^Default value of the parameter \#1 \$dependencies \(array\{\}\) of method Shotcowboystyle\\FieldKit\\Assets\:\:enqueue\(\) is incompatible with type array\{scripts\: array\<string\>, styles\: array\<string\>\}\.$#'
-			identifier: parameter.defaultValue
-			count: 1
-			path: ../packages/wp-field-kit/src/Assets.php
 
 		-
 			message: '#^Property WP_Post_Type\:\:\$label \(string\) on left side of \?\? is not nullable\.$#'
@@ -1105,40 +1009,10 @@ parameters:
 			path: ../packages/wp-field-kit/src/Support/Presets.php
 
 		-
-			message: '#^Method Shotcowboystyle\\FieldKit\\Types\\AjaxType\:\:resolve_labels\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
-			identifier: return.type
-			count: 1
-			path: ../packages/wp-field-kit/src/Types/AjaxType.php
-
-		-
 			message: '#^Return type \(array\<string\>\) of method Shotcowboystyle\\FieldKit\\Types\\ListType\:\:sanitize\(\) should be compatible with return type \(array\<int, array\<string, mixed\>\>\) of method Shotcowboystyle\\FieldKit\\Types\\RepeaterType\:\:sanitize\(\)$#'
 			identifier: method.childReturnType
 			count: 1
 			path: ../packages/wp-field-kit/src/Types/ListType.php
-
-		-
-			message: '#^Method Shotcowboystyle\\FieldKit\\Types\\PostType\:\:resolve_labels\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
-			identifier: return.type
-			count: 1
-			path: ../packages/wp-field-kit/src/Types/PostType.php
-
-		-
-			message: '#^Method Shotcowboystyle\\FieldKit\\Types\\TaxonomyType\:\:resolve_labels\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
-			identifier: return.type
-			count: 1
-			path: ../packages/wp-field-kit/src/Types/TaxonomyType.php
-
-		-
-			message: '#^Method Shotcowboystyle\\FieldKit\\Types\\UserType\:\:resolve_labels\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
-			identifier: return.type
-			count: 1
-			path: ../packages/wp-field-kit/src/Types/UserType.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between '''' and numeric\-string will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: ../packages/wp-format-utils/src/Duration.php
 
 		-
 			message: '#^Parameter \#3 \$args of function register_setting expects array\{type\?\: string, label\?\: string, description\?\: string, sanitize_callback\?\: callable\(\)\: mixed, show_in_rest\?\: array\|bool, default\?\: mixed\}, ''bool'' given\.$#'
@@ -1259,12 +1133,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: ../packages/wp-register-columns/src/Abstracts/RowActions.php
-
-		-
-			message: '#^Filter callback return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: ../packages/wp-register-columns/src/Filters/Post.php
 
 		-
 			message: '#^Property WP_Post\:\:\$post_type \(string\) on left side of \?\? is not nullable\.$#'
@@ -1510,12 +1378,6 @@ parameters:
 			message: '#^Parameter \#2 \$array of function array_map expects array, Traversable\<mixed, mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
-			path: ../packages/wp-s3-browser/src/Client.php
-
-		-
-			message: '#^Variable \$cache_key might not be defined\.$#'
-			identifier: variable.undefined
-			count: 9
 			path: ../packages/wp-s3-browser/src/Client.php
 
 		-

@@ -145,7 +145,7 @@ final readonly class Duration {
 
 		// Clock form.
 		if ( 1 === preg_match( '/^(\d+):([0-5]?\d)(?::([0-5]?\d))?$/', $value, $m ) ) {
-			return isset( $m[3] ) && '' !== $m[3]
+			return isset( $m[3] )
 				? ( (int) $m[1] * 3600 ) + ( (int) $m[2] * 60 ) + (int) $m[3]
 				: ( (int) $m[1] * 60 ) + (int) $m[2];
 		}

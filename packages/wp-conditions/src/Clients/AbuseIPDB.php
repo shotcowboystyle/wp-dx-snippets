@@ -26,7 +26,7 @@ class AbuseIPDB {
 	/**
 	 * Cached client instance.
 	 *
-	 * @var Client|null
+	 * @var array<string, Client>
 	 */
 	private static array $clients = [];
 

@@ -58,7 +58,7 @@ class Subscriptions extends Columns {
 	protected function register_dynamic_column_filters(): void {
 		$custom_columns = self::get_columns( $this->object_type );
 
-		foreach ( $custom_columns as $column_name => $column_config ) {
+		foreach ( array_keys( $custom_columns ) as $column_name ) {
 			add_filter( "edd_subscription_column_{$column_name}", function ( $value, $item ) use ( $column_name ) {
 				return $this->render_subscription_column( $column_name, $item );
 			}, 10, 2 );
@@ -82,7 +82,7 @@ class Subscriptions extends Columns {
 	 * @return mixed
 	 */
 	protected function get_meta( $object_id, string $meta_key ) {
-		return EDD()->subscriptions->get_meta( $object_id->id, $meta_key, true );
+		return EDD()->subscriptions->get_meta( ( is_object( $object_id ) ? $object_id->id : $object_id ), $meta_key, true );
 	}
 
 	protected function is_screen(): bool {

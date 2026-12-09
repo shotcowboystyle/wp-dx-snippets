@@ -1004,28 +1004,24 @@ class Plugin {
 						// Redirect back to lists tab
 						wp_redirect( add_query_arg( [ 'page' => 'ipqualityscore-tester', 'tab' => 'lists' ] ) );
 						exit;
-						break;
 
 					case 'delete_allowlist':
 						$result = $this->handle_allowlist_delete();
 						// Redirect back to lists tab
 						wp_redirect( add_query_arg( [ 'page' => 'ipqualityscore-tester', 'tab' => 'lists' ] ) );
 						exit;
-						break;
 
 					case 'add_blocklist':
 						$result = $this->handle_blocklist_add();
 						// Redirect back to lists tab
 						wp_redirect( add_query_arg( [ 'page' => 'ipqualityscore-tester', 'tab' => 'lists' ] ) );
 						exit;
-						break;
 
 					case 'delete_blocklist':
 						$result = $this->handle_blocklist_delete();
 						// Redirect back to lists tab
 						wp_redirect( add_query_arg( [ 'page' => 'ipqualityscore-tester', 'tab' => 'lists' ] ) );
 						exit;
-						break;
 
 					case 'report_fraud':
 						$request_id = sanitize_text_field( $_POST['request_id'] );
@@ -1055,7 +1051,6 @@ class Plugin {
 							'request_type' => $request_type
 						] ) );
 						exit;
-						break;
 				}
 			}
 
@@ -1268,6 +1263,9 @@ class Plugin {
 					break;
 				case 'leak':
 					$this->render_leak_results( $result );
+					break;
+				case 'url':
+					$this->render_url_results( $result );
 					break;
 			}
 

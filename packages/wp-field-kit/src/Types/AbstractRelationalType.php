@@ -67,7 +67,7 @@ abstract class AbstractRelationalType extends SelectType {
 	 * @param int[] $ids Selected ids.
 	 * @param Field $field The field.
 	 *
-	 * @return array<string, string>
+	 * @return array<int|string, string>
 	 */
 	abstract protected function resolve_labels( array $ids, Field $field ): array;
 

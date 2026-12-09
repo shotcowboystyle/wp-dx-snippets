@@ -101,7 +101,7 @@ trait MenuBuilder {
     public static function fix_parent_menu_highlight( string $parent_file ): string {
         global $plugin_page;
 
-        foreach ( self::$tables as $id => $config ) {
+        foreach ( self::$tables as $config ) {
             if ( empty( $config['parent_slug'] ) ) {
                 continue;
             }
@@ -129,7 +129,7 @@ trait MenuBuilder {
     public static function fix_submenu_highlight( ?string $submenu_file ): ?string {
         global $plugin_page;
 
-        foreach ( self::$tables as $id => $config ) {
+        foreach ( self::$tables as $config ) {
             if ( empty( $config['parent_slug'] ) ) {
                 continue;
             }

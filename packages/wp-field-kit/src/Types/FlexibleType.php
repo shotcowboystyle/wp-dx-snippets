@@ -151,7 +151,7 @@ final class FlexibleType extends RepeaterType {
 
 		$templates = '';
 
-		foreach ( $layouts as $slug => $layout ) {
+		foreach ( array_keys( $layouts ) as $slug ) {
 			// Rendered at an index no real row can occupy, so the template's
 			// ids cannot collide with a rendered row's. The script renumbers
 			// them when it clones.

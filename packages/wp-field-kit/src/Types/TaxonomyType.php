@@ -46,7 +46,7 @@ final class TaxonomyType extends AbstractRelationalType {
 	 * @param int[] $ids   Selected ids.
 	 * @param Field $field The field.
 	 *
-	 * @return array<string, string>
+	 * @return array<int|string, string>
 	 */
 	protected function resolve_labels( array $ids, Field $field ): array {
 		$labels = [];

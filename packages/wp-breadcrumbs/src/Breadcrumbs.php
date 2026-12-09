@@ -23,6 +23,8 @@ use Stringable;
  * Breadcrumbs Class
  *
  * Core operations for building and rendering breadcrumb navigation.
+ *
+ * @phpstan-consistent-constructor
  */
 class Breadcrumbs implements JsonSerializable, Stringable {
 

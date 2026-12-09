@@ -29,7 +29,7 @@ class Post extends ListFilters {
 	 */
 	public function load_hooks(): void {
 		add_action( 'restrict_manage_posts', [ $this, 'render_filters_for_post_type' ] );
-		add_filter( 'parse_query', [ $this, 'modify_query' ] );
+		add_action( 'parse_query', [ $this, 'modify_query' ] );
 	}
 
 	/**

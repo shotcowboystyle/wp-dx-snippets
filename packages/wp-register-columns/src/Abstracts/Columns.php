@@ -374,8 +374,8 @@ abstract class Columns {
 	 * below is here and not copied into each table class, as it was, five
 	 * times, identically.
 	 *
-	 * @param int|string $object_id The object.
-	 * @param string     $meta_key  The key.
+	 * @param int|string|object $object_id The object.
+	 * @param string            $meta_key  The key.
 	 *
 	 * @return mixed
 	 */

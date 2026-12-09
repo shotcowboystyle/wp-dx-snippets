@@ -3412,7 +3412,7 @@ class Locations {
 		$options         = [];
 		$used_currencies = [];
 
-		foreach ( self::CURRENCIES as $country_code => $currency_data ) {
+		foreach ( self::CURRENCIES as $currency_data ) {
 			$code   = $currency_data['code'];
 			$symbol = $currency_data['symbol'];
 

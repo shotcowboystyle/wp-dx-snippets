@@ -25,13 +25,6 @@ class EmailTags {
 	private static array $registry = [];
 
 	/**
-	 * Plugin file path
-	 *
-	 * @var string
-	 */
-	private string $file;
-
-	/**
 	 * Registered tags
 	 *
 	 * @var array
@@ -47,7 +40,7 @@ class EmailTags {
 	 */
 	public static function register( string $file ): self {
 		if ( ! isset( self::$registry[ $file ] ) ) {
-			self::$registry[ $file ] = new self( $file );
+			self::$registry[ $file ] = new self();
 		}
 
 		return self::$registry[ $file ];
@@ -70,11 +63,8 @@ class EmailTags {
 
 	/**
 	 * Initialize the factory
-	 *
-	 * @param string $file Plugin file path
 	 */
-	private function __construct( string $file ) {
-		$this->file = $file;
+	private function __construct() {
 		add_action( 'plugins_loaded', [ $this, 'initialize' ] );
 	}
 

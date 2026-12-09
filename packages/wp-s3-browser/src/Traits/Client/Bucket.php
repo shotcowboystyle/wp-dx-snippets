@@ -59,6 +59,7 @@ trait Bucket {
 			);
 		}
 
+		$cache_key = '';
 		// Check cache if enabled
 		if ( $use_cache && $this->cache->is_enabled() ) {
 			$cache_key = $this->cache->key('bucket_exists', [
@@ -214,6 +215,7 @@ trait Bucket {
 			);
 		}
 
+		$cache_key = '';
 		// Check cache if enabled
 		if ( $use_cache && $this->cache->is_enabled() ) {
 			$cache_key = $this->cache->key('bucket_location', [

@@ -241,7 +241,7 @@ class ParentMenu {
 	public static function fix_menus(): void {
 		global $submenu;
 
-		foreach ( self::$menus as $slug => $args ) {
+		foreach ( array_keys( self::$menus ) as $slug ) {
 			if ( isset( $submenu[ $slug ] ) ) {
 				unset( $submenu[ $slug ][0] );
 				$submenu[ $slug ] = array_values( $submenu[ $slug ] );

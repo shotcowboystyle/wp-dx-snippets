@@ -69,6 +69,7 @@ trait Files {
 		$continuation_token = $list_params['continuation_token'];
 		$use_cache = $list_params['use_cache'];
 
+		$cache_key = '';
 		// Check cache if enabled
 		if ( $use_cache && $this->cache->is_enabled() ) {
 			$cache_key = $this->cache->key(

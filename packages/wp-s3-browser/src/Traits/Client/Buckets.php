@@ -59,6 +59,7 @@ trait Buckets {
 		$marker = $params['marker'];
 		$use_cache = $params['use_cache'];
 
+		$cache_key = '';
 		// Check cache if enabled
 		if ( $use_cache && $this->cache->is_enabled() ) {
 			$cache_key = $this->cache->key('buckets', [
@@ -311,6 +312,7 @@ trait Buckets {
 
 		$use_cache = $params['use_cache'];
 
+		$cache_key = '';
 		// Check cache if enabled
 		if ( $use_cache && $this->cache->is_enabled() ) {
 			$cache_key = $this->cache->key('bucket_count', []);

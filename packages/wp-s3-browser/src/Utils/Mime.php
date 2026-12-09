@@ -54,7 +54,7 @@ class Mime {
 		$mime_types = self::get_allowed_types( $context );
 		$extensions = [];
 
-		foreach ( $mime_types as $ext => $mime ) {
+		foreach ( array_keys( $mime_types ) as $ext ) {
 			// Handle multiple extensions (e.g., "jpg|jpeg|jpe")
 			$ext_parts = explode( '|', $ext );
 			foreach ( $ext_parts as $extension ) {
