@@ -58,6 +58,16 @@ final class RowTest extends TestCase {
 		return $result->get_error_message();
 	}
 
+	/**
+	 * A currency column only takes real ISO 4217 codes.
+	 */
+	public function test_currency_column_rejects_unknown_codes(): void {
+		$field = [ 'type' => 'currency' ];
+
+		$this->assertSame( 'USD', $this->field( 'USD', $field ) );
+		$this->assertStringContainsString( 'currency code', $this->message( $this->field( 'ZZZZ', $field ) ) );
+	}
+
 	/* ---------------------------------------------------------------------
 	 * Casting
 	 * ------------------------------------------------------------------ */

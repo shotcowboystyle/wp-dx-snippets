@@ -152,7 +152,10 @@ final class LicenseStateTest extends TestCase {
 		// applyState is the only function that reads them, so only its body
 		// is scanned — elsewhere in the script `dataset.action` belongs to
 		// other fields entirely.
-		preg_match( '/applyState: function \( wrap, state \) \{(.*?)\n\t\t\}/s', $script, $body );
+		// Formatter-agnostic: the body ends at the first brace back at the
+		// header's own indentation, whatever that indentation is.
+		preg_match( '/^([ \t]*)applyState: function\s*\(\s*wrap,\s*state\s*\)\s*\{(.*?)\n\1\}/ms', $script, $match );
+		$body = $match ? array( $match[0], $match[2] ) : array();
 
 		$this->assertNotEmpty( $body, 'applyState is gone from the script.' );
 

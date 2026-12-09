@@ -8,19 +8,19 @@
  * user-agent string, country flag emoji) live on the row so the
  * computation happens once per row when accessed.
  *
- * @package ArrayPress\WP\LoginActivity
+ * @package Shotcowboystyle\WP\LoginActivity
  * @since   2.0.0
  */
 
 declare( strict_types=1 );
 
-namespace ArrayPress\WP\LoginActivity\Database\Rows;
+namespace Shotcowboystyle\WP\LoginActivity\Database\Rows;
 
 defined( 'ABSPATH' ) || exit;
 
 use BerlinDB\Database\Row;
-use ArrayPress\UserAgentUtils\UserAgent;
-use ArrayPress\IPUtils\IP;
+use Shotcowboystyle\UserAgentUtils\UserAgent;
+use Shotcowboystyle\IPUtils\IP;
 
 /**
  * Class Activity
@@ -143,7 +143,7 @@ class Activity extends Row {
 			return '';
 		}
 
-		return (string) ( UserAgent::get_browser( $this->user_agent ) ?? '' );
+		return (string) ( UserAgent::browser( $this->user_agent ) ?? '' );
 	}
 
 	/**
@@ -158,7 +158,7 @@ class Activity extends Row {
 			return '';
 		}
 
-		return (string) ( UserAgent::get_os( $this->user_agent ) ?? '' );
+		return (string) ( UserAgent::os( $this->user_agent ) ?? '' );
 	}
 
 	/**
@@ -173,7 +173,7 @@ class Activity extends Row {
 			return 'unknown';
 		}
 
-		return (string) UserAgent::get_device_type( $this->user_agent );
+		return (string) UserAgent::device_type( $this->user_agent );
 	}
 
 	/**
@@ -200,7 +200,7 @@ class Activity extends Row {
 			return '';
 		}
 
-		return (string) UserAgent::get_formatted( $this->user_agent );
+		return (string) UserAgent::describe( $this->user_agent );
 	}
 
 	/* -------------------------------------------------------------------

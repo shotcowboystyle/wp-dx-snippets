@@ -4,18 +4,18 @@
  *
  * Provides store-related utilities for EDD conditions.
  *
- * @package     ArrayPress\Conditions\Helpers\EDD
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Helpers\EDD
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\EDD;
+namespace Shotcowboystyle\Conditions\Integrations\EDD;
 
-use ArrayPress\Conditions\Helpers\Parse;
+use Shotcowboystyle\Conditions\Helpers\Parse;
 /**
  * Class Store
  *
@@ -35,7 +35,7 @@ class Store {
 	 * @return float
 	 */
 	public static function get_earnings_in_period( array $args ): float {
-		return Stats::get_order_earnings( $args['_unit'] ?? 'this_month' );
+		return Stats::get_order_earnings($args['_unit'] ?? 'this_month');
 	}
 
 	/**
@@ -46,7 +46,7 @@ class Store {
 	 * @return float
 	 */
 	public static function get_refunds_in_period( array $args ): float {
-		return Stats::get_refund_amount( $args['_unit'] ?? 'this_month' );
+		return Stats::get_refund_amount($args['_unit'] ?? 'this_month');
 	}
 
 	/**
@@ -57,7 +57,7 @@ class Store {
 	 * @return float
 	 */
 	public static function get_refund_rate( array $args ): float {
-		return Stats::get_refund_rate( $args['_unit'] ?? 'this_month' );
+		return Stats::get_refund_rate($args['_unit'] ?? 'this_month');
 	}
 
 	/**
@@ -68,7 +68,7 @@ class Store {
 	 * @return float
 	 */
 	public static function get_avg_order_value( array $args ): float {
-		return Stats::get_average_order_value( $args['_unit'] ?? 'this_month' );
+		return Stats::get_average_order_value($args['_unit'] ?? 'this_month');
 	}
 
 	/**
@@ -79,7 +79,10 @@ class Store {
 	 * @return float
 	 */
 	public static function get_discount_savings( array $args ): float {
-		return Stats::get_discount_savings( null, $args['_unit'] ?? 'this_month' );
+		return Stats::get_discount_savings(
+			null,
+			$args['_unit'] ?? 'this_month',
+		);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -94,7 +97,7 @@ class Store {
 	 * @return int
 	 */
 	public static function get_sales_in_period( array $args ): int {
-		return Stats::get_order_count( $args['_unit'] ?? 'this_month' );
+		return Stats::get_order_count($args['_unit'] ?? 'this_month');
 	}
 
 	/**
@@ -105,7 +108,7 @@ class Store {
 	 * @return int
 	 */
 	public static function get_refund_count( array $args ): int {
-		return Stats::get_refund_count( $args['_unit'] ?? 'this_month' );
+		return Stats::get_refund_count($args['_unit'] ?? 'this_month');
 	}
 
 	/** -------------------------------------------------------------------------
@@ -118,7 +121,9 @@ class Store {
 	 * @return string
 	 */
 	public static function get_currency(): string {
-		return function_exists( 'edd_get_currency' ) ? (string) edd_get_currency() : '';
+		return function_exists('edd_get_currency')
+			? (string) edd_get_currency()
+			: '';
 	}
 
 	/**
@@ -127,7 +132,9 @@ class Store {
 	 * @return string
 	 */
 	public static function get_base_country(): string {
-		return function_exists( 'edd_get_shop_country' ) ? (string) edd_get_shop_country() : '';
+		return function_exists('edd_get_shop_country')
+			? (string) edd_get_shop_country()
+			: '';
 	}
 
 	/**
@@ -136,7 +143,7 @@ class Store {
 	 * @return bool
 	 */
 	public static function is_taxes_enabled(): bool {
-		return function_exists( 'edd_use_taxes' ) && (bool) edd_use_taxes();
+		return function_exists('edd_use_taxes') && (bool) edd_use_taxes();
 	}
 
 	/**
@@ -149,7 +156,7 @@ class Store {
 	 * @return bool
 	 */
 	public static function is_test_mode(): bool {
-		return function_exists( 'edd_is_test_mode' ) && (bool) edd_is_test_mode();
+		return function_exists('edd_is_test_mode') && (bool) edd_is_test_mode();
 	}
 
 	/**
@@ -161,7 +168,8 @@ class Store {
 	 * @return bool
 	 */
 	public static function is_guest_checkout_enabled(): bool {
-		return function_exists( 'edd_no_guest_checkout' ) && ! edd_no_guest_checkout();
+		return function_exists('edd_no_guest_checkout') &&
+			! edd_no_guest_checkout();
 	}
 
 	/**
@@ -170,7 +178,8 @@ class Store {
 	 * @return bool
 	 */
 	public static function is_item_quantities_enabled(): bool {
-		return function_exists( 'edd_item_quantities_enabled' ) && (bool) edd_item_quantities_enabled();
+		return function_exists('edd_item_quantities_enabled') &&
+			(bool) edd_item_quantities_enabled();
 	}
 
 	/** -------------------------------------------------------------------------
@@ -189,13 +198,16 @@ class Store {
 	 * @return int
 	 */
 	public static function get_gateway_sales( array $args, $value = null ): int {
-		$gateway = self::gateway_from_rule( $value );
+		$gateway = self::gateway_from_rule($value);
 
 		if ( '' === $gateway ) {
 			return 0;
 		}
 
-		return Stats::get_gateway_sales( $gateway, $args['_unit'] ?? 'this_month' );
+		return Stats::get_gateway_sales(
+			$gateway,
+			$args['_unit'] ?? 'this_month',
+		);
 	}
 
 	/**
@@ -206,14 +218,20 @@ class Store {
 	 *
 	 * @return float
 	 */
-	public static function get_gateway_earnings( array $args, $value = null ): float {
-		$gateway = self::gateway_from_rule( $value );
+	public static function get_gateway_earnings(
+		array $args,
+		$value = null,
+	): float {
+		$gateway = self::gateway_from_rule($value);
 
 		if ( '' === $gateway ) {
 			return 0.0;
 		}
 
-		return Stats::get_gateway_earnings( $gateway, $args['_unit'] ?? 'this_month' );
+		return Stats::get_gateway_earnings(
+			$gateway,
+			$args['_unit'] ?? 'this_month',
+		);
 	}
 
 	/**
@@ -224,13 +242,13 @@ class Store {
 	 * @return string
 	 */
 	private static function gateway_from_rule( $value ): string {
-		if ( ! is_string( $value ) || ! str_contains( $value, ':' ) ) {
+		if ( ! is_string($value) || ! str_contains($value, ':') ) {
 			return '';
 		}
 
 		// Not strtok(): for a value of ":" it answers false, which trim()
 		// refuses under strict types.
-		return Parse::meta( $value )['key'];
+		return Parse::meta($value)['key'];
 	}
 
 	/** -------------------------------------------------------------------------
@@ -249,9 +267,12 @@ class Store {
 	 * @return int
 	 */
 	public static function get_discount_usage( array $args, $value = null ): int {
-		$code = self::gateway_from_rule( $value );
+		$code = self::gateway_from_rule($value);
 
-		return Stats::get_discount_usage_count( $code, $args['_unit'] ?? 'this_month' );
+		return Stats::get_discount_usage_count(
+			$code,
+			$args['_unit'] ?? 'this_month',
+		);
 	}
 
 	/**
@@ -265,7 +286,10 @@ class Store {
 	 * @return int
 	 */
 	public static function get_file_downloads( array $args ): int {
-		return Stats::get_file_download_count( null, $args['_unit'] ?? 'this_month' );
+		return Stats::get_file_download_count(
+			null,
+			$args['_unit'] ?? 'this_month',
+		);
 	}
 
 	/** -------------------------------------------------------------------------
@@ -280,6 +304,6 @@ class Store {
 	 * @return float
 	 */
 	public static function get_tax_in_period( array $args ): float {
-		return Stats::get_tax( $args['_unit'] ?? 'this_month' );
+		return Stats::get_tax($args['_unit'] ?? 'this_month');
 	}
 }

@@ -135,7 +135,7 @@ if (!modules) {
  * the script and never to this list, so neither was ever checked -- and a
  * module that is not on the list is exactly the one nobody notices is broken.
  */
-const bootstrap = source.match(/\[\s*'Conditions'[^\]]*\]/);
+const bootstrap = source.match(/\[\s*['"]Conditions['"][^\]]*\]/);
 
 if (!bootstrap) {
   console.error("  could not find the script's module list");
@@ -143,7 +143,7 @@ if (!bootstrap) {
 }
 
 const expected = bootstrap[0]
-  .match(/'([A-Za-z]+)'/g)
+  .match(/['"]([A-Za-z]+)['"]/g)
   .map((name) => name.slice(1, -1));
 
 expected.forEach((name) => {
@@ -647,15 +647,15 @@ try {
 
   const checks = [
     [
-      /var clearable = ! multiple &&[^;]*required/,
+      /var clearable =\s*!\s*multiple &&[^;]*required/,
       "the clear button is offered to multiple or required controls, which have nothing to clear to",
     ],
     [
-      /function clearValue\(\)[\s\S]{0,500}select\.innerHTML = ''/,
+      /function clearValue\(\)[\s\S]{0,500}select\.innerHTML = (''|"")/,
       "clearing does not empty a remote control's option, so the old choice still posts",
     ],
     [
-      /function clearValue\(\)[\s\S]{0,500}input\.value = ''/,
+      /function clearValue\(\)[\s\S]{0,500}input\.value = (''|"")/,
       "clearing does not empty the input",
     ],
     [
@@ -663,7 +663,7 @@ try {
       "clearing fires no change event, so nothing watching the field hears it",
     ],
     [
-      /clear\.hidden = '' === select\.value/,
+      /clear\.hidden = (''|"") === select\.value/,
       "the clear button is shown when there is nothing to clear",
     ],
     [
@@ -681,6 +681,12 @@ try {
 })();
 
 /*
+ * Source checks below are formatter-agnostic (quotes, spacing inside
+ * parentheses): field-kit.js moved from WPCS spacing to Prettier style and
+ * every literal check here silently started failing.
+ */
+
+/*
  * A drag moves an item one place, not two.
  *
  * dragover fires continuously — many times per second — and the list has
@@ -695,7 +701,7 @@ try {
   );
 
   if (
-    !/reference === dragging \|\| dragging\.nextElementSibling === reference/.test(
+    !/reference === dragging\s*\|\|\s*dragging\.nextElementSibling === reference/.test(
       source,
     )
   ) {
@@ -705,7 +711,7 @@ try {
     failures++;
   }
 
-  if (!/if \( ! over \|\| over === dragging \)/.test(source)) {
+  if (!/if \(\s*!\s*over \|\| over === dragging\s*\)/.test(source)) {
     console.error(
       "  Reorder: dragover no longer bails when there is nothing under the pointer",
     );
@@ -742,7 +748,7 @@ try {
     failures++;
   }
 
-  if (!/past = Reorder\.isHorizontal\( over \)/.test(source)) {
+  if (!/past = Reorder\.isHorizontal\(\s*over\s*\)/.test(source)) {
     console.error(
       "  Reorder: dragover no longer asks which way the list runs, so a grid is measured vertically",
     );
@@ -750,7 +756,7 @@ try {
   }
 
   const helper = source.match(
-    /isHorizontal: function \( item \) \{[\s\S]*?\n\t\t\},/,
+    /^([ \t]*)isHorizontal: function\s*\(\s*item\s*\)\s*\{[\s\S]*?\n\1\},/m,
   );
 
   if (!helper) {

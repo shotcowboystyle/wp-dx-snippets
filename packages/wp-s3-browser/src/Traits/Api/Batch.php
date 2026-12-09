@@ -5,15 +5,15 @@
 
 declare( strict_types=1 );
 
-namespace ArrayPress\S3\Traits\Api;
+namespace Shotcowboystyle\S3\Traits\Api;
 
-use ArrayPress\S3\Xml\Builder;
+use Shotcowboystyle\S3\Xml\Builder;
 
-use ArrayPress\S3\Interfaces\Response as ResponseInterface;
-use ArrayPress\S3\Responses\SuccessResponse;
-use ArrayPress\S3\Responses\ErrorResponse;
-use ArrayPress\S3\Xml\Parser;
-use ArrayPress\S3\Xml\Response;
+use Shotcowboystyle\S3\Interfaces\Response as ResponseInterface;
+use Shotcowboystyle\S3\Responses\SuccessResponse;
+use Shotcowboystyle\S3\Responses\ErrorResponse;
+use Shotcowboystyle\S3\Xml\Parser;
+use Shotcowboystyle\S3\Xml\Response;
 
 trait Batch {
 
@@ -28,7 +28,7 @@ trait Batch {
 	public function batch_delete_objects( string $bucket, array $object_keys ): ResponseInterface {
 		if ( empty( $bucket ) ) {
 			return new ErrorResponse(
-				__( 'Bucket name is required', 'arraypress' ),
+				__( 'Bucket name is required', 'shotcowboystyle' ),
 				'invalid_parameters',
 				400
 			);
@@ -36,7 +36,7 @@ trait Batch {
 
 		if ( empty( $object_keys ) ) {
 			return new ErrorResponse(
-				__( 'At least one object key is required', 'arraypress' ),
+				__( 'At least one object key is required', 'shotcowboystyle' ),
 				'invalid_parameters',
 				400
 			);
@@ -45,7 +45,7 @@ trait Batch {
 		// S3 compatibility: Reduce batch size limit
 		if ( count( $object_keys ) > 100 ) {
 			return new ErrorResponse(
-				__( 'Maximum 100 objects can be deleted per batch request for S3 compatibility', 'arraypress' ),
+				__( 'Maximum 100 objects can be deleted per batch request for S3 compatibility', 'shotcowboystyle' ),
 				'too_many_objects',
 				400
 			);
@@ -79,7 +79,7 @@ trait Batch {
 			$error_code = $response->get_error_code();
 			if ( in_array( $error_code, [ 'http_request_timeout', 'http_request_failed' ], true ) ) {
 				return new ErrorResponse(
-					__( 'Request timeout - try reducing batch size or use individual deletes', 'arraypress' ),
+					__( 'Request timeout - try reducing batch size or use individual deletes', 'shotcowboystyle' ),
 					'batch_delete_timeout',
 					408
 				);
@@ -98,7 +98,7 @@ trait Batch {
 		if ( $status_code < 200 || $status_code >= 300 ) {
 			if ( $status_code === 400 && strpos( $body, 'MalformedXML' ) !== false ) {
 				return new ErrorResponse(
-					__( 'Batch delete XML format not supported by provider', 'arraypress' ),
+					__( 'Batch delete XML format not supported by provider', 'shotcowboystyle' ),
 					'batch_delete_not_supported',
 					400
 				);
@@ -119,7 +119,7 @@ trait Batch {
 		return new SuccessResponse(
 			sprintf(
 				/* translators: %1$d: number of objects deleted, %2$d: number that failed */
-				__( 'Batch delete completed: %1$d succeeded, %2$d failed', 'arraypress' ),
+				__( 'Batch delete completed: %1$d succeeded, %2$d failed', 'shotcowboystyle' ),
 				$results['success_count'],
 				$results['error_count']
 			),

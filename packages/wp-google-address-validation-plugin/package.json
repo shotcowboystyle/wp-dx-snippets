@@ -1,0 +1,10 @@
+{
+  "name": "@shotcowboystyle/wp-google-address-validation-plugin",
+  "private": true,
+  "scripts": {
+    "composer:install": "composer install --no-interaction --no-progress"
+  },
+  "dependencies": {
+    "@shotcowboystyle/wp-google-address-validation": "workspace:*"
+  }
+}

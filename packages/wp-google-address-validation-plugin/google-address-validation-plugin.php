@@ -15,7 +15,7 @@
  * Description:         A plugin to test and demonstrate the Google Address Validation API integration.
  * Version:             1.0.0
  * Requires at least:   6.7.1
- * Requires PHP:        7.4
+ * Requires PHP:        8.3
  * Author:              Curtis Blanton
  * Author URI:          https://shotcowboystyle.github.io/
  * License:             GPL v2 or later

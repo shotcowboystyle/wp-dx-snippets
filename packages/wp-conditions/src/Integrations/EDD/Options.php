@@ -4,18 +4,18 @@
  *
  * Provides utilities for EDD condition options.
  *
- * @package     ArrayPress\Conditions\Helpers\EDD
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Helpers\EDD
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\EDD;
+namespace Shotcowboystyle\Conditions\Integrations\EDD;
 
-use ArrayPress\ArrayUtils\Arr;
+use Shotcowboystyle\ArrayUtils\Arr;
 use EDD\Reports;
 
 /**
@@ -33,30 +33,33 @@ class Options {
 	 *
 	 * @return array<array{value: string, label: string}>
 	 */
-	public static function get_discount_options( ?string $search, ?array $ids ): array {
+	public static function get_discount_options(
+		?string $search,
+		?array $ids,
+	): array {
 		$args = [
 			'number' => 20,
 			'status' => [ 'active', 'inactive' ],
 		];
 
 		if ( $ids ) {
-			$args['id__in'] = array_map( 'intval', $ids );
+			$args['id__in'] = array_map('intval', $ids);
 		} elseif ( $search ) {
 			$args['search'] = $search;
 		}
 
-		$discounts = edd_get_discounts( $args );
+		$discounts = edd_get_discounts($args);
 
-		if ( empty( $discounts ) ) {
+		if ( empty($discounts) ) {
 			return [];
 		}
 
-		return array_map( function ( $discount ) {
+		return array_map(function ( $discount ) {
 			return [
 				'value' => (string) $discount->id,
 				'label' => $discount->code . ' (' . $discount->name . ')',
 			];
-		}, $discounts );
+		}, $discounts);
 	}
 
 	/**
@@ -67,30 +70,33 @@ class Options {
 	 *
 	 * @return array<array{value: string, label: string}>
 	 */
-	public static function get_customer_options( ?string $search, ?array $ids ): array {
+	public static function get_customer_options(
+		?string $search,
+		?array $ids,
+	): array {
 		$args = [
 			'number' => 20,
 		];
 
 		if ( $ids ) {
-			$args['id__in'] = array_map( 'intval', $ids );
+			$args['id__in'] = array_map('intval', $ids);
 		} elseif ( $search ) {
-			$args['search']         = $search;
+			$args['search'] = $search;
 			$args['search_columns'] = [ 'name', 'email' ];
 		}
 
-		$customers = edd_get_customers( $args );
+		$customers = edd_get_customers($args);
 
-		if ( empty( $customers ) ) {
+		if ( empty($customers) ) {
 			return [];
 		}
 
-		return array_map( function ( $customer ) {
+		return array_map(function ( $customer ) {
 			return [
 				'value' => (string) $customer->id,
 				'label' => $customer->name . ' (' . $customer->email . ')',
 			];
-		}, $customers );
+		}, $customers);
 	}
 
 	/**
@@ -99,7 +105,7 @@ class Options {
 	 * @return array<array{value: string, label: string}>
 	 */
 	public static function get_countries(): array {
-		return Arr::to_options( edd_get_country_list() );
+		return Arr::to_options(edd_get_country_list());
 	}
 
 	/**
@@ -113,12 +119,12 @@ class Options {
 		// EDD keys the plain download as '' in this list and reports it as
 		// 'default' from the download itself, so "Type is Single Product"
 		// never matched.
-		if ( array_key_exists( '', $types ) ) {
+		if ( array_key_exists('', $types) ) {
 			$types = [ 'default' => $types[''] ] + $types;
-			unset( $types[''] );
+			unset($types['']);
 		}
 
-		return Arr::to_options( $types );
+		return Arr::to_options($types);
 	}
 
 	/**
@@ -130,16 +136,17 @@ class Options {
 		// Loaded here rather than at file scope: this class is autoloaded, and a
 		// top-level require against EDD_PLUGIN_DIR fatals the moment anything
 		// touches it on a site without EDD.
-		if ( ! function_exists( 'EDD\Reports\get_dates_filter_options' ) ) {
-			require_once EDD_PLUGIN_DIR . 'includes/reports/reports-functions.php';
+		if ( ! function_exists('EDD\Reports\get_dates_filter_options') ) {
+			require_once EDD_PLUGIN_DIR .
+				'includes/reports/reports-functions.php';
 		}
 
 		$edd_options = Reports\get_dates_filter_options();
 
 		// Remove 'other' (custom) as it doesn't make sense for conditions
-		unset( $edd_options['other'] );
+		unset($edd_options['other']);
 
-		return Arr::to_options( $edd_options );
+		return Arr::to_options($edd_options);
 	}
 
 	/**
@@ -148,7 +155,7 @@ class Options {
 	 * @return array<array{value: string, label: string}>
 	 */
 	public static function get_order_statuses(): array {
-		return Arr::to_options( edd_get_payment_statuses() );
+		return Arr::to_options(edd_get_payment_statuses());
 	}
 
 	/**
@@ -157,7 +164,7 @@ class Options {
 	 * @return array<array{value: string, label: string}>
 	 */
 	public static function get_gateways(): array {
-		return Arr::to_options( edd_get_payment_gateways(), 'admin_label' );
+		return Arr::to_options(edd_get_payment_gateways(), 'admin_label');
 	}
 
 	/**
@@ -166,6 +173,6 @@ class Options {
 	 * @return array<array{value: string, label: string}>
 	 */
 	public static function get_currencies(): array {
-		return Arr::to_options( edd_get_currencies() );
+		return Arr::to_options(edd_get_currencies());
 	}
 }

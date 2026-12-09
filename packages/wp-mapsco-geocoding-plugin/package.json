@@ -1,0 +1,10 @@
+{
+  "name": "@shotcowboystyle/wp-mapsco-geocoding-plugin",
+  "private": true,
+  "scripts": {
+    "composer:install": "composer install --no-interaction --no-progress"
+  },
+  "dependencies": {
+    "@shotcowboystyle/wp-mapsco-geocoding": "workspace:*"
+  }
+}

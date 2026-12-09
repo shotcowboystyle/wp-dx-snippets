@@ -4,21 +4,21 @@
  *
  * Handles folder-related operations for the S3 Client.
  *
- * @package     ArrayPress\S3\Traits
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Client;
+namespace Shotcowboystyle\S3\Traits\Client;
 
-use ArrayPress\S3\Interfaces\Response as ResponseInterface;
-use ArrayPress\S3\Responses\ErrorResponse;
-use ArrayPress\S3\Responses\SuccessResponse;
-use ArrayPress\S3\Utils\Directory;
+use Shotcowboystyle\S3\Interfaces\Response as ResponseInterface;
+use Shotcowboystyle\S3\Responses\ErrorResponse;
+use Shotcowboystyle\S3\Responses\SuccessResponse;
+use Shotcowboystyle\S3\Utils\Directory;
 
 /**
  * Trait Folders
@@ -33,61 +33,81 @@ trait Folder {
 	 *
 	 * @return ResponseInterface Response
 	 */
-	public function create_folder( string $bucket, string $folder_path ): ResponseInterface {
-		if ( empty( $bucket ) || empty( $folder_path ) ) {
+	public function create_folder(
+		string $bucket,
+		string $folder_path,
+	): ResponseInterface {
+		if ( empty($bucket) || empty($folder_path) ) {
 			return new ErrorResponse(
-				__( 'Bucket and folder path are required', 'arraypress' ),
+				__('Bucket and folder path are required', 'shotcowboystyle'),
 				'invalid_parameters',
-				400
+				400,
 			);
 		}
 
 		// Apply contextual filter to modify parameters
 		$create_params = $this->apply_contextual_filters(
-			'arraypress_s3_create_folder_params',
+			'shotcowboystyle_s3_create_folder_params',
 			[
-				'bucket'      => $bucket,
+				'bucket' => $bucket,
 				'folder_path' => $folder_path,
 			],
 			$bucket,
-			$folder_path
+			$folder_path,
 		);
 
-		$bucket      = $create_params['bucket'];
+		$bucket = $create_params['bucket'];
 		$folder_path = $create_params['folder_path'];
 
 		// Use folder path as-is (already normalized by build_folder_key)
 		$normalized_path = $folder_path;
 
 		// Check if folder already exists
-		$existing_check = $this->get_objects( $bucket, 1, $normalized_path, '/', '', false );
+		$existing_check = $this->get_objects(
+			$bucket,
+			1,
+			$normalized_path,
+			'/',
+			'',
+			false,
+		);
 
 		if ( ! $existing_check->is_successful() ) {
 			return new ErrorResponse(
-				__( 'Failed to check if folder exists', 'arraypress' ),
+				__('Failed to check if folder exists', 'shotcowboystyle'),
 				'folder_check_error',
 				400,
-				[ 'error' => $existing_check->get_error_message() ]
+				[ 'error' => $existing_check->get_error_message() ],
 			);
 		}
 
 		// Check if we got any objects or prefixes
-		$models_result = $this->get_object_models( $bucket, 1, $normalized_path, '/', '', false );
+		$models_result = $this->get_object_models(
+			$bucket,
+			1,
+			$normalized_path,
+			'/',
+			'',
+			false,
+		);
 		if ( $models_result->is_successful() ) {
-			$data         = $models_result->get_data();
-			$has_objects  = ! empty( $data['objects'] );
-			$has_prefixes = ! empty( $data['prefixes'] );
+			$data = $models_result->get_data();
+			$has_objects = ! empty($data['objects']);
+			$has_prefixes = ! empty($data['prefixes']);
 
 			if ( $has_objects || $has_prefixes ) {
 				return new SuccessResponse(
-					/* translators: %1$s: folder name */
-					sprintf( __( 'Folder "%s" already exists', 'arraypress' ), $normalized_path ),
+					sprintf(
+						/* translators: %1$s: folder name */
+						__('Folder "%s" already exists', 'shotcowboystyle'),
+						$normalized_path,
+					),
 					200,
 					[
-						'bucket'      => $bucket,
+						'bucket' => $bucket,
 						'folder_path' => $normalized_path,
-						'existed'     => true,
-					]
+						'existed' => true,
+					],
 				);
 			}
 		}
@@ -97,10 +117,10 @@ trait Folder {
 
 		// Apply contextual filter to modify placeholder content
 		$placeholder_content = $this->apply_contextual_filters(
-			'arraypress_s3_folder_placeholder_content',
+			'shotcowboystyle_s3_folder_placeholder_content',
 			$placeholder_content,
 			$bucket,
-			$normalized_path
+			$normalized_path,
 		);
 
 		// Use signer directly for folder creation (bypass presigned URL for empty content)
@@ -109,59 +129,69 @@ trait Folder {
 			$bucket,
 			$normalized_path,
 			[],
-			$placeholder_content
+			$placeholder_content,
 		);
 
-		$headers['Content-Type']   = 'application/x-directory';
+		$headers['Content-Type'] = 'application/x-directory';
 		$headers['Content-Length'] = '0';
-		$headers                   = $this->api->get_base_request_headers( $headers );
+		$headers = $this->api->get_base_request_headers($headers);
 
-		$url = $this->provider->format_url( $bucket, $normalized_path );
+		$url = $this->provider->format_url($bucket, $normalized_path);
 
-		$response = wp_remote_request( $url, [
-			'method'  => 'PUT',
+		$response = wp_remote_request($url, [
+			'method' => 'PUT',
 			'headers' => $headers,
-			'body'    => '',
+			'body' => '',
 			'timeout' => 30,
-		] );
+		]);
 
-		if ( is_wp_error( $response ) ) {
-			return ErrorResponse::from_wp_error( $response, 400, $this->provider->get_endpoint() );
+		if ( is_wp_error($response) ) {
+			return ErrorResponse::from_wp_error(
+				$response,
+				400,
+				$this->provider->get_endpoint(),
+			);
 		}
 
-		$status_code = wp_remote_retrieve_response_code( $response );
+		$status_code = wp_remote_retrieve_response_code($response);
 
 		if ( $status_code < 200 || $status_code >= 300 ) {
-			$body = wp_remote_retrieve_body( $response );
+			$body = wp_remote_retrieve_body($response);
 
 			return new ErrorResponse(
-				/* translators: %1$s: folder name */
-				sprintf( __( 'Failed to create folder "%s"', 'arraypress' ), $normalized_path ),
+				sprintf(
+					/* translators: %1$s: folder name */
+					__('Failed to create folder "%s"', 'shotcowboystyle'),
+					$normalized_path,
+				),
 				'folder_creation_error',
 				$status_code,
-				[ 'response_body' => $body ]
+				[ 'response_body' => $body ],
 			);
 		}
 
 		$success_data = [
-			'bucket'      => $bucket,
+			'bucket' => $bucket,
 			'folder_path' => $normalized_path,
-			'created'     => true,
+			'created' => true,
 		];
 
 		// Apply contextual filter to the folder creation success result
 		$success_data = $this->apply_contextual_filters(
-			'arraypress_s3_folder_created',
+			'shotcowboystyle_s3_folder_created',
 			$success_data,
 			$bucket,
-			$normalized_path
+			$normalized_path,
 		);
 
 		return new SuccessResponse(
-			/* translators: %1$s: folder name */
-			sprintf( __( 'Folder "%s" created successfully', 'arraypress' ), $normalized_path ),
+			sprintf(
+				/* translators: %1$s: folder name */
+				__('Folder "%s" created successfully', 'shotcowboystyle'),
+				$normalized_path,
+			),
 			201,
-			$success_data
+			$success_data,
 		);
 	}
 
@@ -179,67 +209,75 @@ trait Folder {
 		string $bucket,
 		string $folder_path,
 		bool $recursive = false,
-		bool $force = false
+		bool $force = false,
 	): ResponseInterface {
-		if ( empty( $bucket ) || empty( $folder_path ) ) {
+		if ( empty($bucket) || empty($folder_path) ) {
 			return new ErrorResponse(
-				__( 'Bucket and folder path are required', 'arraypress' ),
+				__('Bucket and folder path are required', 'shotcowboystyle'),
 				'invalid_parameters',
-				400
+				400,
 			);
 		}
 
 		// Apply contextual filter to modify parameters and allow preventing deletion
 		$delete_params = $this->apply_contextual_filters(
-			'arraypress_s3_delete_folder_params',
+			'shotcowboystyle_s3_delete_folder_params',
 			[
-				'bucket'      => $bucket,
+				'bucket' => $bucket,
 				'folder_path' => $folder_path,
-				'recursive'   => $recursive,
-				'force'       => $force,
-				'proceed'     => true,
+				'recursive' => $recursive,
+				'force' => $force,
+				'proceed' => true,
 			],
 			$bucket,
-			$folder_path
+			$folder_path,
 		);
 
 		// Check if deletion should proceed
 		if ( ! $delete_params['proceed'] ) {
 			return new ErrorResponse(
-				__( 'Folder deletion was prevented by filter', 'arraypress' ),
+				__(
+					'Folder deletion was prevented by filter',
+					'shotcowboystyle',
+				),
 				'deletion_prevented',
 				403,
 				[
-					'bucket'      => $bucket,
+					'bucket' => $bucket,
 					'folder_path' => $folder_path,
-				]
+				],
 			);
 		}
 
-		$bucket      = $delete_params['bucket'];
+		$bucket = $delete_params['bucket'];
 		$folder_path = $delete_params['folder_path'];
-		$recursive   = $delete_params['recursive'];
-		$force       = $delete_params['force'];
+		$recursive = $delete_params['recursive'];
+		$force = $delete_params['force'];
 
 		// Normalize the folder path
-		$normalized_path = Directory::normalize( $folder_path );
+		$normalized_path = Directory::normalize($folder_path);
 
 		// Get all objects in this folder
-		$objects_result = $this->get_object_models( $bucket, 1000, $normalized_path, $recursive ? '' : '/' );
+		$objects_result = $this->get_object_models(
+			$bucket,
+			1000,
+			$normalized_path,
+			$recursive ? '' : '/',
+		);
 		if ( ! $objects_result->is_successful() ) {
 			return new ErrorResponse(
-				__( 'Failed to list folder contents', 'arraypress' ),
+				__('Failed to list folder contents', 'shotcowboystyle'),
 				'folder_list_error',
 				400,
-				[ 'error' => $objects_result->get_error_message() ]
+				[ 'error' => $objects_result->get_error_message() ],
 			);
 		}
 
-		$data          = $objects_result->get_data();
-		$objects       = $data['objects'];
-		$prefixes      = $data['prefixes'];
-		$total_objects = count( $objects );
-		$total_folders = count( $prefixes );
+		$data = $objects_result->get_data();
+		$objects = $data['objects'];
+		$prefixes = $data['prefixes'];
+		$total_objects = count($objects);
+		$total_folders = count($prefixes);
 
 		// Check if folder has contents and we're not doing recursive delete
 		if ( ! $recursive && ( $total_objects > 1 || $total_folders > 0 ) ) {
@@ -257,24 +295,27 @@ trait Folder {
 					return new ErrorResponse(
 						sprintf(
 							/* translators: %1$s: folder name */
-							__( 'Folder "%s" is not empty. Use recursive=true to delete all contents or force=true to delete anyway', 'arraypress' ),
-							$normalized_path
+							__(
+								'Folder "%s" is not empty. Use recursive=true to delete all contents or force=true to delete anyway',
+								'shotcowboystyle',
+							),
+							$normalized_path,
 						),
 						'folder_not_empty',
 						400,
 						[
-							'folder_path'  => $normalized_path,
+							'folder_path' => $normalized_path,
 							'object_count' => $total_objects,
 							'folder_count' => $total_folders,
-						]
+						],
 					);
 				}
 			}
 		}
 
 		$deleted_count = 0;
-		$failed_count  = 0;
-		$failures      = [];
+		$failed_count = 0;
+		$failures = [];
 
 		// Delete all objects if recursive or force
 		if ( $recursive || $force ) {
@@ -283,26 +324,26 @@ trait Folder {
 
 				// Apply contextual filter to individual object deletion
 				$object_delete_params = $this->apply_contextual_filters(
-					'arraypress_s3_delete_folder_object',
+					'shotcowboystyle_s3_delete_folder_object',
 					[
 						'object_key' => $object_key,
-						'proceed'    => true,
+						'proceed' => true,
 					],
 					$bucket,
 					$normalized_path,
-					$object_key
+					$object_key,
 				);
 
 				if ( ! $object_delete_params['proceed'] ) {
 					continue; // Skip this object
 				}
 
-				$delete_result = $this->delete_object( $bucket, $object_key );
+				$delete_result = $this->delete_object($bucket, $object_key);
 
 				if ( ! $delete_result->is_successful() ) {
 					++$failed_count;
 					$failures[] = [
-						'key'   => $object_key,
+						'key' => $object_key,
 						'error' => $delete_result->get_error_message(),
 					];
 				} else {
@@ -313,12 +354,17 @@ trait Folder {
 			// If recursive, also handle subfolders
 			if ( $recursive ) {
 				foreach ( $prefixes as $prefix ) {
-					$subfolder_result = $this->delete_folder( $bucket, $prefix, true, true );
+					$subfolder_result = $this->delete_folder(
+						$bucket,
+						$prefix,
+						true,
+						true,
+					);
 
 					if ( ! $subfolder_result->is_successful() ) {
 						++$failed_count;
 						$failures[] = [
-							'key'   => $prefix,
+							'key' => $prefix,
 							'error' => $subfolder_result->get_error_message(),
 						];
 					}
@@ -330,12 +376,15 @@ trait Folder {
 			foreach ( $objects as $object ) {
 				if ( $object->get_key() === $normalized_path ) {
 					$placeholder_found = true;
-					$delete_result     = $this->delete_object( $bucket, $object->get_key() );
+					$delete_result = $this->delete_object(
+						$bucket,
+						$object->get_key(),
+					);
 
 					if ( ! $delete_result->is_successful() ) {
 						++$failed_count;
 						$failures[] = [
-							'key'   => $object->get_key(),
+							'key' => $object->get_key(),
 							'error' => $delete_result->get_error_message(),
 						];
 					} else {
@@ -347,10 +396,13 @@ trait Folder {
 
 			if ( ! $placeholder_found ) {
 				return new ErrorResponse(
-					/* translators: %1$s: folder name */
-					sprintf( __( 'Folder "%s" not found', 'arraypress' ), $normalized_path ),
+					sprintf(
+						/* translators: %1$s: folder name */
+						__('Folder "%s" not found', 'shotcowboystyle'),
+						$normalized_path,
+					),
 					'folder_not_found',
-					404
+					404,
 				);
 			}
 		}
@@ -358,59 +410,80 @@ trait Folder {
 		// CRITICAL: Always try to delete the folder placeholder as a final step
 		// This ensures the folder disappears from listings
 		if ( $recursive || $force ) {
-			$final_cleanup_result = $this->delete_object( $bucket, $normalized_path );
+			$final_cleanup_result = $this->delete_object(
+				$bucket,
+				$normalized_path,
+			);
 			if ( $final_cleanup_result->is_successful() ) {
-				$this->debug( 'Successfully deleted folder placeholder in final cleanup', $normalized_path );
+				$this->debug(
+					'Successfully deleted folder placeholder in final cleanup',
+					$normalized_path,
+				);
 			} else {
-				$this->debug( 'Failed to delete folder placeholder in final cleanup', [
-					'folder' => $normalized_path,
-					'error'  => $final_cleanup_result->get_error_message(),
-				] );
+				$this->debug(
+					'Failed to delete folder placeholder in final cleanup',
+					[
+						'folder' => $normalized_path,
+						'error' => $final_cleanup_result->get_error_message(),
+					],
+				);
 				// Don't count this as a failure if other deletions succeeded
 			}
 		}
 
 		// Prepare result data
 		$result_data = [
-			'bucket'        => $bucket,
-			'folder_path'   => $normalized_path,
+			'bucket' => $bucket,
+			'folder_path' => $normalized_path,
 			'deleted_count' => $deleted_count,
-			'failed_count'  => $failed_count,
-			'failures'      => $failures,
-			'recursive'     => $recursive,
+			'failed_count' => $failed_count,
+			'failures' => $failures,
+			'recursive' => $recursive,
 		];
 
 		// Apply contextual filter to the deletion result
 		$result_data = $this->apply_contextual_filters(
-			'arraypress_s3_folder_deleted',
+			'shotcowboystyle_s3_folder_deleted',
 			$result_data,
 			$bucket,
 			$normalized_path,
-			$deleted_count > 0
+			$deleted_count > 0,
 		);
 
 		// Return appropriate response
 		if ( $failed_count === 0 ) {
 			return new SuccessResponse(
-				/* translators: %1$s: folder name */
-				sprintf( __( 'Folder "%s" deleted successfully', 'arraypress' ), $normalized_path ),
+				sprintf(
+					/* translators: %1$s: folder name */
+					__('Folder "%s" deleted successfully', 'shotcowboystyle'),
+					$normalized_path,
+				),
 				200,
-				$result_data
+				$result_data,
 			);
 		} elseif ( $deleted_count > 0 ) {
 			return new SuccessResponse(
-				/* translators: %1$s: folder name */
-				sprintf( __( 'Folder "%s" partially deleted with some failures', 'arraypress' ), $normalized_path ),
+				sprintf(
+					/* translators: %1$s: folder name */
+					__(
+						'Folder "%s" partially deleted with some failures',
+						'shotcowboystyle',
+					),
+					$normalized_path,
+				),
 				207, // Multi-Status
-				$result_data
+				$result_data,
 			);
 		} else {
 			return new ErrorResponse(
-				/* translators: %1$s: folder name */
-				sprintf( __( 'Failed to delete folder "%s"', 'arraypress' ), $normalized_path ),
+				sprintf(
+					/* translators: %1$s: folder name */
+					__('Failed to delete folder "%s"', 'shotcowboystyle'),
+					$normalized_path,
+				),
 				'folder_deletion_failed',
 				400,
-				$result_data
+				$result_data,
 			);
 		}
 	}

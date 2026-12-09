@@ -1,7 +1,7 @@
 /**
  * Timeline Component Styles - Simplified
  *
- * @package     ArrayPress\WPFlyout
+ * @package     Shotcowboystyle\WPFlyout
  * @version     1.0.0
  */
 
@@ -10,9 +10,9 @@
    ========================================== */
 
 .wp-flyout-timeline {
-    position: relative;
-    padding: 20px 0;
-    margin: 20px 0;
+  position: relative;
+  padding: 20px 0;
+  margin: 20px 0;
 }
 
 /* ==========================================
@@ -20,25 +20,25 @@
    ========================================== */
 
 .timeline-item {
-    position: relative;
-    padding-left: 50px;
-    margin-bottom: 30px;
+  position: relative;
+  padding-left: 50px;
+  margin-bottom: 30px;
 }
 
 /* Connector line */
 .timeline-item::before {
-    content: '';
-    position: absolute;
-    left: 19px;
-    top: 22px;
-    bottom: -32px;
-    width: 2px;
-    background: #dcdcde;
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 22px;
+  bottom: -32px;
+  width: 2px;
+  background: #dcdcde;
 }
 
 /* Hide connector on last item */
 .timeline-item.last-item::before {
-    display: none;
+  display: none;
 }
 
 /* ==========================================
@@ -46,53 +46,53 @@
    ========================================== */
 
 .timeline-badge {
-    position: absolute;
-    left: 10px;
-    top: 0;
-    width: 20px;
-    height: 20px;
-    background: #fff;
-    border: 2px solid #dcdcde;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
+  position: absolute;
+  left: 10px;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border: 2px solid #dcdcde;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
 }
 
 .timeline-badge .dashicons {
-    font-size: 12px;
-    width: 12px;
-    height: 12px;
-    color: #646970;
+  font-size: 12px;
+  width: 12px;
+  height: 12px;
+  color: #646970;
 }
 
 /* Status types */
 .timeline-item-success .timeline-badge {
-    border-color: var(--wp-flyout-success);
-    background: var(--wp-flyout-success);
+  border-color: var(--wp-flyout-success);
+  background: var(--wp-flyout-success);
 }
 
 .timeline-item-info .timeline-badge {
-    border-color: var(--wp-flyout-primary);
-    background: var(--wp-flyout-primary);
+  border-color: var(--wp-flyout-primary);
+  background: var(--wp-flyout-primary);
 }
 
 .timeline-item-warning .timeline-badge {
-    border-color: var(--wp-flyout-warning);
-    background: var(--wp-flyout-warning);
+  border-color: var(--wp-flyout-warning);
+  background: var(--wp-flyout-warning);
 }
 
 .timeline-item-error .timeline-badge {
-    border-color: var(--wp-flyout-error);
-    background: var(--wp-flyout-error);
+  border-color: var(--wp-flyout-error);
+  background: var(--wp-flyout-error);
 }
 
 .timeline-item-success .timeline-badge .dashicons,
 .timeline-item-info .timeline-badge .dashicons,
 .timeline-item-warning .timeline-badge .dashicons,
 .timeline-item-error .timeline-badge .dashicons {
-    color: #fff;
+  color: #fff;
 }
 
 /* ==========================================
@@ -100,30 +100,30 @@
    ========================================== */
 
 .timeline-content {
-    background: #f6f7f7;
-    padding: 15px;
-    border-radius: 4px;
-    border: 1px solid #dcdcde;
+  background: #f6f7f7;
+  padding: 15px;
+  border-radius: 4px;
+  border: 1px solid #dcdcde;
 }
 
 .timeline-date {
-    font-size: 12px;
-    color: #8c8f94;
-    margin-bottom: 8px;
+  font-size: 12px;
+  color: #8c8f94;
+  margin-bottom: 8px;
 }
 
 .timeline-title {
-    margin: 0 0 8px 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: #1e1e1e;
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e1e1e;
 }
 
 .timeline-description {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #50575e;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #50575e;
 }
 
 /* ==========================================
@@ -131,24 +131,24 @@
    ========================================== */
 
 .wp-flyout-timeline.compact .timeline-item {
-    margin-bottom: 15px;
-    padding-left: 35px;
+  margin-bottom: 15px;
+  padding-left: 35px;
 }
 
 .wp-flyout-timeline.compact .timeline-item::before {
-    left: 14px;
+  left: 14px;
 }
 
 .wp-flyout-timeline.compact .timeline-badge {
-    left: 5px;
-    width: 18px;
-    height: 18px;
+  left: 5px;
+  width: 18px;
+  height: 18px;
 }
 
 .wp-flyout-timeline.compact .timeline-content {
-    padding: 10px;
-    background: transparent;
-    border: none;
+  padding: 10px;
+  background: transparent;
+  border: none;
 }
 
 /* ==========================================
@@ -156,15 +156,15 @@
    ========================================== */
 
 @media screen and (max-width: 782px) {
-    .timeline-item {
-        padding-left: 35px;
-    }
+  .timeline-item {
+    padding-left: 35px;
+  }
 
-    .timeline-item::before {
-        left: 14px;
-    }
+  .timeline-item::before {
+    left: 14px;
+  }
 
-    .timeline-badge {
-        left: 5px;
-    }
+  .timeline-badge {
+    left: 5px;
+  }
 }

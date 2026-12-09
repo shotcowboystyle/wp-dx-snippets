@@ -7,19 +7,19 @@
  * resolves the product itself -- a missing or deleted ID answers with a zero
  * value rather than raising.
  *
- * @package     ArrayPress\Conditions\Integrations\WooCommerce
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Integrations\WooCommerce
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\WooCommerce;
+namespace Shotcowboystyle\Conditions\Integrations\WooCommerce;
 
-use ArrayPress\Conditions\Helpers\Parse;
-use ArrayPress\Conditions\Helpers\Post;
+use Shotcowboystyle\Conditions\Helpers\Parse;
+use Shotcowboystyle\Conditions\Helpers\Post;
 use WC_Product;
 use WC_Product_Variable;
 
@@ -44,7 +44,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_id( array $args ): int {
-		return (int) ( $args['product_id'] ?? $args['post_id'] ?? 0 );
+		return (int) ( $args['product_id'] ?? ( $args['post_id'] ?? 0 ) );
 	}
 
 	/**
@@ -57,13 +57,13 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get( array $args ): ?WC_Product {
-		$id = self::get_id( $args );
+		$id = self::get_id($args);
 
-		if ( 0 === $id || ! function_exists( 'wc_get_product' ) ) {
+		if ( 0 === $id || ! function_exists('wc_get_product') ) {
 			return null;
 		}
 
-		$product = wc_get_product( $id );
+		$product = wc_get_product($id);
 
 		return $product instanceof WC_Product ? $product : null;
 	}
@@ -78,7 +78,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	private static function normalize_args( array $args ): array {
-		if ( isset( $args['product_id'] ) && ! isset( $args['post_id'] ) ) {
+		if ( isset($args['product_id']) && ! isset($args['post_id']) ) {
 			$args['post_id'] = $args['product_id'];
 		}
 
@@ -99,7 +99,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_type( array $args ): string {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (string) $product->get_type() : '';
 	}
@@ -114,7 +114,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_status( array $args ): string {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (string) $product->get_status() : '';
 	}
@@ -129,7 +129,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_sku( array $args ): string {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (string) $product->get_sku() : '';
 	}
@@ -144,7 +144,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_author( array $args ): int {
-		return Post::get_author( self::normalize_args( $args ) );
+		return Post::get_author(self::normalize_args($args));
 	}
 
 	/**
@@ -157,7 +157,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_date_created( array $args ): string {
-		return Post::get_date_created( self::normalize_args( $args ) );
+		return Post::get_date_created(self::normalize_args($args));
 	}
 
 	/**
@@ -170,7 +170,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_date_modified( array $args ): string {
-		return Post::get_date_modified( self::normalize_args( $args ) );
+		return Post::get_date_modified(self::normalize_args($args));
 	}
 
 	/**
@@ -183,7 +183,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_age( array $args ): int {
-		return Post::get_age( self::normalize_args( $args ) );
+		return Post::get_age(self::normalize_args($args));
 	}
 
 	/** -------------------------------------------------------------------------
@@ -200,9 +200,9 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_price( array $args ): float {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		return $product ? (float) $product->get_price( 'edit' ) : 0.0;
+		return $product ? (float) $product->get_price('edit') : 0.0;
 	}
 
 	/**
@@ -215,9 +215,9 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_regular_price( array $args ): float {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		return $product ? (float) $product->get_regular_price( 'edit' ) : 0.0;
+		return $product ? (float) $product->get_regular_price('edit') : 0.0;
 	}
 
 	/**
@@ -230,9 +230,9 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_sale_price( array $args ): float {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		return $product ? (float) $product->get_sale_price( 'edit' ) : 0.0;
+		return $product ? (float) $product->get_sale_price('edit') : 0.0;
 	}
 
 	/**
@@ -245,14 +245,14 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_discount_percentage( array $args ): float {
-		$regular = self::get_regular_price( $args );
-		$price   = self::get_price( $args );
+		$regular = self::get_regular_price($args);
+		$price = self::get_price($args);
 
 		if ( $regular <= 0 || $price >= $regular ) {
 			return 0.0;
 		}
 
-		return round( ( ( $regular - $price ) / $regular ) * 100, 2 );
+		return round(( ( $regular - $price ) / $regular ) * 100, 2);
 	}
 
 	/**
@@ -265,7 +265,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_on_sale( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (bool) $product->is_on_sale() : false;
 	}
@@ -280,13 +280,13 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_free( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		if ( ! $product ) {
 			return false;
 		}
 
-		return 0.0 === (float) $product->get_price( 'edit' );
+		return 0.0 === (float) $product->get_price('edit');
 	}
 
 	/**
@@ -299,9 +299,9 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_tax_class( array $args ): string {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		return $product ? (string) $product->get_tax_class( 'edit' ) : '';
+		return $product ? (string) $product->get_tax_class('edit') : '';
 	}
 
 	/**
@@ -314,9 +314,9 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_tax_status( array $args ): string {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		return $product ? (string) $product->get_tax_status( 'edit' ) : '';
+		return $product ? (string) $product->get_tax_status('edit') : '';
 	}
 
 	/** -------------------------------------------------------------------------
@@ -333,13 +333,13 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_stock_quantity( array $args ): int {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		if ( ! $product ) {
 			return 0;
 		}
 
-		return (int) $product->get_stock_quantity( 'edit' );
+		return (int) $product->get_stock_quantity('edit');
 	}
 
 	/**
@@ -352,7 +352,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_stock_status( array $args ): string {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (string) $product->get_stock_status() : '';
 	}
@@ -367,7 +367,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_in_stock( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (bool) $product->is_in_stock() : false;
 	}
@@ -382,7 +382,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_managing_stock( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (bool) $product->managing_stock() : false;
 	}
@@ -400,7 +400,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_backorders( array $args ): string {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (string) $product->get_backorders() : '';
 	}
@@ -415,7 +415,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_backorders_allowed( array $args ): bool {
-		return in_array( self::get_backorders( $args ), [ 'notify', 'yes' ], true );
+		return in_array(self::get_backorders($args), [ 'notify', 'yes' ], true);
 	}
 
 	/**
@@ -431,7 +431,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_low_stock_amount( array $args ): int {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (int) $product->get_low_stock_amount() : 0;
 	}
@@ -446,9 +446,11 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_on_backorder( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		return $product ? 'onbackorder' === $product->get_stock_status() : false;
+		return $product
+			? 'onbackorder' === $product->get_stock_status()
+			: false;
 	}
 
 	/** -------------------------------------------------------------------------
@@ -465,9 +467,9 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_weight( array $args ): float {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		return $product ? (float) $product->get_weight( 'edit' ) : 0.0;
+		return $product ? (float) $product->get_weight('edit') : 0.0;
 	}
 
 	/**
@@ -480,9 +482,9 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_length( array $args ): float {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		return $product ? (float) $product->get_length( 'edit' ) : 0.0;
+		return $product ? (float) $product->get_length('edit') : 0.0;
 	}
 
 	/**
@@ -495,9 +497,9 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_width( array $args ): float {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		return $product ? (float) $product->get_width( 'edit' ) : 0.0;
+		return $product ? (float) $product->get_width('edit') : 0.0;
 	}
 
 	/**
@@ -510,9 +512,9 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_height( array $args ): float {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		return $product ? (float) $product->get_height( 'edit' ) : 0.0;
+		return $product ? (float) $product->get_height('edit') : 0.0;
 	}
 
 	/**
@@ -529,9 +531,9 @@ class Product {
 	 */
 	public static function get_longest_dimension( array $args ): float {
 		return max(
-			self::get_length( $args ),
-			self::get_width( $args ),
-			self::get_height( $args )
+			self::get_length($args),
+			self::get_width($args),
+			self::get_height($args),
 		);
 	}
 
@@ -548,15 +550,15 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_volume( array $args ): float {
-		$length = self::get_length( $args );
-		$width  = self::get_width( $args );
-		$height = self::get_height( $args );
+		$length = self::get_length($args);
+		$width = self::get_width($args);
+		$height = self::get_height($args);
 
 		if ( $length <= 0 || $width <= 0 || $height <= 0 ) {
 			return 0.0;
 		}
 
-		return round( $length * $width * $height, 4 );
+		return round($length * $width * $height, 4);
 	}
 
 	/**
@@ -569,7 +571,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_class_id( array $args ): int {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (int) $product->get_shipping_class_id() : 0;
 	}
@@ -587,7 +589,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_shipping_class( array $args ): string {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (string) $product->get_shipping_class() : '';
 	}
@@ -602,7 +604,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function needs_shipping( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (bool) $product->needs_shipping() : false;
 	}
@@ -621,7 +623,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_virtual( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (bool) $product->is_virtual() : false;
 	}
@@ -636,7 +638,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_downloadable( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (bool) $product->is_downloadable() : false;
 	}
@@ -651,7 +653,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_featured( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (bool) $product->is_featured() : false;
 	}
@@ -666,7 +668,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_sold_individually( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (bool) $product->is_sold_individually() : false;
 	}
@@ -681,7 +683,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_catalog_visibility( array $args ): string {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (string) $product->get_catalog_visibility() : '';
 	}
@@ -699,7 +701,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_purchasable( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (bool) $product->is_purchasable() : false;
 	}
@@ -714,7 +716,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_reviews_allowed( array $args ): bool {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (bool) $product->get_reviews_allowed() : false;
 	}
@@ -729,7 +731,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_parent_id( array $args ): int {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (int) $product->get_parent_id() : 0;
 	}
@@ -744,7 +746,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function is_variation( array $args ): bool {
-		return 'variation' === self::get_type( $args );
+		return 'variation' === self::get_type($args);
 	}
 
 	/**
@@ -760,13 +762,13 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_variation_count( array $args ): int {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		if ( ! $product || ! $product instanceof WC_Product_Variable ) {
+		if ( ! $product || ! ( $product instanceof WC_Product_Variable ) ) {
 			return 0;
 		}
 
-		return count( (array) $product->get_children() );
+		return count( (array) $product->get_children());
 	}
 
 	/**
@@ -779,13 +781,13 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_file_count( array $args ): int {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		if ( ! $product ) {
 			return 0;
 		}
 
-		return count( (array) $product->get_downloads() );
+		return count( (array) $product->get_downloads());
 	}
 
 	/**
@@ -798,7 +800,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_download_limit( array $args ): int {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (int) $product->get_download_limit() : 0;
 	}
@@ -817,9 +819,11 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_categories( array $args ): array {
-		$product = self::get_taxonomy_source( $args );
+		$product = self::get_taxonomy_source($args);
 
-		return $product ? array_map( 'intval', (array) $product->get_category_ids() ) : [];
+		return $product
+			? array_map('intval', (array) $product->get_category_ids())
+			: [];
 	}
 
 	/**
@@ -835,7 +839,7 @@ class Product {
 	 * @return WC_Product|null
 	 */
 	private static function get_taxonomy_source( array $args ): ?WC_Product {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		if ( ! $product ) {
 			return null;
@@ -843,8 +847,8 @@ class Product {
 
 		$parent_id = (int) $product->get_parent_id();
 
-		if ( $parent_id > 0 && function_exists( 'wc_get_product' ) ) {
-			$parent = wc_get_product( $parent_id );
+		if ( $parent_id > 0 && function_exists('wc_get_product') ) {
+			$parent = wc_get_product($parent_id);
 
 			if ( $parent instanceof WC_Product ) {
 				return $parent;
@@ -865,13 +869,18 @@ class Product {
 	 * @return int[]
 	 */
 	public static function get_id_and_parent( array $args ): array {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		if ( ! $product ) {
 			return [];
 		}
 
-		return array_values( array_filter( [ (int) $product->get_id(), (int) $product->get_parent_id() ] ) );
+		return array_values(
+			array_filter([
+				(int) $product->get_id(),
+				(int) $product->get_parent_id(),
+			]),
+		);
 	}
 
 	/**
@@ -884,9 +893,11 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_tags( array $args ): array {
-		$product = self::get_taxonomy_source( $args );
+		$product = self::get_taxonomy_source($args);
 
-		return $product ? array_map( 'intval', (array) $product->get_tag_ids() ) : [];
+		return $product
+			? array_map('intval', (array) $product->get_tag_ids())
+			: [];
 	}
 
 	/**
@@ -900,13 +911,13 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_attribute( array $args, string $name ): array {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		if ( ! $product || '' === $name ) {
 			return [];
 		}
 
-		$value = $product->get_attribute( $name );
+		$value = $product->get_attribute($name);
 
 		if ( '' === $value ) {
 			return [];
@@ -914,7 +925,9 @@ class Product {
 
 		// Taxonomy attributes come back comma-separated; a custom attribute's
 		// options are joined with " | ", so both are split.
-		return array_values( array_filter( array_map( 'trim', preg_split( '/[,|]/', $value ) ?: [] ) ) );
+		return array_values(
+			array_filter(array_map('trim', preg_split('/[,|]/', $value) ?: [])),
+		);
 	}
 
 	/**
@@ -931,10 +944,13 @@ class Product {
 	 *
 	 * @since 1.0.0
 	 */
-	public static function get_attribute_from_rule( array $args, $value = null ): array {
-		$name = self::attribute_name( $value );
+	public static function get_attribute_from_rule(
+		array $args,
+		$value = null,
+	): array {
+		$name = self::attribute_name($value);
 
-		return '' === $name ? [] : self::get_attribute( $args, $name );
+		return '' === $name ? [] : self::get_attribute($args, $name);
 	}
 
 	/**
@@ -947,13 +963,13 @@ class Product {
 	 * @since 1.0.0
 	 */
 	private static function attribute_name( $value ): string {
-		if ( ! is_string( $value ) || ! str_contains( $value, ':' ) ) {
+		if ( ! is_string($value) || ! str_contains($value, ':') ) {
 			return '';
 		}
 
 		// Not strtok(): for a value of ":" it answers false, which trim()
 		// refuses under strict types -- on the checkout page.
-		return Parse::meta( $value )['key'];
+		return Parse::meta($value)['key'];
 	}
 
 	/**
@@ -969,13 +985,15 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_attribute_names( array $args ): array {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		if ( ! $product ) {
 			return [];
 		}
 
-		return array_values( array_map( 'strval', array_keys( (array) $product->get_attributes() ) ) );
+		return array_values(
+			array_map('strval', array_keys( (array) $product->get_attributes())),
+		);
 	}
 
 	/**
@@ -988,7 +1006,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_attribute_count( array $args ): int {
-		return count( self::get_attribute_names( $args ) );
+		return count(self::get_attribute_names($args));
 	}
 
 	/**
@@ -1001,10 +1019,10 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_sale_date_from( array $args ): string {
-		$product = self::get( $args );
-		$date    = $product?->get_date_on_sale_from();
+		$product = self::get($args);
+		$date = $product?->get_date_on_sale_from();
 
-		return $date ? $date->date( 'Y-m-d' ) : '';
+		return $date ? $date->date('Y-m-d') : '';
 	}
 
 	/**
@@ -1017,10 +1035,10 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_sale_date_to( array $args ): string {
-		$product = self::get( $args );
-		$date    = $product?->get_date_on_sale_to();
+		$product = self::get($args);
+		$date = $product?->get_date_on_sale_to();
 
-		return $date ? $date->date( 'Y-m-d' ) : '';
+		return $date ? $date->date('Y-m-d') : '';
 	}
 
 	/**
@@ -1033,7 +1051,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_download_expiry( array $args ): int {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (int) $product->get_download_expiry() : 0;
 	}
@@ -1052,7 +1070,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_total_sales( array $args ): int {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (int) $product->get_total_sales() : 0;
 	}
@@ -1067,7 +1085,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_average_rating( array $args ): float {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (float) $product->get_average_rating() : 0.0;
 	}
@@ -1082,7 +1100,7 @@ class Product {
 	 * @since 1.0.0
 	 */
 	public static function get_review_count( array $args ): int {
-		$product = self::get( $args );
+		$product = self::get($args);
 
 		return $product ? (int) $product->get_review_count() : 0;
 	}
@@ -1098,13 +1116,13 @@ class Product {
 	 * @return int[]
 	 */
 	public static function get_brands( array $args ): array {
-		$product = self::get_taxonomy_source( $args );
+		$product = self::get_taxonomy_source($args);
 
-		if ( ! $product || ! method_exists( $product, 'get_brand_ids' ) ) {
+		if ( ! $product || ! method_exists($product, 'get_brand_ids') ) {
 			return [];
 		}
 
-		return array_map( 'intval', (array) $product->get_brand_ids() );
+		return array_map('intval', (array) $product->get_brand_ids());
 	}
 
 	/**
@@ -1124,10 +1142,20 @@ class Product {
 
 		$enabled = false;
 
-		if ( function_exists( 'wc_get_container' ) && class_exists( 'Automattic\\WooCommerce\\Internal\\CostOfGoodsSold\\CostOfGoodsSoldController' ) ) {
+		if (
+			function_exists('wc_get_container') &&
+			class_exists(
+				'Automattic\\WooCommerce\\Internal\\CostOfGoodsSold\\CostOfGoodsSoldController',
+			)
+		) {
 			try {
-				$controller = wc_get_container()->get( \Automattic\WooCommerce\Internal\CostOfGoodsSold\CostOfGoodsSoldController::class );
-				$enabled    = is_object( $controller ) && method_exists( $controller, 'feature_is_enabled' ) && $controller->feature_is_enabled();
+				$controller = wc_get_container()->get(
+					\Automattic\WooCommerce\Internal\CostOfGoodsSold\CostOfGoodsSoldController::class,
+				);
+				$enabled =
+					is_object($controller) &&
+					method_exists($controller, 'feature_is_enabled') &&
+					$controller->feature_is_enabled();
 			} catch ( \Throwable $e ) {
 				$enabled = false;
 			}
@@ -1144,9 +1172,13 @@ class Product {
 	 * @return float|null Null when cost of goods is not tracked.
 	 */
 	public static function get_cost( array $args ): ?float {
-		$product = self::get( $args );
+		$product = self::get($args);
 
-		if ( ! $product || ! self::cogs_enabled() || ! method_exists( $product, 'get_cogs_effective_value' ) ) {
+		if (
+			! $product ||
+			! self::cogs_enabled() ||
+			! method_exists($product, 'get_cogs_effective_value')
+		) {
 			return null;
 		}
 
@@ -1161,13 +1193,13 @@ class Product {
 	 * @return float|null Null when cost is not tracked or there is no price.
 	 */
 	public static function get_margin_percentage( array $args ): ?float {
-		$cost  = self::get_cost( $args );
-		$price = self::get_price( $args );
+		$cost = self::get_cost($args);
+		$price = self::get_price($args);
 
 		if ( null === $cost || $price <= 0 ) {
 			return null;
 		}
 
-		return round( ( $price - $cost ) / $price * 100, 2 );
+		return round(( ( $price - $cost ) / $price ) * 100, 2);
 	}
 }

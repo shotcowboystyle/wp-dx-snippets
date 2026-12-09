@@ -1,0 +1,15 @@
+{
+  "name": "@shotcowboystyle/wp-register-importers",
+  "private": true,
+  "scripts": {
+    "composer:install": "composer install --no-interaction --no-progress",
+    "test": "composer test",
+    "lint": "composer lint",
+    "format": "composer format",
+    "format:check": "composer format:check"
+  },
+  "dependencies": {
+    "@shotcowboystyle/wp-composer-assets": "workspace:*",
+    "@shotcowboystyle/wp-money": "workspace:*"
+  }
+}

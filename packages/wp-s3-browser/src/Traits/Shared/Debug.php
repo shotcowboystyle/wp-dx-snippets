@@ -4,16 +4,16 @@
  *
  * Provides unified debug functionality for S3 operations.
  *
- * @package     ArrayPress\S3\Traits
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Shared;
+namespace Shotcowboystyle\S3\Traits\Shared;
 
 /**
  * Trait Debug
@@ -47,15 +47,15 @@ trait Debug {
 			return;
 		}
 
-		if ( is_callable( $this->debug_callback ) ) {
-			call_user_func( $this->debug_callback, $title, $data );
+		if ( is_callable($this->debug_callback) ) {
+			call_user_func($this->debug_callback, $title, $data);
 			return;
 		}
 
 		// Fallback to error_log
-		error_log( "[S3 DEBUG] {$title}" );
+		error_log("[S3 DEBUG] {$title}");
 		if ( $data !== null ) {
-			error_log( print_r( $data, true ) );
+			error_log(print_r($data, true));
 		}
 	}
 
@@ -66,19 +66,23 @@ trait Debug {
 	 * @param string $url       Request URL
 	 * @param array  $headers   Request headers
 	 */
-	protected function debug_request_details( string $operation, string $url, array $headers = [] ): void {
+	protected function debug_request_details(
+		string $operation,
+		string $url,
+		array $headers = [],
+	): void {
 		if ( ! $this->debug ) {
 			return;
 		}
 
-		$operation_title = ucfirst( str_replace( '_', ' ', $operation ) );
+		$operation_title = ucfirst(str_replace('_', ' ', $operation));
 
-		$this->debug( "{$operation_title} Request URL", $url );
+		$this->debug("{$operation_title} Request URL", $url);
 
-		if ( ! empty( $headers ) ) {
+		if ( ! empty($headers) ) {
 			// Filter sensitive headers for debug output
-			$safe_headers = $this->filter_sensitive_headers( $headers );
-			$this->debug( "{$operation_title} Request Headers", $safe_headers );
+			$safe_headers = $this->filter_sensitive_headers($headers);
+			$this->debug("{$operation_title} Request Headers", $safe_headers);
 		}
 	}
 
@@ -90,29 +94,38 @@ trait Debug {
 	 * @param mixed  $body         Response body (optional)
 	 * @param mixed  $headers      Response headers (optional - array or CaseInsensitiveDictionary)
 	 */
-	protected function debug_response_details( string $operation, int $status_code, $body = null, $headers = null ): void {
+	protected function debug_response_details(
+		string $operation,
+		int $status_code,
+		$body = null,
+		$headers = null,
+	): void {
 		if ( ! $this->debug ) {
 			return;
 		}
 
-		$operation_title = ucfirst( str_replace( '_', ' ', $operation ) );
+		$operation_title = ucfirst(str_replace('_', ' ', $operation));
 
-		$this->debug( "{$operation_title} Response Status", $status_code );
+		$this->debug("{$operation_title} Response Status", $status_code);
 
-		if ( ! empty( $headers ) ) {
+		if ( ! empty($headers) ) {
 			// Convert headers to array if it's a CaseInsensitiveDictionary
-			$headers_array = $this->normalize_headers( $headers );
-			if ( ! empty( $headers_array ) ) {
-				$this->debug( "{$operation_title} Response Headers", $headers_array );
+			$headers_array = $this->normalize_headers($headers);
+			if ( ! empty($headers_array) ) {
+				$this->debug(
+					"{$operation_title} Response Headers",
+					$headers_array,
+				);
 			}
 		}
 
 		if ( $body !== null ) {
 			// Truncate very long response bodies for readability
-			$debug_body = is_string( $body ) && strlen( $body ) > 1000
-				? substr( $body, 0, 1000 ) . '... [truncated]'
-				: $body;
-			$this->debug( "{$operation_title} Response Body", $debug_body );
+			$debug_body =
+				is_string($body) && strlen($body) > 1000
+					? substr($body, 0, 1000) . '... [truncated]'
+					: $body;
+			$this->debug("{$operation_title} Response Body", $debug_body);
 		}
 	}
 
@@ -124,25 +137,25 @@ trait Debug {
 	 * @return array Normalized headers array
 	 */
 	private function normalize_headers( $headers ): array {
-		if ( is_array( $headers ) ) {
+		if ( is_array($headers) ) {
 			return $headers;
 		}
 
 		// Handle WordPress CaseInsensitiveDictionary
-		if ( is_object( $headers ) && method_exists( $headers, 'getAll' ) ) {
+		if ( is_object($headers) && method_exists($headers, 'getAll') ) {
 			return $headers->getAll();
 		}
 
 		// Handle other objects that might be iterable
-		if ( is_object( $headers ) && method_exists( $headers, 'toArray' ) ) {
+		if ( is_object($headers) && method_exists($headers, 'toArray') ) {
 			return $headers->toArray();
 		}
 
 		// Try to convert iterable objects to array
-		if ( is_iterable( $headers ) ) {
-			return array_map( function ( $value ) {
+		if ( is_iterable($headers) ) {
+			return array_map(function ( $value ) {
 				return $value;
-			}, $headers );
+			}, $headers);
 		}
 
 		// Fallback for unexpected types
@@ -165,9 +178,9 @@ trait Debug {
 		];
 
 		foreach ( $headers as $key => $value ) {
-			$lower_key = strtolower( $key );
+			$lower_key = strtolower($key);
 
-			if ( in_array( $lower_key, $sensitive_keys, true ) ) {
+			if ( in_array($lower_key, $sensitive_keys, true) ) {
 				$filtered[ $key ] = '[FILTERED]';
 			} else {
 				$filtered[ $key ] = $value;

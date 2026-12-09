@@ -4,21 +4,21 @@
  *
  * Handles bucket-related operations for the S3 Client.
  *
- * @package     ArrayPress\S3\Traits
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Client;
+namespace Shotcowboystyle\S3\Traits\Client;
 
-use ArrayPress\S3\Interfaces\Response as ResponseInterface;
-use ArrayPress\S3\Responses\SuccessResponse;
-use ArrayPress\S3\Responses\ErrorResponse;
-use ArrayPress\S3\Cors\Origin;
+use Shotcowboystyle\S3\Interfaces\Response as ResponseInterface;
+use Shotcowboystyle\S3\Responses\SuccessResponse;
+use Shotcowboystyle\S3\Responses\ErrorResponse;
+use Shotcowboystyle\S3\Cors\Origin;
 use Exception;
 
 /**
@@ -34,124 +34,150 @@ trait Bucket {
 	 *
 	 * @return ResponseInterface Response with existence info
 	 */
-	public function bucket_exists( string $bucket, bool $use_cache = true ): ResponseInterface {
+	public function bucket_exists(
+		string $bucket,
+		bool $use_cache = true,
+	): ResponseInterface {
 		// Apply contextual filter to modify request parameters
 		$params = $this->apply_contextual_filters(
-			'arraypress_s3_bucket_exists_params',
+			'shotcowboystyle_s3_bucket_exists_params',
 			[
-				'bucket'    => $bucket,
+				'bucket' => $bucket,
 				'use_cache' => $use_cache,
 			],
-			$bucket
+			$bucket,
 		);
 
-		$bucket    = $params['bucket'];
+		$bucket = $params['bucket'];
 		$use_cache = $params['use_cache'];
 
-		if ( empty( $bucket ) ) {
+		if ( empty($bucket) ) {
 			return new ErrorResponse(
-				__( 'Bucket name is required', 'arraypress' ),
+				__('Bucket name is required', 'shotcowboystyle'),
 				'invalid_parameters',
-				400
+				400,
 			);
 		}
 
 		// Check cache if enabled
 		if ( $use_cache && $this->cache->is_enabled() ) {
-			$cache_key = $this->cache->key( 'bucket_exists', [ 'bucket' => $bucket ] );
-			$cached    = $this->cache->get( $cache_key );
+			$cache_key = $this->cache->key('bucket_exists', [
+				'bucket' => $bucket,
+			]);
+			$cached = $this->cache->get($cache_key);
 			if ( $cached !== false ) {
 				return $cached;
 			}
 		}
 
 		// Try to list objects in the bucket with limit 1
-		$result = $this->get_objects( $bucket, 1, '', '', '', false );
+		$result = $this->get_objects($bucket, 1, '', '', '', false);
 
 		// If we get a successful response, bucket exists
 		if ( $result->is_successful() ) {
 			$response = new SuccessResponse(
 				/* translators: %s: bucket name */
-				sprintf( __( 'Bucket "%s" exists', 'arraypress' ), $bucket ),
+				sprintf(__('Bucket "%s" exists', 'shotcowboystyle'), $bucket),
 				200,
 				[
 					'bucket' => $bucket,
 					'exists' => true,
 					'method' => 'list_objects',
-				]
+				],
 			);
 
 			// Cache the positive result
 			if ( $use_cache && $this->cache->is_enabled() ) {
-				$this->cache->set( $cache_key, $response );
+				$this->cache->set($cache_key, $response);
 			}
 
 			// Apply contextual filter to final response
 			return $this->apply_contextual_filters(
-				'arraypress_s3_bucket_exists_response',
+				'shotcowboystyle_s3_bucket_exists_response',
 				$response,
-				$bucket
+				$bucket,
 			);
 		}
 
 		// Check error response
 		if ( $result instanceof ErrorResponse ) {
-			$error_code    = $result->get_error_code();
+			$error_code = $result->get_error_code();
 			$error_message = $result->get_error_message();
 
 			// Common error codes that indicate bucket doesn't exist
-			$not_found_codes = [ 'NoSuchBucket', 'bucket_not_found', 'not_found' ];
+			$not_found_codes = [
+				'NoSuchBucket',
+				'bucket_not_found',
+				'not_found',
+			];
 
-			if ( in_array( $error_code, $not_found_codes, true ) ||
-				strpos( $error_message, 'does not exist' ) !== false ||
-				strpos( $error_message, 'not found' ) !== false ) {
-
+			if (
+				in_array($error_code, $not_found_codes, true) ||
+				strpos($error_message, 'does not exist') !== false ||
+				strpos($error_message, 'not found') !== false
+			) {
 				$response = new SuccessResponse(
-					/* translators: %s: bucket name */
-					sprintf( __( 'Bucket "%s" does not exist', 'arraypress' ), $bucket ),
+					sprintf(
+						/* translators: %s: bucket name */
+						__('Bucket "%s" does not exist', 'shotcowboystyle'),
+						$bucket,
+					),
 					404,
 					[
-						'bucket'     => $bucket,
-						'exists'     => false,
+						'bucket' => $bucket,
+						'exists' => false,
 						'error_code' => $error_code,
-						'method'     => 'list_objects',
-					]
+						'method' => 'list_objects',
+					],
 				);
 
 				// Cache the negative result
 				if ( $use_cache && $this->cache->is_enabled() ) {
-					$this->cache->set( $cache_key, $response );
+					$this->cache->set($cache_key, $response);
 				}
 
 				// Apply contextual filter to final response
 				return $this->apply_contextual_filters(
-					'arraypress_s3_bucket_exists_response',
+					'shotcowboystyle_s3_bucket_exists_response',
 					$response,
-					$bucket
+					$bucket,
 				);
 			}
 
 			// For other errors, we can't determine existence
 			return new ErrorResponse(
-				/* translators: %1$s: bucket name, %2$s: error message */
-				sprintf( __( 'Unable to determine if bucket "%1$s" exists: %2$s', 'arraypress' ), $bucket, $error_message ),
+				sprintf(
+					/* translators: %1$s: bucket name, %2$s: error message */
+					__(
+						'Unable to determine if bucket "%1$s" exists: %2$s',
+						'shotcowboystyle',
+					),
+					$bucket,
+					$error_message,
+				),
 				'bucket_check_failed',
 				400,
 				[
-					'bucket'           => $bucket,
-					'original_error'   => $error_code,
+					'bucket' => $bucket,
+					'original_error' => $error_code,
 					'original_message' => $error_message,
-				]
+				],
 			);
 		}
 
 		// Fallback - unable to determine
 		return new ErrorResponse(
-			/* translators: %1$s: bucket name */
-			sprintf( __( 'Unable to determine if bucket "%s" exists', 'arraypress' ), $bucket ),
+			sprintf(
+				/* translators: %1$s: bucket name */
+				__(
+					'Unable to determine if bucket "%s" exists',
+					'shotcowboystyle',
+				),
+				$bucket,
+			),
 			'bucket_check_failed',
 			400,
-			[ 'bucket' => $bucket ]
+			[ 'bucket' => $bucket ],
 		);
 	}
 
@@ -163,53 +189,65 @@ trait Bucket {
 	 *
 	 * @return ResponseInterface Response with location information
 	 */
-	public function get_bucket_location( string $bucket, bool $use_cache = true ): ResponseInterface {
+	public function get_bucket_location(
+		string $bucket,
+		bool $use_cache = true,
+	): ResponseInterface {
 		// Apply contextual filter to modify request parameters
 		$params = $this->apply_contextual_filters(
-			'arraypress_s3_get_bucket_location_params',
+			'shotcowboystyle_s3_get_bucket_location_params',
 			[
-				'bucket'    => $bucket,
+				'bucket' => $bucket,
 				'use_cache' => $use_cache,
 			],
-			$bucket
+			$bucket,
 		);
 
-		$bucket    = $params['bucket'];
+		$bucket = $params['bucket'];
 		$use_cache = $params['use_cache'];
 
-		if ( empty( $bucket ) ) {
+		if ( empty($bucket) ) {
 			return new ErrorResponse(
-				__( 'Bucket name is required', 'arraypress' ),
+				__('Bucket name is required', 'shotcowboystyle'),
 				'invalid_parameters',
-				400
+				400,
 			);
 		}
 
 		// Check cache if enabled
 		if ( $use_cache && $this->cache->is_enabled() ) {
-			$cache_key = $this->cache->key( 'bucket_location', [ 'bucket' => $bucket ] );
-			$cached    = $this->cache->get( $cache_key );
+			$cache_key = $this->cache->key('bucket_location', [
+				'bucket' => $bucket,
+			]);
+			$cached = $this->cache->get($cache_key);
 			if ( $cached !== false ) {
 				return $cached;
 			}
 		}
 
 		// Use signer to get bucket location
-		$result = $this->api->get_bucket_location( $bucket );
+		$result = $this->api->get_bucket_location($bucket);
 
 		// Debug logging if enabled
-		$this->debug( 'Client: Raw result from signer for bucket location:', $result );
+		$this->debug(
+			'Client: Raw result from signer for bucket location:',
+			$result,
+		);
 
 		// Cache the result if successful
-		if ( $use_cache && $this->cache->is_enabled() && $result->is_successful() ) {
-			$this->cache->set( $cache_key, $result );
+		if (
+			$use_cache &&
+			$this->cache->is_enabled() &&
+			$result->is_successful()
+		) {
+			$this->cache->set($cache_key, $result);
 		}
 
 		// Apply contextual filter to final response
 		return $this->apply_contextual_filters(
-			'arraypress_s3_get_bucket_location_response',
+			'shotcowboystyle_s3_get_bucket_location_response',
 			$result,
-			$bucket
+			$bucket,
 		);
 	}
 
@@ -225,56 +263,73 @@ trait Bucket {
 	 *
 	 * @return ResponseInterface Response with complete bucket details
 	 */
-	public function get_bucket_details( string $bucket, ?string $current_origin = null, bool $use_cache = true ): ResponseInterface {
-		if ( empty( $bucket ) ) {
+	public function get_bucket_details(
+		string $bucket,
+		?string $current_origin = null,
+		bool $use_cache = true,
+	): ResponseInterface {
+		if ( empty($bucket) ) {
 			return new ErrorResponse(
-				__( 'Bucket name is required', 'arraypress' ),
+				__('Bucket name is required', 'shotcowboystyle'),
 				'invalid_parameters',
-				400
+				400,
 			);
 		}
 
 		$current_origin = $current_origin ?? Origin::current();
 
 		$details = [
-			'bucket'      => $bucket,
-			'basic'       => [
-				'name'    => $bucket,
-				'region'  => null,
+			'bucket' => $bucket,
+			'basic' => [
+				'name' => $bucket,
+				'region' => null,
 				'created' => null,
 			],
-			'cors'        => [
-				'analysis'       => null,
-				'upload_ready'   => false,
+			'cors' => [
+				'analysis' => null,
+				'upload_ready' => false,
 				'current_origin' => $current_origin,
-				'details'        => __( 'CORS not configured', 'arraypress' ),
+				'details' => __('CORS not configured', 'shotcowboystyle'),
 			],
 			'permissions' => null,
-			'debug'       => [], // Add debug info
+			'debug' => [], // Add debug info
 		];
 
 		// Get CORS analysis first (without cache to ensure fresh data)
-		$cors_result                               = $this->analyze_cors_configuration( $bucket, false ); // Force fresh check
+		$cors_result = $this->analyze_cors_configuration($bucket, false); // Force fresh check
 		$details['debug']['cors_analysis_success'] = $cors_result->is_successful();
 
 		if ( $cors_result->is_successful() ) {
-			$cors_data                              = $cors_result->get_data();
-			$details['cors']['analysis']            = $cors_data;
+			$cors_data = $cors_result->get_data();
+			$details['cors']['analysis'] = $cors_data;
 			$details['debug']['cors_analysis_data'] = $cors_data;
 
 			// Check upload capability (also without cache)
-			$upload_check                             = $this->cors_allows_upload( $bucket, $current_origin, false ); // Force fresh check
+			$upload_check = $this->cors_allows_upload(
+				$bucket,
+				$current_origin,
+				false,
+			); // Force fresh check
 			$details['debug']['upload_check_success'] = $upload_check->is_successful();
 
 			if ( $upload_check->is_successful() ) {
-				$upload_data                           = $upload_check->get_data();
+				$upload_data = $upload_check->get_data();
 				$details['debug']['upload_check_data'] = $upload_data;
 
-				$details['cors']['upload_ready']    = $upload_data['allows_upload'] ?? false;
-				$details['cors']['allowed_methods'] = $upload_data['allowed_methods'] ?? [];
-				$details['cors']['details']         = ( $upload_data['allows_upload'] ?? false )
-					? __( 'Upload allowed from current domain', 'arraypress' )
-					: __( 'Upload not allowed from current domain', 'arraypress' );
+				$details['cors']['upload_ready'] =
+					$upload_data['allows_upload'] ?? false;
+				$details['cors']['allowed_methods'] =
+					$upload_data['allowed_methods'] ?? [];
+				$details['cors']['details'] =
+					$upload_data['allows_upload'] ?? false
+						? __(
+							'Upload allowed from current domain',
+							'shotcowboystyle',
+						)
+						: __(
+							'Upload not allowed from current domain',
+							'shotcowboystyle',
+						);
 			} else {
 				$details['debug']['upload_check_error'] = $upload_check->get_error_message();
 			}
@@ -283,21 +338,21 @@ trait Bucket {
 		}
 
 		// Get bucket location
-		$location_result = $this->get_bucket_location( $bucket, $use_cache );
+		$location_result = $this->get_bucket_location($bucket, $use_cache);
 		if ( $location_result->is_successful() ) {
-			$location_data              = $location_result->get_data();
+			$location_data = $location_result->get_data();
 			$details['basic']['region'] = $location_data['location'] ?? null;
 		}
 
 		// Get creation date from bucket list
-		$buckets_result = $this->get_bucket_models( 1000, '', '', $use_cache );
+		$buckets_result = $this->get_bucket_models(1000, '', '', $use_cache);
 		if ( $buckets_result->is_successful() ) {
 			$buckets_data = $buckets_result->get_data();
-			$buckets      = $buckets_data['buckets'] ?? [];
+			$buckets = $buckets_data['buckets'] ?? [];
 
 			foreach ( $buckets as $bucket_model ) {
 				if ( $bucket_model->get_name() === $bucket ) {
-					$details['basic']['created'] = $bucket_model->get_creation_date( true );
+					$details['basic']['created'] = $bucket_model->get_creation_date(true);
 					break;
 				}
 			}
@@ -305,11 +360,11 @@ trait Bucket {
 
 		// Get permissions
 		try {
-			$permissions = $this->permissions()->check( $bucket );
-			if ( is_array( $permissions ) ) {
+			$permissions = $this->permissions()->check($bucket);
+			if ( is_array($permissions) ) {
 				$details['permissions'] = [
-					'read'   => $permissions['read'] ?? false,
-					'write'  => $permissions['write'] ?? false,
+					'read' => $permissions['read'] ?? false,
+					'write' => $permissions['write'] ?? false,
 					'delete' => $permissions['delete'] ?? false,
 				];
 			}
@@ -318,10 +373,16 @@ trait Bucket {
 		}
 
 		return new SuccessResponse(
-			/* translators: %1$s: bucket name */
-			sprintf( __( 'Complete details retrieved for bucket "%s"', 'arraypress' ), $bucket ),
+			sprintf(
+				/* translators: %1$s: bucket name */
+				__(
+					'Complete details retrieved for bucket "%s"',
+					'shotcowboystyle',
+				),
+				$bucket,
+			),
 			200,
-			$details
+			$details,
 		);
 	}
 }

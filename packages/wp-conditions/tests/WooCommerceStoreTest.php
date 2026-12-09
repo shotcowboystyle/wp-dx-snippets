@@ -70,7 +70,7 @@ final class WooCommerceStoreTest extends TestCase {
 			dirname( __DIR__ ) . '/src/Integrations/WooCommerce/Stats.php'
 		);
 
-		preg_match_all( "/case '([a-z0-9_]+)':/", $source, $cases );
+		preg_match_all( "/case ['\"]([a-z0-9_]+)['\"]:/", $source, $cases );
 
 		// `today` is the switch's default rather than a case of its own.
 		$known = array_merge( $cases[1], [ 'today' ] );

@@ -9,7 +9,7 @@
  * License URI:         https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:         shotcowboystyle-ipqualityscore
  * Domain Path:         /languages/
- * Requires PHP:        7.4
+ * Requires PHP:        8.3
  * Requires at least:   6.7.1
  * Version:             1.0.0
  */

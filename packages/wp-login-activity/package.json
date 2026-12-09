@@ -1,0 +1,14 @@
+{
+  "name": "@shotcowboystyle/wp-login-activity",
+  "private": true,
+  "scripts": {
+    "composer:install": "composer install --no-interaction --no-progress",
+    "test": "composer test"
+  },
+  "dependencies": {
+    "@shotcowboystyle/wp-visitor-country": "workspace:*",
+    "@shotcowboystyle/wp-ip-utils": "workspace:*",
+    "@shotcowboystyle/wp-user-agent-utils": "workspace:*",
+    "@shotcowboystyle/wp-countries": "workspace:*"
+  }
+}

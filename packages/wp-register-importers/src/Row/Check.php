@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace Shotcowboystyle\RegisterImporters\Row;
 
+use Shotcowboystyle\Money\Currencies;
 use WP_Error;
 
 /**
@@ -126,7 +127,7 @@ final class Check {
 				/* translators: %s: the column's name. */
 				$message = __( '%s must be a currency code, such as USD, EUR or GBP.', 'shotcowboystyle' );
 
-				return self::supported( 'Shotcowboystyle\\Currencies\\Currency', 'is_supported', (string) $value )
+				return Currencies::supports( (string) $value )
 					? null
 					: self::error( 'invalid_currency', $message, $label );
 

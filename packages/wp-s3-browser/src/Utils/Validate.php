@@ -149,8 +149,9 @@ class Validate {
 			];
 		}
 
-		// Check for valid characters (now includes spaces)
-		if ( ! preg_match( '/^[a-zA-Z0-9._\s-]+$/', $folder_name ) ) {
+		// Plain spaces only: \s would admit tabs and newlines, and $ matches
+		// before a trailing newline, so use \z.
+		if ( ! preg_match( '/^[a-zA-Z0-9._ -]+\z/', $folder_name ) ) {
 			return [
 				'valid'   => false,
 				'message' => __( 'Folder name can only contain letters, numbers, spaces, dots, hyphens, and underscores', 'shotcowboystyle' ),
@@ -177,7 +178,7 @@ class Validate {
 		}
 
 		// Cannot contain multiple consecutive spaces
-		if ( preg_match( '/\s{2,}/', $folder_name ) ) {
+		if ( str_contains( $folder_name, '  ' ) ) {
 			return [
 				'valid'   => false,
 				'message' => __( 'Folder name cannot contain multiple consecutive spaces', 'shotcowboystyle' ),

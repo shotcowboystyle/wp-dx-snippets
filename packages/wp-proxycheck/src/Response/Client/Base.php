@@ -2,16 +2,16 @@
 /**
  * ProxyCheck.io Base Client Response Class
  *
- * @package     ArrayPress\ProxyCheck
- * @copyright   Copyright (c) 2024, ArrayPress Limited
+ * @package     Shotcowboystyle\ProxyCheck
+ * @copyright   Copyright (c) 2024, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\ProxyCheck\Response\Client;
+namespace Shotcowboystyle\ProxyCheck\Response\Client;
 
 /**
  * Abstract class BaseResponse
@@ -41,22 +41,22 @@ abstract class Base {
 	protected const BLOCK_NO = 'no';
 	protected const BLOCK_NA = 'na';
 
-
 	/**
 	 * Initialize the response object
 	 *
 	 * @param array $data Raw response data from ProxyCheck API
 	 */
 	public function __construct( array $data ) {
-
 		$this->data = $data;
 		// Extract the identifier from the response data
-		$this->identifier = array_key_first( array_diff_key( $data, [
-			'status'     => 1,
-			'message'    => 1,
-			'node'       => 1,
-			'query time' => 1,
-		] ) );
+		$this->identifier = array_key_first(
+			array_diff_key($data, [
+				'status' => 1,
+				'message' => 1,
+				'node' => 1,
+				'query time' => 1,
+			]),
+		);
 	}
 
 	/**
@@ -83,11 +83,11 @@ abstract class Base {
 	 * @return float|null
 	 */
 	public function get_query_time(): ?float {
-		if ( ! isset( $this->data['query time'] ) ) {
+		if ( ! isset($this->data['query time']) ) {
 			return null;
 		}
 
-		return (float) str_replace( 's', '', $this->data['query time'] );
+		return (float) str_replace('s', '', $this->data['query time']);
 	}
 
 	/**

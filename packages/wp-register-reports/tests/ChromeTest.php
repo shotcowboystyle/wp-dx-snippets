@@ -239,8 +239,8 @@ final class ChromeTest extends TestCase {
 	public function test_refreshing_uses_cores_updating_message(): void {
 		$js = (string) file_get_contents( dirname( __DIR__ ) . '/assets/js/reports.js' );
 
-		$this->assertStringContainsString( "addClass('refreshing updating-message')", $js );
-		$this->assertStringContainsString( "removeClass('refreshing updating-message')", $js );
+		$this->assertMatchesRegularExpression( '/addClass\\(\\s*[\'"]refreshing updating-message[\'"]\\s*\\)/', $js );
+		$this->assertMatchesRegularExpression( '/removeClass\\(\\s*[\'"]refreshing updating-message[\'"]\\s*\\)/', $js );
 
 		// And the local imitation of it is gone.
 		$css = (string) file_get_contents( dirname( __DIR__ ) . '/assets/css/reports.css' );

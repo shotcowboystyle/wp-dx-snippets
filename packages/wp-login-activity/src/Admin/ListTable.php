@@ -236,7 +236,9 @@ class ListTable extends WP_List_Table {
 			return [];
 		}
 
-		return (array) parent::get_hidden_columns();
+		// WP_List_Table has no get_hidden_columns() method; core keeps the
+		// per-user Screen Options choice behind the global function.
+		return (array) get_hidden_columns( $this->screen );
 	}
 
 	/**

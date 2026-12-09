@@ -9,14 +9,14 @@ A WordPress plugin that provides a user interface for testing and demonstrating 
 - Reverse geocoding (coordinates to address)
 - Configurable caching system
 - Comprehensive location details including:
-    - Formatted address
-    - Precise coordinates
-    - Place ID and types
-    - Plus codes
-    - Viewport boundaries
-    - Detailed address components
-    - Business location indicators
-    - Partial match status
+  - Formatted address
+  - Precise coordinates
+  - Place ID and types
+  - Plus codes
+  - Viewport boundaries
+  - Detailed address components
+  - Business location indicators
+  - Partial match status
 
 ## Requirements
 
@@ -44,16 +44,19 @@ A WordPress plugin that provides a user interface for testing and demonstrating 
 ## Features in Detail
 
 ### Forward Geocoding
+
 - Convert any address or place name into precise coordinates
 - Get detailed address components and location type
 - Identify business locations and points of interest
 
 ### Reverse Geocoding
+
 - Convert latitude/longitude pairs into human-readable addresses
 - Get nearest address and place information
 - Access administrative area details
 
 ### Caching System
+
 - Configurable cache duration
 - Cache clearing functionality
 - Reduced API usage and improved performance

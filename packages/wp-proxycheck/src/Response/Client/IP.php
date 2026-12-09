@@ -2,16 +2,16 @@
 /**
  * ProxyCheck.io IP Response Class
  *
- * @package     ArrayPress\ProxyCheck
- * @copyright   Copyright (c) 2024, ArrayPress Limited
+ * @package     Shotcowboystyle\ProxyCheck
+ * @copyright   Copyright (c) 2024, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\ProxyCheck\Response\Client;
+namespace Shotcowboystyle\ProxyCheck\Response\Client;
 
 /**
  * Class Response
@@ -25,9 +25,9 @@ class IP extends Base {
 	 */
 	private const MAP_URLS = [
 		'google' => 'https://www.google.com/maps/search/?api=1&query=',
-		'apple'  => 'https://maps.apple.com/?q=',
-		'bing'   => 'https://www.bing.com/maps?cp=',
-		'osm'    => 'https://www.openstreetmap.org/?mlat=',
+		'apple' => 'https://maps.apple.com/?q=',
+		'bing' => 'https://www.bing.com/maps?cp=',
+		'osm' => 'https://www.openstreetmap.org/?mlat=',
 	];
 
 	/**
@@ -86,7 +86,9 @@ class IP extends Base {
 	 * @return int|null
 	 */
 	public function get_risk_score(): ?int {
-		return isset( $this->data[ $this->identifier ]['risk'] ) ? (int) $this->data[ $this->identifier ]['risk'] : null;
+		return isset($this->data[ $this->identifier ]['risk'])
+			? (int) $this->data[ $this->identifier ]['risk']
+			: null;
 	}
 
 	/**
@@ -122,13 +124,17 @@ class IP extends Base {
 	 * @return array|null
 	 */
 	public function get_devices(): ?array {
-		if ( ! isset( $this->data[ $this->identifier ]['devices'] ) ) {
+		if ( ! isset($this->data[ $this->identifier ]['devices']) ) {
 			return null;
 		}
 
 		return [
-			'address' => (int) ( $this->data[ $this->identifier ]['devices']['address'] ?? 0 ),
-			'subnet'  => (int) ( $this->data[ $this->identifier ]['devices']['subnet'] ?? 0 ),
+			'address' =>
+				(int) ( $this->data[ $this->identifier ]['devices']['address'] ??
+					0 ),
+			'subnet' =>
+				(int) ( $this->data[ $this->identifier ]['devices']['subnet'] ??
+					0 ),
 		];
 	}
 
@@ -139,7 +145,7 @@ class IP extends Base {
 	 * @return array|null
 	 */
 	public function get_attack_history(): ?array {
-		$history      = [];
+		$history = [];
 		$attack_types = [
 			'login_attempts',
 			'registration_attempts',
@@ -151,12 +157,12 @@ class IP extends Base {
 		];
 
 		foreach ( $attack_types as $type ) {
-			if ( isset( $this->data[ $this->identifier ][ $type ] ) ) {
+			if ( isset($this->data[ $this->identifier ][ $type ]) ) {
 				$history[ $type ] = (int) $this->data[ $this->identifier ][ $type ];
 			}
 		}
 
-		return ! empty( $history ) ? $history : null;
+		return ! empty($history) ? $history : null;
 	}
 
 	/**
@@ -165,7 +171,9 @@ class IP extends Base {
 	 * @return int|null
 	 */
 	public function get_port(): ?int {
-		return isset( $this->data[ $this->identifier ]['port'] ) ? (int) $this->data[ $this->identifier ]['port'] : null;
+		return isset($this->data[ $this->identifier ]['port'])
+			? (int) $this->data[ $this->identifier ]['port']
+			: null;
 	}
 
 	/**
@@ -185,15 +193,15 @@ class IP extends Base {
 	public function get_operator(): ?array {
 		$operator = [];
 
-		if ( isset( $this->data[ $this->identifier ]['provider'] ) ) {
+		if ( isset($this->data[ $this->identifier ]['provider']) ) {
 			$operator['name'] = $this->data[ $this->identifier ]['provider'];
 		}
 
-		if ( isset( $this->data[ $this->identifier ]['asn'] ) ) {
+		if ( isset($this->data[ $this->identifier ]['asn']) ) {
 			$operator['asn'] = $this->data[ $this->identifier ]['asn'];
 		}
 
-		return ! empty( $operator ) ? $operator : null;
+		return ! empty($operator) ? $operator : null;
 	}
 
 	/**
@@ -202,7 +210,7 @@ class IP extends Base {
 	 * @return array|null
 	 */
 	public function get_continent(): ?array {
-		if ( ! isset( $this->data[ $this->identifier ]['continent'] ) ) {
+		if ( ! isset($this->data[ $this->identifier ]['continent']) ) {
 			return null;
 		}
 
@@ -227,15 +235,15 @@ class IP extends Base {
 		}
 
 		$parts = [];
-		if ( ! empty( $continent['name'] ) ) {
+		if ( ! empty($continent['name']) ) {
 			$parts[] = $continent['name'];
 		}
 
-		if ( ! empty( $continent['code'] ) ) {
-			$parts[] = "({$continent['code']})";
+		if ( ! empty($continent['code']) ) {
+			$parts[] = "({$continent["code"]})";
 		}
 
-		return empty( $parts ) ? null : implode( ' ', $parts );
+		return empty($parts) ? null : implode(' ', $parts);
 	}
 
 	/**
@@ -244,13 +252,13 @@ class IP extends Base {
 	 * @return array|null
 	 */
 	public function get_country(): ?array {
-		if ( ! isset( $this->data[ $this->identifier ]['country'] ) ) {
+		if ( ! isset($this->data[ $this->identifier ]['country']) ) {
 			return null;
 		}
 
 		return [
-			'name'  => $this->data[ $this->identifier ]['country'] ?? null,
-			'code'  => $this->data[ $this->identifier ]['isocode'] ?? null,
+			'name' => $this->data[ $this->identifier ]['country'] ?? null,
+			'code' => $this->data[ $this->identifier ]['isocode'] ?? null,
 			'is_eu' => ( $this->data[ $this->identifier ]['europe'] ?? null ) === 1,
 		];
 	}
@@ -270,21 +278,20 @@ class IP extends Base {
 		}
 
 		$parts = [];
-		if ( ! empty( $country['name'] ) ) {
+		if ( ! empty($country['name']) ) {
 			$parts[] = $country['name'];
 		}
 
-		if ( ! empty( $country['code'] ) ) {
-			$parts[] = "({$country['code']})";
+		if ( ! empty($country['code']) ) {
+			$parts[] = "({$country["code"]})";
 		}
 
-		if ( ! empty( $country['is_eu'] ) ) {
+		if ( ! empty($country['is_eu']) ) {
 			$parts[] = '🇪🇺';
 		}
 
-		return empty( $parts ) ? null : implode( ' ', $parts );
+		return empty($parts) ? null : implode(' ', $parts);
 	}
-
 
 	/**
 	 * Get region information
@@ -292,7 +299,7 @@ class IP extends Base {
 	 * @return array|null
 	 */
 	public function get_region(): ?array {
-		if ( ! isset( $this->data[ $this->identifier ]['region'] ) ) {
+		if ( ! isset($this->data[ $this->identifier ]['region']) ) {
 			return null;
 		}
 
@@ -317,15 +324,15 @@ class IP extends Base {
 		}
 
 		$parts = [];
-		if ( ! empty( $region['name'] ) ) {
+		if ( ! empty($region['name']) ) {
 			$parts[] = $region['name'];
 		}
 
-		if ( ! empty( $region['code'] ) ) {
-			$parts[] = "({$region['code']})";
+		if ( ! empty($region['code']) ) {
+			$parts[] = "({$region["code"]})";
 		}
 
-		return empty( $parts ) ? null : implode( ' ', $parts );
+		return empty($parts) ? null : implode(' ', $parts);
 	}
 
 	/**
@@ -337,14 +344,14 @@ class IP extends Base {
 	 * @return string|null Formatted address string or null if no address info
 	 */
 	public function get_formatted_address(): ?string {
-		$parts = array_filter( [
+		$parts = array_filter([
 			$this->get_city(),
 			$this->get_formatted_region(),
 			$this->get_formatted_country(),
 			$this->get_postcode(),
-		] );
+		]);
 
-		return empty( $parts ) ? null : implode( ', ', $parts );
+		return empty($parts) ? null : implode(', ', $parts);
 	}
 
 	/**
@@ -371,12 +378,15 @@ class IP extends Base {
 	 * @return array|null
 	 */
 	public function get_coordinates(): ?array {
-		if ( ! isset( $this->data[ $this->identifier ]['latitude'] ) || ! isset( $this->data[ $this->identifier ]['longitude'] ) ) {
+		if (
+			! isset($this->data[ $this->identifier ]['latitude']) ||
+			! isset($this->data[ $this->identifier ]['longitude'])
+		) {
 			return null;
 		}
 
 		return [
-			'latitude'  => (float) $this->data[ $this->identifier ]['latitude'],
+			'latitude' => (float) $this->data[ $this->identifier ]['latitude'],
 			'longitude' => (float) $this->data[ $this->identifier ]['longitude'],
 		];
 	}
@@ -395,13 +405,13 @@ class IP extends Base {
 			return null;
 		}
 
-		$lat  = $coordinates['latitude'];
+		$lat = $coordinates['latitude'];
 		$long = $coordinates['longitude'];
 
-		$lat_direction  = $lat >= 0 ? '°N' : '°S';
+		$lat_direction = $lat >= 0 ? '°N' : '°S';
 		$long_direction = $long >= 0 ? '°E' : '°W';
 
-		return abs( $lat ) . $lat_direction . ', ' . abs( $long ) . $long_direction;
+		return abs($lat) . $lat_direction . ', ' . abs($long) . $long_direction;
 	}
 
 	/**
@@ -416,8 +426,9 @@ class IP extends Base {
 		}
 
 		return self::MAP_URLS['google'] .
-				esc_attr( $coordinates['latitude'] ) . ',' .
-				esc_attr( $coordinates['longitude'] );
+			esc_attr($coordinates['latitude']) .
+			',' .
+			esc_attr($coordinates['longitude']);
 	}
 
 	/**
@@ -432,8 +443,9 @@ class IP extends Base {
 		}
 
 		return self::MAP_URLS['apple'] .
-				esc_attr( $coordinates['latitude'] ) . ',' .
-				esc_attr( $coordinates['longitude'] );
+			esc_attr($coordinates['latitude']) .
+			',' .
+			esc_attr($coordinates['longitude']);
 	}
 
 	/**
@@ -448,8 +460,9 @@ class IP extends Base {
 		}
 
 		return self::MAP_URLS['bing'] .
-				esc_attr( $coordinates['latitude'] ) . '~' .
-				esc_attr( $coordinates['longitude'] );
+			esc_attr($coordinates['latitude']) .
+			'~' .
+			esc_attr($coordinates['longitude']);
 	}
 
 	/**
@@ -464,9 +477,10 @@ class IP extends Base {
 		}
 
 		return self::MAP_URLS['osm'] .
-				esc_attr( $coordinates['latitude'] ) .
-				'&mlon=' . esc_attr( $coordinates['longitude'] ) .
-				'&zoom=12';
+			esc_attr($coordinates['latitude']) .
+			'&mlon=' .
+			esc_attr($coordinates['longitude']) .
+			'&zoom=12';
 	}
 
 	/**
@@ -477,9 +491,9 @@ class IP extends Base {
 	public function get_map_urls(): array {
 		return [
 			'google' => $this->get_google_maps_url(),
-			'apple'  => $this->get_apple_maps_url(),
-			'bing'   => $this->get_bing_maps_url(),
-			'osm'    => $this->get_openstreetmap_url(),
+			'apple' => $this->get_apple_maps_url(),
+			'bing' => $this->get_bing_maps_url(),
+			'osm' => $this->get_openstreetmap_url(),
 		];
 	}
 
@@ -489,14 +503,17 @@ class IP extends Base {
 	 * @return array|null
 	 */
 	public function get_currency(): ?array {
-		if ( ! isset( $this->data[ $this->identifier ]['currency'] ) ) {
+		if ( ! isset($this->data[ $this->identifier ]['currency']) ) {
 			return null;
 		}
 
 		return [
-			'code'   => $this->data[ $this->identifier ]['currency']['code'] ?? null,
-			'name'   => $this->data[ $this->identifier ]['currency']['name'] ?? null,
-			'symbol' => $this->data[ $this->identifier ]['currency']['symbol'] ?? null,
+			'code' =>
+				$this->data[ $this->identifier ]['currency']['code'] ?? null,
+			'name' =>
+				$this->data[ $this->identifier ]['currency']['name'] ?? null,
+			'symbol' =>
+				$this->data[ $this->identifier ]['currency']['symbol'] ?? null,
 		];
 	}
 
@@ -518,19 +535,21 @@ class IP extends Base {
 
 		$currency_parts = [];
 
-		if ( ! empty( $currency['symbol'] ) ) {
+		if ( ! empty($currency['symbol']) ) {
 			$currency_parts[] = $currency['symbol'];
 		}
 
-		if ( ! empty( $currency['code'] ) ) {
+		if ( ! empty($currency['code']) ) {
 			$currency_parts[] = $currency['code'];
 		}
 
-		if ( ! empty( $currency['name'] ) ) {
-			$currency_parts[] = "({$currency['name']})";
+		if ( ! empty($currency['name']) ) {
+			$currency_parts[] = "({$currency["name"]})";
 		}
 
-		return empty( $currency_parts ) ? null : implode( $separator, $currency_parts );
+		return empty($currency_parts)
+			? null
+			: implode($separator, $currency_parts);
 	}
 
 	/**
@@ -551,7 +570,7 @@ class IP extends Base {
 	public function is_vpn(): ?bool {
 		$type = $this->get_type();
 
-		return $type !== null ? strtolower( $type ) === 'vpn' : null;
+		return $type !== null ? strtolower($type) === 'vpn' : null;
 	}
 
 	/**
@@ -560,19 +579,19 @@ class IP extends Base {
 	 * @return array|null Array of operator details or null if not available
 	 */
 	public function get_operator_details(): ?array {
-		if ( ! isset( $this->data[ $this->identifier ]['operator'] ) ) {
+		if ( ! isset($this->data[ $this->identifier ]['operator']) ) {
 			return null;
 		}
 
 		$operator = $this->data[ $this->identifier ]['operator'];
 
 		return [
-			'name'       => $operator['name'] ?? null,
-			'url'        => $operator['url'] ?? null,
-			'anonymity'  => $operator['anonymity'] ?? null,
+			'name' => $operator['name'] ?? null,
+			'url' => $operator['url'] ?? null,
+			'anonymity' => $operator['anonymity'] ?? null,
 			'popularity' => $operator['popularity'] ?? null,
-			'protocols'  => $operator['protocols'] ?? [],
-			'policies'   => $operator['policies'] ?? [],
+			'protocols' => $operator['protocols'] ?? [],
+			'policies' => $operator['policies'] ?? [],
 		];
 	}
 
@@ -600,15 +619,15 @@ class IP extends Base {
 		}
 
 		$parts = [];
-		if ( ! empty( $operator['name'] ) ) {
+		if ( ! empty($operator['name']) ) {
 			$parts[] = $operator['name'];
 		}
 
-		if ( ! empty( $operator['asn'] ) ) {
-			$parts[] = "({$operator['asn']})";
+		if ( ! empty($operator['asn']) ) {
+			$parts[] = "({$operator["asn"]})";
 		}
 
-		return empty( $parts ) ? null : implode( ' ', $parts );
+		return empty($parts) ? null : implode(' ', $parts);
 	}
 
 	/**
@@ -627,11 +646,11 @@ class IP extends Base {
 
 		$parts = [];
 		foreach ( $history as $type => $count ) {
-			$readable_type = ucwords( str_replace( '_', ' ', $type ) );
-			$parts[]       = "$readable_type: $count";
+			$readable_type = ucwords(str_replace('_', ' ', $type));
+			$parts[] = "$readable_type: $count";
 		}
 
-		return empty( $parts ) ? null : implode( ', ', $parts );
+		return empty($parts) ? null : implode(', ', $parts);
 	}
 
 	/**
@@ -650,11 +669,11 @@ class IP extends Base {
 
 		$parts = [];
 		foreach ( $devices as $type => $count ) {
-			$readable_type = ucfirst( $type );
-			$parts[]       = "$readable_type: $count";
+			$readable_type = ucfirst($type);
+			$parts[] = "$readable_type: $count";
 		}
 
-		return empty( $parts ) ? null : implode( ', ', $parts );
+		return empty($parts) ? null : implode(', ', $parts);
 	}
 
 	/**
@@ -664,7 +683,9 @@ class IP extends Base {
 	 *
 	 * @return bool True if risk score exceeds threshold
 	 */
-	public function is_high_risk( int $threshold = self::RISK_HIGH_THRESHOLD ): bool {
+	public function is_high_risk(
+		int $threshold = self::RISK_HIGH_THRESHOLD,
+	): bool {
 		return ( $this->get_risk_score() ?? 0 ) > $threshold;
 	}
 }

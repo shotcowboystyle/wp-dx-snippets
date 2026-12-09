@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "language": "en,en-GB",
+  "dictionaries": [
+    "php",
+    "html",
+    "css",
+    "node",
+    "npm",
+    "companies",
+    "softwareTerms",
+    "repo-words"
+  ],
+  "dictionaryDefinitions": [
+    {
+      "name": "repo-words",
+      "path": "./cspell-words.txt",
+      "addWords": true,
+      "description": "Domain terms used across the packages (WordPress, EDD, payment, geo APIs)."
+    }
+  ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/vendor/**",
+    "**/coverage/**",
+    "pnpm-lock.yaml",
+    "composer.lock",
+    "**/*.min.js",
+    "packages/wp-register-reports/assets/js/chart.js",
+    "packages/wp-countries/src/**",
+    "packages/wp-ipinfo/src/Utils/Locations.php",
+    "packages/wp-money/src/Currencies.php",
+    "packages/wp-email-utils/src/Data/**",
+    "packages/wp-faker/src/**",
+    "packages/wp-referrer-utils/src/**",
+    "packages/wp-user-agent-utils/src/**",
+    "packages/wp-conditions/src/Options/**",
+    ".turbo/**",
+    ".config/cspell-words.txt"
+  ],
+  "ignoreRegExpList": [
+    "/[a-f0-9]{16,}/gi",
+    "/data:[^\\s'\"]+/g",
+    "/\\\\'/g"
+  ]
+}

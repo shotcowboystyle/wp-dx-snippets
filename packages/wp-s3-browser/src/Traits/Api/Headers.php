@@ -4,18 +4,18 @@
  *
  * Provides header building functionality for various S3 operations.
  *
- * @package     ArrayPress\S3\Traits\Api
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits\Api
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Api;
+namespace Shotcowboystyle\S3\Traits\Api;
 
-use ArrayPress\S3\Utils\Encode;
+use Shotcowboystyle\S3\Utils\Encode;
 
 /**
  * Trait Headers
@@ -29,7 +29,7 @@ trait Headers {
 	 *
 	 * @var string
 	 */
-	private string $user_agent = 'ArrayPress-S3-Client/1.0';
+	private string $user_agent = 'Shotcowboystyle-S3-Client/1.0';
 
 	/**
 	 * Get the user agent, naming the WordPress and PHP versions
@@ -40,7 +40,12 @@ trait Headers {
 	 * @return string
 	 */
 	public function get_enhanced_user_agent(): string {
-		return sprintf( '%s WordPress/%s PHP/%s', $this->user_agent, get_bloginfo( 'version' ), PHP_VERSION );
+		return sprintf(
+			'%s WordPress/%s PHP/%s',
+			$this->user_agent,
+			get_bloginfo('version'),
+			PHP_VERSION,
+		);
 	}
 
 	/**
@@ -50,8 +55,13 @@ trait Headers {
 	 *
 	 * @return array
 	 */
-	public function get_base_request_headers( array $additional_headers = [] ): array {
-		return array_merge( [ 'User-Agent' => $this->get_enhanced_user_agent() ], $additional_headers );
+	public function get_base_request_headers(
+		array $additional_headers = [],
+	): array {
+		return array_merge(
+			[ 'User-Agent' => $this->get_enhanced_user_agent() ],
+			$additional_headers,
+		);
 	}
 
 	/**
@@ -71,7 +81,7 @@ trait Headers {
 		string $source_bucket,
 		string $source_key,
 		string $target_bucket,
-		string $target_key
+		string $target_key,
 	): array {
 		// x-amz-copy-source must be part of the signature. S3 requires every
 		// x-amz-* header sent to appear in SignedHeaders, so adding it after
@@ -83,7 +93,10 @@ trait Headers {
 			$target_key,
 			[],
 			'',
-			[ 'x-amz-copy-source' => $source_bucket . '/' . Encode::object_key( $source_key ) ]
+			[
+				'x-amz-copy-source' =>
+					$source_bucket . '/' . Encode::object_key($source_key),
+			],
 		);
 	}
 
@@ -98,8 +111,11 @@ trait Headers {
 	 *
 	 * @return array Complete headers array for delete operation
 	 */
-	protected function build_delete_headers( string $bucket, string $object_key ): array {
-		$headers = $this->generate_auth_headers( 'DELETE', $bucket, $object_key );
+	protected function build_delete_headers(
+		string $bucket,
+		string $object_key,
+	): array {
+		$headers = $this->generate_auth_headers('DELETE', $bucket, $object_key);
 
 		// Content-Length header is required for DELETE operations
 		$headers['Content-Length'] = '0';
@@ -117,8 +133,11 @@ trait Headers {
 	 *
 	 * @return array Complete headers array for HEAD operation
 	 */
-	protected function build_head_headers( string $bucket, string $object_key ): array {
-		return $this->generate_auth_headers( 'HEAD', $bucket, $object_key );
+	protected function build_head_headers(
+		string $bucket,
+		string $object_key,
+	): array {
+		return $this->generate_auth_headers('HEAD', $bucket, $object_key);
 	}
 
 	/**
@@ -132,12 +151,17 @@ trait Headers {
 	 *
 	 * @return array Complete headers array for batch delete operation
 	 */
-	protected function build_batch_delete_headers( string $bucket, string $delete_xml ): array {
-		$headers = $this->generate_auth_headers( 'POST', $bucket, '', [ 'delete' => '' ] );
+	protected function build_batch_delete_headers(
+		string $bucket,
+		string $delete_xml,
+	): array {
+		$headers = $this->generate_auth_headers('POST', $bucket, '', [
+			'delete' => '',
+		]);
 
-		$headers['Content-Type']   = 'application/xml';
-		$headers['Content-MD5']    = base64_encode( md5( $delete_xml, true ) );
-		$headers['Content-Length'] = (string) strlen( $delete_xml );
+		$headers['Content-Type'] = 'application/xml';
+		$headers['Content-MD5'] = base64_encode(md5($delete_xml, true));
+		$headers['Content-Length'] = (string) strlen($delete_xml);
 
 		return $headers;
 	}

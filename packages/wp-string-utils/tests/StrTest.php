@@ -118,8 +118,8 @@ final class StrTest extends TestCase {
 	 * initials takes the first letter of each word.
 	 */
 	public function test_initials(): void {
-		$this->assertSame( 'DS', Str::initials( 'Curtis Blanton' ) );
-		$this->assertSame( 'D', Str::initials( 'Curtis Blanton', 1 ) );
+		$this->assertSame( 'CB', Str::initials( 'Curtis Blanton' ) );
+		$this->assertSame( 'C', Str::initials( 'Curtis Blanton', 1 ) );
 		$this->assertSame( '', Str::initials( '   ' ) );
 	}
 

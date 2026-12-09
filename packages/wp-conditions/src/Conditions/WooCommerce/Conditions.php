@@ -4,16 +4,16 @@
  *
  * Aggregates all WooCommerce conditions from separate classes.
  *
- * @package     ArrayPress\Conditions\Conditions\WooCommerce
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Conditions\WooCommerce
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Conditions\WooCommerce;
+namespace Shotcowboystyle\Conditions\Conditions\WooCommerce;
 
 /**
  * Class Conditions
@@ -36,7 +36,7 @@ class Conditions {
 			Customer::get_all(),
 			Order::get_all(),
 			Product::get_all(),
-			Store::get_all()
+			Store::get_all(),
 		);
 	}
 
@@ -50,14 +50,14 @@ class Conditions {
 	 * @since 1.0.0
 	 */
 	public static function get_by_category( string $category ): array {
-		return match ( strtolower( $category ) ) {
-			'cart'     => Cart::get_all(),
+		return match ( strtolower($category) ) {
+			'cart' => Cart::get_all(),
 			'checkout' => Checkout::get_all(),
 			'customer' => Customer::get_all(),
-			'order'    => Order::get_all(),
-			'product'  => Product::get_all(),
-			'store'    => Store::get_all(),
-			default    => [],
+			'order' => Order::get_all(),
+			'product' => Product::get_all(),
+			'store' => Store::get_all(),
+			default => [],
 		};
 	}
 
@@ -70,12 +70,12 @@ class Conditions {
 	 */
 	public static function get_categories(): array {
 		return [
-			'cart'     => __( 'Cart', 'arraypress' ),
-			'checkout' => __( 'Checkout', 'arraypress' ),
-			'customer' => __( 'Customer', 'arraypress' ),
-			'order'    => __( 'Order', 'arraypress' ),
-			'product'  => __( 'Product', 'arraypress' ),
-			'store'    => __( 'Store', 'arraypress' ),
+			'cart' => __('Cart', 'shotcowboystyle'),
+			'checkout' => __('Checkout', 'shotcowboystyle'),
+			'customer' => __('Customer', 'shotcowboystyle'),
+			'order' => __('Order', 'shotcowboystyle'),
+			'product' => __('Product', 'shotcowboystyle'),
+			'store' => __('Store', 'shotcowboystyle'),
 		];
 	}
 }

@@ -1,0 +1,9 @@
+# Report: `pnpm deadcode` -- shipmonk/dead-code-detector findings across all
+# packages. Public library API that only consumers call shows up here too;
+# read with judgment.
+includes:
+  - phpstan-base.neon
+
+parameters:
+  shipmonkDeadCode:
+    reportTransitivelyDeadMethodAsSeparateError: true

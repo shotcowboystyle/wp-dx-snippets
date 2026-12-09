@@ -257,7 +257,7 @@ final class FormatTest extends TestCase {
 		$this->assertSame( 'PB', Text::initials( 'Peanut Butter Pork Chop Vol 1', from_start: true ) );
 
 		$this->assertSame( 'WB', Text::initials( 'William Curtis Blanton' ) );
-		$this->assertSame( 'DM', Text::initials( 'William Curtis Blanton', from_start: true ) );
+		$this->assertSame( 'WC', Text::initials( 'William Curtis Blanton', from_start: true ) );
 	}
 
 	public function test_a_single_word_is_unaffected_by_the_mode(): void {
@@ -269,7 +269,7 @@ final class FormatTest extends TestCase {
 		$title = 'Peanut Butter Pork Chop Vol 1';
 
 		$this->assertStringContainsString( 'P1', rawurldecode( Avatar::svg( $title ) ) );
-		$this->assertStringContainsString( 'TE', rawurldecode( Avatar::svg( $title, from_start: true ) ) );
+		$this->assertStringContainsString( 'PB', rawurldecode( Avatar::svg( $title, from_start: true ) ) );
 	}
 
 	/**

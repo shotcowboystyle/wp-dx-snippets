@@ -4,19 +4,19 @@
  *
  * Provides commission-related utilities for EDD conditions.
  *
- * @package     ArrayPress\Conditions\Helpers\EDD
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Helpers\EDD
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\EDD;
+namespace Shotcowboystyle\Conditions\Integrations\EDD;
 
-use ArrayPress\Conditions\Helpers\DateTime;
-use ArrayPress\Conditions\Helpers\Parse;
+use Shotcowboystyle\Conditions\Helpers\DateTime;
+use Shotcowboystyle\Conditions\Helpers\Parse;
 
 /**
  * Class Commission
@@ -33,11 +33,14 @@ class Commission {
 	 * @return object|null
 	 */
 	public static function get( array $args ): ?object {
-		if ( ! isset( $args['commission_id'] ) || ! function_exists( 'eddc_get_commission' ) ) {
+		if (
+			! isset($args['commission_id']) ||
+			! function_exists('eddc_get_commission')
+		) {
 			return null;
 		}
 
-		return eddc_get_commission( $args['commission_id'] );
+		return eddc_get_commission($args['commission_id']);
 	}
 
 	/**
@@ -63,7 +66,7 @@ class Commission {
 	 * @return float
 	 */
 	public static function get_amount( array $args ): float {
-		$commission = self::get( $args );
+		$commission = self::get($args);
 
 		return $commission ? (float) $commission->amount : 0.0;
 	}
@@ -76,7 +79,7 @@ class Commission {
 	 * @return float
 	 */
 	public static function get_rate( array $args ): float {
-		$commission = self::get( $args );
+		$commission = self::get($args);
 
 		return $commission ? (float) $commission->rate : 0.0;
 	}
@@ -93,7 +96,7 @@ class Commission {
 	 * @return string
 	 */
 	public static function get_status( array $args ): string {
-		$commission = self::get( $args );
+		$commission = self::get($args);
 
 		return $commission ? $commission->status : '';
 	}
@@ -106,9 +109,9 @@ class Commission {
 	 * @return string
 	 */
 	public static function get_type( array $args ): string {
-		$commission = self::get( $args );
+		$commission = self::get($args);
 
-		return $commission ? ( $commission->type ?? 'percentage' ) : '';
+		return $commission ? $commission->type ?? 'percentage' : '';
 	}
 
 	/**
@@ -120,15 +123,15 @@ class Commission {
 		return [
 			[
 				'value' => 'unpaid',
-				'label' => __( 'Unpaid', 'arraypress' ),
+				'label' => __('Unpaid', 'shotcowboystyle'),
 			],
 			[
 				'value' => 'paid',
-				'label' => __( 'Paid', 'arraypress' ),
+				'label' => __('Paid', 'shotcowboystyle'),
 			],
 			[
 				'value' => 'revoked',
-				'label' => __( 'Revoked', 'arraypress' ),
+				'label' => __('Revoked', 'shotcowboystyle'),
 			],
 		];
 	}
@@ -142,11 +145,11 @@ class Commission {
 		return [
 			[
 				'value' => 'percentage',
-				'label' => __( 'Percentage', 'arraypress' ),
+				'label' => __('Percentage', 'shotcowboystyle'),
 			],
 			[
 				'value' => 'flat',
-				'label' => __( 'Flat Amount', 'arraypress' ),
+				'label' => __('Flat Amount', 'shotcowboystyle'),
 			],
 		];
 	}
@@ -163,7 +166,7 @@ class Commission {
 	 * @return int
 	 */
 	public static function get_product_id( array $args ): int {
-		$commission = self::get( $args );
+		$commission = self::get($args);
 
 		return $commission ? (int) $commission->download_id : 0;
 	}
@@ -176,7 +179,7 @@ class Commission {
 	 * @return int
 	 */
 	public static function get_price_id( array $args ): int {
-		$commission = self::get( $args );
+		$commission = self::get($args);
 
 		return $commission ? (int) ( $commission->price_id ?? 0 ) : 0;
 	}
@@ -189,15 +192,17 @@ class Commission {
 	 * @return array<int>
 	 */
 	public static function get_category_ids( array $args ): array {
-		$product_id = self::get_product_id( $args );
+		$product_id = self::get_product_id($args);
 
 		if ( ! $product_id ) {
 			return [];
 		}
 
-		$terms = wp_get_object_terms( $product_id, 'download_category', [ 'fields' => 'ids' ] );
+		$terms = wp_get_object_terms($product_id, 'download_category', [
+			'fields' => 'ids',
+		]);
 
-		return is_array( $terms ) ? $terms : [];
+		return is_array($terms) ? $terms : [];
 	}
 
 	/**
@@ -208,15 +213,17 @@ class Commission {
 	 * @return array<int>
 	 */
 	public static function get_tag_ids( array $args ): array {
-		$product_id = self::get_product_id( $args );
+		$product_id = self::get_product_id($args);
 
 		if ( ! $product_id ) {
 			return [];
 		}
 
-		$terms = wp_get_object_terms( $product_id, 'download_tag', [ 'fields' => 'ids' ] );
+		$terms = wp_get_object_terms($product_id, 'download_tag', [
+			'fields' => 'ids',
+		]);
 
-		return is_array( $terms ) ? $terms : [];
+		return is_array($terms) ? $terms : [];
 	}
 
 	/** -------------------------------------------------------------------------
@@ -231,7 +238,7 @@ class Commission {
 	 * @return int
 	 */
 	public static function get_user_id( array $args ): int {
-		$commission = self::get( $args );
+		$commission = self::get($args);
 
 		return $commission ? (int) $commission->user_id : 0;
 	}
@@ -244,13 +251,13 @@ class Commission {
 	 * @return string
 	 */
 	public static function get_user_email( array $args ): string {
-		$user_id = self::get_user_id( $args );
+		$user_id = self::get_user_id($args);
 
 		if ( ! $user_id ) {
 			return '';
 		}
 
-		$user = get_userdata( $user_id );
+		$user = get_userdata($user_id);
 
 		return $user ? $user->user_email : '';
 	}
@@ -267,7 +274,7 @@ class Commission {
 	 * @return int
 	 */
 	public static function get_order_id( array $args ): int {
-		$commission = self::get( $args );
+		$commission = self::get($args);
 
 		return $commission ? (int) $commission->payment_id : 0;
 	}
@@ -284,13 +291,13 @@ class Commission {
 	 * @return string Y-m-d formatted date or empty string.
 	 */
 	public static function get_date_created( array $args ): string {
-		$commission = self::get( $args );
+		$commission = self::get($args);
 
-		if ( ! $commission || empty( $commission->date_created ) ) {
+		if ( ! $commission || empty($commission->date_created) ) {
 			return '';
 		}
 
-		return wp_date( 'Y-m-d', strtotime( $commission->date_created ) );
+		return wp_date('Y-m-d', strtotime($commission->date_created));
 	}
 
 	/**
@@ -301,13 +308,13 @@ class Commission {
 	 * @return string Y-m-d formatted date or empty string.
 	 */
 	public static function get_date_paid( array $args ): string {
-		$commission = self::get( $args );
+		$commission = self::get($args);
 
-		if ( ! $commission || empty( $commission->date_paid ) ) {
+		if ( ! $commission || empty($commission->date_paid) ) {
 			return '';
 		}
 
-		return wp_date( 'Y-m-d', strtotime( $commission->date_paid ) );
+		return wp_date('Y-m-d', strtotime($commission->date_paid));
 	}
 
 	/**
@@ -318,14 +325,14 @@ class Commission {
 	 * @return int
 	 */
 	public static function get_age( array $args ): int {
-		$commission = self::get( $args );
+		$commission = self::get($args);
 
-		if ( ! $commission || empty( $commission->date_created ) ) {
+		if ( ! $commission || empty($commission->date_created) ) {
 			return 0;
 		}
 
-		$parsed = Parse::number_unit( $args );
+		$parsed = Parse::number_unit($args);
 
-		return DateTime::get_age( $commission->date_created, $parsed['unit'] );
+		return DateTime::get_age($commission->date_created, $parsed['unit']);
 	}
 }

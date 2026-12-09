@@ -49,7 +49,7 @@ trait Dashboard {
 			'offset' => $offset,
 		] );
 
-		if ( $this->enable_cache && ! $force_check ) {
+		if ( $this->is_cache_enabled() && ! $force_check ) {
 			$cached_data = get_transient( $cache_key );
 			if ( false !== $cached_data ) {
 				return $cached_data;
@@ -66,8 +66,8 @@ trait Dashboard {
 
 		if ( ! is_wp_error( $response ) ) {
 			$response = new DetectionEntry( $response );
-			if ( $this->enable_cache ) {
-				set_transient( $cache_key, $response, $this->cache_expiration );
+			if ( $this->is_cache_enabled() ) {
+				set_transient( $cache_key, $response, $this->get_cache_expiration() );
 			}
 		}
 
@@ -106,7 +106,7 @@ trait Dashboard {
 	public function export_tags( array $options = [], bool $force_check = false ) {
 		$cache_key = $this->get_cache_key( 'tags', $options );
 
-		if ( $this->enable_cache && ! $force_check ) {
+		if ( $this->is_cache_enabled() && ! $force_check ) {
 			$cached_data = get_transient( $cache_key );
 			if ( false !== $cached_data ) {
 				return $cached_data;
@@ -135,8 +135,8 @@ trait Dashboard {
 
 		if ( ! is_wp_error( $response ) ) {
 			$response = new TagEntry( $response );
-			if ( $this->enable_cache ) {
-				set_transient( $cache_key, $response, $this->cache_expiration );
+			if ( $this->is_cache_enabled() ) {
+				set_transient( $cache_key, $response, $this->get_cache_expiration() );
 			}
 		}
 
@@ -173,7 +173,7 @@ trait Dashboard {
 	public function export_queries( bool $force_check = false ) {
 		$cache_key = $this->get_cache_key( 'queries_30day' );
 
-		if ( $this->enable_cache && ! $force_check ) {
+		if ( $this->is_cache_enabled() && ! $force_check ) {
 			$cached_data = get_transient( $cache_key );
 			if ( false !== $cached_data ) {
 				return $cached_data;
@@ -185,8 +185,8 @@ trait Dashboard {
 
 		if ( ! is_wp_error( $response ) ) {
 			$response = new QueryStatistics( $response );
-			if ( $this->enable_cache ) {
-				set_transient( $cache_key, $response, $this->cache_expiration );
+			if ( $this->is_cache_enabled() ) {
+				set_transient( $cache_key, $response, $this->get_cache_expiration() );
 			}
 		}
 
@@ -238,7 +238,7 @@ trait Dashboard {
 	public function get_usage( bool $force_check = false ) {
 		$cache_key = $this->get_cache_key( 'usage' );
 
-		if ( $this->enable_cache && ! $force_check ) {
+		if ( $this->is_cache_enabled() && ! $force_check ) {
 			$cached_data = get_transient( $cache_key );
 			if ( false !== $cached_data ) {
 				return $cached_data;
@@ -249,8 +249,8 @@ trait Dashboard {
 
 		if ( ! is_wp_error( $response ) ) {
 			$response = new UsageStatistics( $response );
-			if ( $this->enable_cache ) {
-				set_transient( $cache_key, $response, $this->cache_expiration );
+			if ( $this->is_cache_enabled() ) {
+				set_transient( $cache_key, $response, $this->get_cache_expiration() );
 			}
 		}
 

@@ -177,4 +177,32 @@ final class ClientTest extends TestCase {
 		$this->assertSame( 30, $client->set_failure_ttl( 30 )->get_failure_ttl() );
 		$this->assertSame( 0, $client->set_failure_ttl( -5 )->get_failure_ttl(), 'never negative' );
 	}
+
+	/**
+	 * The dashboard endpoints read $this->enable_cache / $this->cache_expiration,
+	 * properties that do not exist (settings live in cache_settings): every
+	 * call warned and fell through to the network, so the cache never worked.
+	 */
+	public function test_dashboard_exports_are_cached(): void {
+		$client = new Client( 'key' );
+
+		$first  = $client->export_detections( 10 );
+		$second = $client->export_detections( 10 );
+
+		$this->assertNotInstanceOf( WP_Error::class, $first );
+		$this->assertEquals( $first, $second );
+		$this->assertSame( 1, pc_request_count(), 'the second call should come from the transient' );
+
+		$client->export_detections( 10, 0, true );
+		$this->assertSame( 2, pc_request_count(), 'force_check bypasses the cache' );
+	}
+
+	public function test_dashboard_cache_can_be_disabled(): void {
+		$client = new Client( 'key', false );
+
+		$client->export_detections( 10 );
+		$client->export_detections( 10 );
+
+		$this->assertSame( 2, pc_request_count() );
+	}
 }

@@ -17,6 +17,7 @@ declare( strict_types=1 );
 namespace Shotcowboystyle\IPInfo;
 
 use Shotcowboystyle\IPInfo\Info\{Abuse, ASN, Company, Continent, CountryCurrency, CountryFlag, Domains, Privacy};
+use Shotcowboystyle\IPInfo\Utils\Locations;
 
 /**
  * Class Response

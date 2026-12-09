@@ -6,12 +6,12 @@
  * one file so the checker's own directory scan sees a realistic mix, and out
  * of `src` so nothing ships them.
  *
- * @package ArrayPress\FieldKit
+ * @package Shotcowboystyle\FieldKit
  */
 
 declare( strict_types=1 );
 
-namespace ArrayPress\FieldKit\Tests\Fixtures\Composition;
+namespace Shotcowboystyle\FieldKit\Tests\Fixtures\Composition;
 
 /**
  * A trait whose calls all resolve in the class that composes it.

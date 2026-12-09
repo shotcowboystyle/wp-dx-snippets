@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits", "group:monorepos"],
+  "labels": ["dependencies"],
+  "schedule": ["before 6am on Monday"],
+  "timezone": "UTC",
+  "prConcurrentLimit": 5,
+  "commitMessagePrefix": "chore(deps):",
+  "ignoreDeps": ["/^shotcowboystyle\\//", "/^@shotcowboystyle\\//"],
+  "packageRules": [
+    {
+      "description": "One PR for the PHP QA toolchain across every composer.json",
+      "matchManagers": ["composer"],
+      "matchDepTypes": ["require-dev"],
+      "groupName": "PHP dev tools"
+    },
+    {
+      "description": "Automerge patch updates for JS devDependencies",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    }
+  ]
+}

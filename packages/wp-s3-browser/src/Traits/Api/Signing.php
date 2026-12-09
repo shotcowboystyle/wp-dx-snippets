@@ -2,27 +2,27 @@
 /**
  * Authentication Trait
  *
- * Adapts arraypress/wp-s3-signer to this library's signing interface.
+ * Adapts @shotcowboystyle/wp-s3-signer to this library's signing interface.
  *
- * @package     ArrayPress\S3\Traits
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     2.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Api;
+namespace Shotcowboystyle\S3\Traits\Api;
 
-use ArrayPress\S3Signer\Enums\AddressingStyle;
-use ArrayPress\S3Signer\Enums\Method;
-use ArrayPress\S3Signer\Signer as SigV4;
+use Shotcowboystyle\S3Signer\Enums\AddressingStyle;
+use Shotcowboystyle\S3Signer\Enums\Method;
+use Shotcowboystyle\S3Signer\Signer as SigV4;
 
 /**
  * Trait Signing
  *
- * SigV4 itself now lives in arraypress/wp-s3-signer, which has its own test
+ * SigV4 itself now lives in @shotcowboystyle/wp-s3-signer, which has its own test
  * suite and is shared with other products. This trait is the seam: it maps
  * this library's provider objects onto that signer and returns headers in the
  * shape the transport traits already expect.
@@ -49,7 +49,7 @@ trait Signing {
 	private function sigv4(): SigV4 {
 		$endpoint = $this->provider->get_endpoint();
 
-		if ( ! isset( $this->sigv4[ $endpoint ] ) ) {
+		if ( ! isset($this->sigv4[ $endpoint ]) ) {
 			$this->sigv4[ $endpoint ] = new SigV4(
 				$this->access_key,
 				$this->secret_key,
@@ -58,7 +58,7 @@ trait Signing {
 				null,
 				$this->provider->uses_path_style()
 					? AddressingStyle::Path
-					: AddressingStyle::VirtualHosted
+					: AddressingStyle::VirtualHosted,
 			);
 		}
 
@@ -87,20 +87,20 @@ trait Signing {
 		string $object_key = '',
 		array $query_params = [],
 		string $payload = '',
-		array $extra_headers = []
+		array $extra_headers = [],
 	): array {
-		$query = array_map( 'strval', $query_params );
+		$query = array_map('strval', $query_params);
 
 		$request = $this->sigv4()->sign(
-			Method::from( strtoupper( $method ) ),
+			Method::from(strtoupper($method)),
 			$bucket,
 			$object_key,
 			$query,
 			$payload,
-			$extra_headers
+			$extra_headers,
 		);
 
-		$this->debug( 'Signed request', $request->url );
+		$this->debug('Signed request', $request->url);
 
 		// Ask for XML explicitly. Not signed, and not required to be: S3 only
 		// verifies the headers named in SignedHeaders.

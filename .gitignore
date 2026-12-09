@@ -1,5 +1,26 @@
-node_modules/
-.DS_Store
+# Dependencies
+**/node_modules
+**/vendor/
+
+# Logs / caches
 *.log
-dist/
+**/.phpunit.result.cache
+**/.phpunit.cache
+.turbo
+**/.turbo
+.fallow
+.claude/worktrees
+
+# OS / editor
+**/.DS_Store
 .vscode/
+
+# Build / test output
+dist/
+**/coverage/
+.config/phpstan-baseline.neon.tmp
+
+# Libraries: consumers resolve their own versions; locks would pin stale siblings.
+packages/*/composer.lock
+examples/*/composer.lock
+/vendor/

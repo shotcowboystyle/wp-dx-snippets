@@ -4,19 +4,19 @@
  *
  * Provides recipient-related utilities for EDD conditions.
  *
- * @package     ArrayPress\Conditions\Helpers\EDD
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Helpers\EDD
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Integrations\EDD;
+namespace Shotcowboystyle\Conditions\Integrations\EDD;
 
-use ArrayPress\Conditions\Helpers\DateTime;
-use ArrayPress\Conditions\Helpers\Parse;
+use Shotcowboystyle\Conditions\Helpers\DateTime;
+use Shotcowboystyle\Conditions\Helpers\Parse;
 
 /**
  * Class Recipient
@@ -48,14 +48,14 @@ class Recipient {
 	 * @return float
 	 */
 	public static function get_total_earnings( array $args ): float {
-		$user_id = self::get_user_id( $args );
+		$user_id = self::get_user_id($args);
 
-		if ( ! $user_id || ! function_exists( 'eddc_get_unpaid_totals' ) ) {
+		if ( ! $user_id || ! function_exists('eddc_get_unpaid_totals') ) {
 			return 0.0;
 		}
 
-		$paid   = (float) ( eddc_get_paid_totals( $user_id ) ?? 0 );
-		$unpaid = (float) ( eddc_get_unpaid_totals( $user_id ) ?? 0 );
+		$paid = (float) ( eddc_get_paid_totals($user_id) ?? 0 );
+		$unpaid = (float) ( eddc_get_unpaid_totals($user_id) ?? 0 );
 
 		return $paid + $unpaid;
 	}
@@ -68,13 +68,13 @@ class Recipient {
 	 * @return float
 	 */
 	public static function get_paid_earnings( array $args ): float {
-		$user_id = self::get_user_id( $args );
+		$user_id = self::get_user_id($args);
 
-		if ( ! $user_id || ! function_exists( 'eddc_get_paid_totals' ) ) {
+		if ( ! $user_id || ! function_exists('eddc_get_paid_totals') ) {
 			return 0.0;
 		}
 
-		return (float) ( eddc_get_paid_totals( $user_id ) ?? 0 );
+		return (float) ( eddc_get_paid_totals($user_id) ?? 0 );
 	}
 
 	/**
@@ -85,13 +85,13 @@ class Recipient {
 	 * @return float
 	 */
 	public static function get_unpaid_earnings( array $args ): float {
-		$user_id = self::get_user_id( $args );
+		$user_id = self::get_user_id($args);
 
-		if ( ! $user_id || ! function_exists( 'eddc_get_unpaid_totals' ) ) {
+		if ( ! $user_id || ! function_exists('eddc_get_unpaid_totals') ) {
 			return 0.0;
 		}
 
-		return (float) ( eddc_get_unpaid_totals( $user_id ) ?? 0 );
+		return (float) ( eddc_get_unpaid_totals($user_id) ?? 0 );
 	}
 
 	/** -------------------------------------------------------------------------
@@ -106,13 +106,13 @@ class Recipient {
 	 * @return int
 	 */
 	public static function get_total_sales( array $args ): int {
-		$user_id = self::get_user_id( $args );
+		$user_id = self::get_user_id($args);
 
-		if ( ! $user_id || ! function_exists( 'eddc_count_user_commissions' ) ) {
+		if ( ! $user_id || ! function_exists('eddc_count_user_commissions') ) {
 			return 0;
 		}
 
-		return (int) eddc_count_user_commissions( $user_id );
+		return (int) eddc_count_user_commissions($user_id);
 	}
 
 	/**
@@ -123,13 +123,13 @@ class Recipient {
 	 * @return int
 	 */
 	public static function get_unpaid_count( array $args ): int {
-		$user_id = self::get_user_id( $args );
+		$user_id = self::get_user_id($args);
 
-		if ( ! $user_id || ! function_exists( 'eddc_count_user_commissions' ) ) {
+		if ( ! $user_id || ! function_exists('eddc_count_user_commissions') ) {
 			return 0;
 		}
 
-		return (int) eddc_count_user_commissions( $user_id, 'unpaid' );
+		return (int) eddc_count_user_commissions($user_id, 'unpaid');
 	}
 
 	/**
@@ -140,13 +140,13 @@ class Recipient {
 	 * @return int
 	 */
 	public static function get_paid_count( array $args ): int {
-		$user_id = self::get_user_id( $args );
+		$user_id = self::get_user_id($args);
 
-		if ( ! $user_id || ! function_exists( 'eddc_count_user_commissions' ) ) {
+		if ( ! $user_id || ! function_exists('eddc_count_user_commissions') ) {
 			return 0;
 		}
 
-		return (int) eddc_count_user_commissions( $user_id, 'paid' );
+		return (int) eddc_count_user_commissions($user_id, 'paid');
 	}
 
 	/**
@@ -157,13 +157,13 @@ class Recipient {
 	 * @return int
 	 */
 	public static function get_revoked_count( array $args ): int {
-		$user_id = self::get_user_id( $args );
+		$user_id = self::get_user_id($args);
 
-		if ( ! $user_id || ! function_exists( 'eddc_count_user_commissions' ) ) {
+		if ( ! $user_id || ! function_exists('eddc_count_user_commissions') ) {
 			return 0;
 		}
 
-		return (int) eddc_count_user_commissions( $user_id, 'revoked' );
+		return (int) eddc_count_user_commissions($user_id, 'revoked');
 	}
 
 	/** -------------------------------------------------------------------------
@@ -178,21 +178,21 @@ class Recipient {
 	 * @return int
 	 */
 	public static function get_account_age( array $args ): int {
-		$user_id = self::get_user_id( $args );
+		$user_id = self::get_user_id($args);
 
 		if ( ! $user_id ) {
 			return 0;
 		}
 
-		$user = get_userdata( $user_id );
+		$user = get_userdata($user_id);
 
-		if ( ! $user || empty( $user->user_registered ) ) {
+		if ( ! $user || empty($user->user_registered) ) {
 			return 0;
 		}
 
-		$parsed = Parse::number_unit( $args );
+		$parsed = Parse::number_unit($args);
 
-		return DateTime::get_age( $user->user_registered, $parsed['unit'] );
+		return DateTime::get_age($user->user_registered, $parsed['unit']);
 	}
 
 	/**
@@ -203,19 +203,19 @@ class Recipient {
 	 * @return bool
 	 */
 	public static function is_vendor( array $args ): bool {
-		$user_id = self::get_user_id( $args );
+		$user_id = self::get_user_id($args);
 
 		if ( ! $user_id ) {
 			return false;
 		}
 
 		// Check if user has any commissions
-		if ( function_exists( 'eddc_count_user_commissions' ) ) {
-			return eddc_count_user_commissions( $user_id ) > 0;
+		if ( function_exists('eddc_count_user_commissions') ) {
+			return eddc_count_user_commissions($user_id) > 0;
 		}
 
 		// Fallback: check user meta for vendor rate
-		$rate = get_user_meta( $user_id, 'eddc_user_rate', true );
+		$rate = get_user_meta($user_id, 'eddc_user_rate', true);
 
 		return $rate !== '';
 	}
@@ -230,12 +230,12 @@ class Recipient {
 	 * @return float
 	 */
 	public static function get_commission_rate( array $args ): float {
-		$user_id = self::get_user_id( $args );
+		$user_id = self::get_user_id($args);
 
-		if ( ! $user_id || ! function_exists( 'eddc_get_recipient_rate' ) ) {
+		if ( ! $user_id || ! function_exists('eddc_get_recipient_rate') ) {
 			return 0.0;
 		}
 
-		return (float) eddc_get_recipient_rate( $user_id );
+		return (float) eddc_get_recipient_rate($user_id);
 	}
 }

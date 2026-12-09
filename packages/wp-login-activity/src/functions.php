@@ -22,7 +22,12 @@
 
 declare( strict_types=1 );
 
-defined( 'ABSPATH' ) || exit;
+// Composer autoloads this file (autoload.files) in every process that loads
+// the autoloader -- tests, PHPStan, other packages. exit here silently kills
+// those; return just skips the definitions outside WordPress.
+if ( ! defined( 'ABSPATH' ) ) {
+	return;
+}
 
 use Shotcowboystyle\WP\LoginActivity\Plugin;
 use Shotcowboystyle\WP\LoginActivity\Database\Queries\Activity as ActivityQuery;

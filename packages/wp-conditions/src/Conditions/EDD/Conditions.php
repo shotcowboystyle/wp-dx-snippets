@@ -4,16 +4,16 @@
  *
  * Aggregates all Easy Digital Downloads conditions from separate classes.
  *
- * @package     ArrayPress\Conditions\Conditions\BuiltIn
- * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @package     Shotcowboystyle\Conditions\Conditions\BuiltIn
+ * @copyright   Copyright (c) 2026, Shotcowboystyle Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\Conditions\Conditions\EDD;
+namespace Shotcowboystyle\Conditions\Conditions\EDD;
 
 /**
  * Class Conditions
@@ -36,7 +36,7 @@ class Conditions {
 			Product::get_all(),
 			Store::get_all(),
 			Commission::get_all(),
-			Recipient::get_all()
+			Recipient::get_all(),
 		);
 	}
 
@@ -48,16 +48,16 @@ class Conditions {
 	 * @return array<string, array>
 	 */
 	public static function get_by_category( string $category ): array {
-		return match ( strtolower( $category ) ) {
-			'cart'       => Cart::get_all(),
-			'checkout'   => Checkout::get_all(),
-			'customer'   => Customer::get_all(),
-			'order'      => Order::get_all(),
-			'product'    => Product::get_all(),
-			'store'      => Store::get_all(),
+		return match ( strtolower($category) ) {
+			'cart' => Cart::get_all(),
+			'checkout' => Checkout::get_all(),
+			'customer' => Customer::get_all(),
+			'order' => Order::get_all(),
+			'product' => Product::get_all(),
+			'store' => Store::get_all(),
 			'commission' => Commission::get_all(),
-			'recipient'  => Recipient::get_all(),
-			default      => [],
+			'recipient' => Recipient::get_all(),
+			default => [],
 		};
 	}
 
@@ -68,14 +68,14 @@ class Conditions {
 	 */
 	public static function get_categories(): array {
 		return [
-			'cart'       => __( 'Cart', 'arraypress' ),
-			'checkout'   => __( 'Checkout', 'arraypress' ),
-			'customer'   => __( 'Customer', 'arraypress' ),
-			'order'      => __( 'Order', 'arraypress' ),
-			'product'    => __( 'Product', 'arraypress' ),
-			'store'      => __( 'Store', 'arraypress' ),
-			'commission' => __( 'Commission', 'arraypress' ),
-			'recipient'  => __( 'Recipient', 'arraypress' ),
+			'cart' => __('Cart', 'shotcowboystyle'),
+			'checkout' => __('Checkout', 'shotcowboystyle'),
+			'customer' => __('Customer', 'shotcowboystyle'),
+			'order' => __('Order', 'shotcowboystyle'),
+			'product' => __('Product', 'shotcowboystyle'),
+			'store' => __('Store', 'shotcowboystyle'),
+			'commission' => __('Commission', 'shotcowboystyle'),
+			'recipient' => __('Recipient', 'shotcowboystyle'),
 		];
 	}
 
@@ -85,7 +85,7 @@ class Conditions {
 	 * @return bool
 	 */
 	public static function has_commissions(): bool {
-		return function_exists( 'eddc_get_commission' );
+		return function_exists('eddc_get_commission');
 	}
 
 	/**
@@ -100,7 +100,7 @@ class Conditions {
 			Customer::get_all(),
 			Order::get_all(),
 			Product::get_all(),
-			Store::get_all()
+			Store::get_all(),
 		);
 
 		// Only include commission/recipient conditions if add-on is active
@@ -108,7 +108,7 @@ class Conditions {
 			$conditions = array_merge(
 				$conditions,
 				Commission::get_all(),
-				Recipient::get_all()
+				Recipient::get_all(),
 			);
 		}
 

@@ -4,16 +4,16 @@
  *
  * Provides context management and consistent ID generation for tabs, hooks, and actions.
  *
- * @package     ArrayPress\S3\Traits\Shared
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits\Shared
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Shared;
+namespace Shotcowboystyle\S3\Traits\Shared;
 
 trait Context {
 
@@ -66,17 +66,21 @@ trait Context {
 	 *
 	 * @return mixed Filtered value
 	 */
-	protected function apply_contextual_filters( string $base_filter_name, $value, ...$args ) {
+	protected function apply_contextual_filters(
+		string $base_filter_name,
+		$value,
+		...$args,
+	) {
 		// Add context as the last parameter
 		$args[] = $this->context;
 
 		// Apply the general filter first
-		$value = apply_filters( $base_filter_name, $value, ...$args );
+		$value = apply_filters($base_filter_name, $value, ...$args);
 
 		// If we have a context, also apply the context-specific filter
 		if ( $this->has_context() ) {
 			$contextual_filter_name = $base_filter_name . '_' . $this->context;
-			$value                  = apply_filters( $contextual_filter_name, $value, ...$args );
+			$value = apply_filters($contextual_filter_name, $value, ...$args);
 		}
 
 		return $value;

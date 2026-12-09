@@ -4,135 +4,136 @@
  * Handles expand/collapse interactions with smooth animations.
  * Simplified version using event delegation for better performance.
  *
- * @package     ArrayPress\WPFlyout
+ * @package     Shotcowboystyle\WPFlyout
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
 (function ($) {
-    'use strict';
+  'use strict';
+
+  /**
+   * Accordion Handler
+   *
+   * @namespace WPFlyoutAccordion
+   * @since 1.0.0
+   */
+  const Accordion = {
+    /**
+     * Initialize accordion functionality
+     *
+     * Uses event delegation for better performance and dynamic content support.
+     *
+     * @since 1.0.0
+     * @return {void}
+     */
+    init: function () {
+      // Handle accordion clicks using delegation
+      $(document).on('click.wpflyout.accordion', '.wp-flyout-accordion .accordion-header', this.handleClick);
+    },
 
     /**
-     * Accordion Handler
+     * Handle accordion header click
      *
-     * @namespace WPFlyoutAccordion
      * @since 1.0.0
+     * @param {Event} e Click event
+     * @return {void}
      */
-    const Accordion = {
+    handleClick: function (e) {
+      e.preventDefault();
 
-        /**
-         * Initialize accordion functionality
-         *
-         * Uses event delegation for better performance and dynamic content support.
-         *
-         * @since 1.0.0
-         * @return {void}
-         */
-        init: function () {
-            // Handle accordion clicks using delegation
-            $(document).on('click.wpflyout.accordion', '.wp-flyout-accordion .accordion-header', this.handleClick);
-        },
+      /** @type {jQuery} */
+      const $header = $(this);
+      /** @type {jQuery} */
+      const $accordion = $header.closest('.wp-flyout-accordion');
+      /** @type {jQuery} */
+      const $section = $header.closest('.accordion-section');
+      /** @type {jQuery} */
+      const $content = $section.find('.accordion-content');
+      /** @type {boolean} */
+      const allowMultiple = $accordion.data('allow-multiple') === true;
+      /** @type {boolean} */
+      const isOpen = $section.hasClass('is-open');
 
-        /**
-         * Handle accordion header click
-         *
-         * @since 1.0.0
-         * @param {Event} e Click event
-         * @return {void}
-         */
-        handleClick: function (e) {
-            e.preventDefault();
+      // Close others if not allowing multiple
+      if (!allowMultiple && !isOpen) {
+        Accordion.closeOthers($accordion, $section);
+      }
 
-            /** @type {jQuery} */
-            const $header = $(this);
-            /** @type {jQuery} */
-            const $accordion = $header.closest('.wp-flyout-accordion');
-            /** @type {jQuery} */
-            const $section = $header.closest('.accordion-section');
-            /** @type {jQuery} */
-            const $content = $section.find('.accordion-content');
-            /** @type {boolean} */
-            const allowMultiple = $accordion.data('allow-multiple') === true;
-            /** @type {boolean} */
-            const isOpen = $section.hasClass('is-open');
+      // Toggle current section
+      if (isOpen) {
+        Accordion.close($section, $content, $header);
+      } else {
+        Accordion.open($section, $content, $header);
+      }
 
-            // Close others if not allowing multiple
-            if (!allowMultiple && !isOpen) {
-                Accordion.closeOthers($accordion, $section);
-            }
+      // Trigger custom event
+      $section.trigger('accordion:toggled', { isOpen: !isOpen });
+    },
 
-            // Toggle current section
-            if (isOpen) {
-                Accordion.close($section, $content, $header);
-            } else {
-                Accordion.open($section, $content, $header);
-            }
+    /**
+     * Open an accordion section
+     *
+     * @since 1.0.0
+     * @param {jQuery} $section Section element
+     * @param {jQuery} $content Content element
+     * @param {jQuery} $header  Header button element
+     * @return {void}
+     */
+    open: function ($section, $content, $header) {
+      $section.addClass('is-open');
+      $content.slideDown(300, function () {
+        $section.trigger('accordion:opened');
+      });
+      $header.attr('aria-expanded', 'true');
+    },
 
-            // Trigger custom event
-            $section.trigger('accordion:toggled', {isOpen: !isOpen});
-        },
+    /**
+     * Close an accordion section
+     *
+     * @since 1.0.0
+     * @param {jQuery} $section Section element
+     * @param {jQuery} $content Content element
+     * @param {jQuery} $header  Header button element
+     * @return {void}
+     */
+    close: function ($section, $content, $header) {
+      $section.removeClass('is-open');
+      $content.slideUp(300, function () {
+        $section.trigger('accordion:closed');
+      });
+      $header.attr('aria-expanded', 'false');
+    },
 
-        /**
-         * Open an accordion section
-         *
-         * @since 1.0.0
-         * @param {jQuery} $section Section element
-         * @param {jQuery} $content Content element
-         * @param {jQuery} $header  Header button element
-         * @return {void}
-         */
-        open: function ($section, $content, $header) {
-            $section.addClass('is-open');
-            $content.slideDown(300, function () {
-                $section.trigger('accordion:opened');
-            });
-            $header.attr('aria-expanded', 'true');
-        },
+    /**
+     * Close all other sections in accordion
+     *
+     * @since 1.0.0
+     * @param {jQuery} $accordion Accordion container
+     * @param {jQuery} $current   Current section to keep open
+     * @return {void}
+     */
+    closeOthers: function ($accordion, $current) {
+      $accordion
+        .find('.accordion-section.is-open')
+        .not($current)
+        .each(function () {
+          /** @type {jQuery} */
+          const $section = $(this);
+          /** @type {jQuery} */
+          const $content = $section.find('.accordion-content');
+          /** @type {jQuery} */
+          const $header = $section.find('.accordion-header');
+          Accordion.close($section, $content, $header);
+        });
+    },
+  };
 
-        /**
-         * Close an accordion section
-         *
-         * @since 1.0.0
-         * @param {jQuery} $section Section element
-         * @param {jQuery} $content Content element
-         * @param {jQuery} $header  Header button element
-         * @return {void}
-         */
-        close: function ($section, $content, $header) {
-            $section.removeClass('is-open');
-            $content.slideUp(300, function () {
-                $section.trigger('accordion:closed');
-            });
-            $header.attr('aria-expanded', 'false');
-        },
+  // Initialize when ready
+  $(function () {
+    Accordion.init();
+  });
 
-        /**
-         * Close all other sections in accordion
-         *
-         * @since 1.0.0
-         * @param {jQuery} $accordion Accordion container
-         * @param {jQuery} $current   Current section to keep open
-         * @return {void}
-         */
-        closeOthers: function ($accordion, $current) {
-            $accordion.find('.accordion-section.is-open').not($current).each(function () {
-                /** @type {jQuery} */
-                const $section = $(this);
-                /** @type {jQuery} */
-                const $content = $section.find('.accordion-content');
-                /** @type {jQuery} */
-                const $header = $section.find('.accordion-header');
-                Accordion.close($section, $content, $header);
-            });
-        }
-    };
-
-    // Initialize when ready
-    $(function () {
-        Accordion.init();
-    });
-
-    // Export for external use
-    window.WPFlyoutAccordion = Accordion;
-
+  // Export for external use
+  window.WPFlyoutAccordion = Accordion;
 })(jQuery);

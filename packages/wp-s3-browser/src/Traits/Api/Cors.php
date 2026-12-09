@@ -5,26 +5,26 @@
  * Handles CORS configuration operations for S3-compatible storage using
  * the raw S3 API endpoints.
  *
- * @package     ArrayPress\S3\Traits\Api
- * @copyright   Copyright (c) 2025, ArrayPress Limited
+ * @package     Shotcowboystyle\S3\Traits\Api
+ * @copyright   Copyright (c) 2025, Shotcowboystyle Limited
  * @license     GPL2+
  * @version     1.0.0
- * @author      David Sherlock
+ * @author      Curtis Blanton
  */
 
-declare( strict_types=1 );
+declare(strict_types=1);
 
-namespace ArrayPress\S3\Traits\Api;
+namespace Shotcowboystyle\S3\Traits\Api;
 
-use ArrayPress\S3\Xml\Builder;
+use Shotcowboystyle\S3\Xml\Builder;
 
-use ArrayPress\S3\Interfaces\Response as ResponseInterface;
-use ArrayPress\S3\Responses\SuccessResponse;
-use ArrayPress\S3\Responses\ErrorResponse;
-use ArrayPress\S3\Cors\Analysis;
-use ArrayPress\S3\Utils\Validate;
-use ArrayPress\S3\Xml\Parser;
-use ArrayPress\S3\Xml\Response;
+use Shotcowboystyle\S3\Interfaces\Response as ResponseInterface;
+use Shotcowboystyle\S3\Responses\SuccessResponse;
+use Shotcowboystyle\S3\Responses\ErrorResponse;
+use Shotcowboystyle\S3\Cors\Analysis;
+use Shotcowboystyle\S3\Utils\Validate;
+use Shotcowboystyle\S3\Xml\Parser;
+use Shotcowboystyle\S3\Xml\Response;
 
 /**
  * Trait Cors
@@ -72,94 +72,125 @@ trait Cors {
 	 * @see   delete_cors_configuration() For removing CORS configuration
 	 */
 	public function get_cors_configuration( string $bucket ): ResponseInterface {
-		if ( empty( $bucket ) ) {
+		if ( empty($bucket) ) {
 			return new ErrorResponse(
-				__( 'Bucket name is required', 'arraypress' ),
+				__('Bucket name is required', 'shotcowboystyle'),
 				'invalid_parameters',
-				400
+				400,
 			);
 		}
 
 		// Generate authorization headers for CORS GET operation
-		$headers = $this->generate_auth_headers( 'GET', $bucket, '', [ 'cors' => '' ] );
+		$headers = $this->generate_auth_headers('GET', $bucket, '', [
+			'cors' => '',
+		]);
 
 		// Add base request headers (including user agent)
-		$headers = $this->get_base_request_headers( $headers );
+		$headers = $this->get_base_request_headers($headers);
 
 		// Build URL with CORS query parameter
-		$url = $this->provider->build_url_with_query( $bucket, '', [ 'cors' => '' ] );
+		$url = $this->provider->build_url_with_query($bucket, '', [
+			'cors' => '',
+		]);
 
 		// Debug the request
-		$this->debug_request_details( 'get_cors_configuration', $url, $headers );
+		$this->debug_request_details('get_cors_configuration', $url, $headers);
 
 		// Make the request
-		$response = wp_remote_get( $url, [
+		$response = wp_remote_get($url, [
 			'headers' => $headers,
-			'timeout' => $this->get_operation_timeout( 'get_cors' ),
-		] );
+			'timeout' => $this->get_operation_timeout('get_cors'),
+		]);
 
 		// Handle errors
-		if ( is_wp_error( $response ) ) {
-			return ErrorResponse::from_wp_error( $response, 400, $this->provider->get_endpoint() );
+		if ( is_wp_error($response) ) {
+			return ErrorResponse::from_wp_error(
+				$response,
+				400,
+				$this->provider->get_endpoint(),
+			);
 		}
 
-		$status_code = wp_remote_retrieve_response_code( $response );
-		$body        = wp_remote_retrieve_body( $response );
+		$status_code = wp_remote_retrieve_response_code($response);
+		$body = wp_remote_retrieve_body($response);
 
 		// Debug the response
-		$this->debug_response_details( 'get_cors_configuration', $status_code, $body );
+		$this->debug_response_details(
+			'get_cors_configuration',
+			$status_code,
+			$body,
+		);
 
 		// Check for error status code
 		if ( $status_code < 200 || $status_code >= 300 ) {
 			// Special handling for "no CORS configuration" case
 			if ( $status_code === 404 ) {
 				return new SuccessResponse(
-					/* translators: %1$s: bucket name */
-					sprintf( __( 'No CORS configuration found for bucket "%s"', 'arraypress' ), $bucket ),
+					sprintf(
+						/* translators: %1$s: bucket name */
+						__(
+							'No CORS configuration found for bucket "%s"',
+							'shotcowboystyle',
+						),
+						$bucket,
+					),
 					200,
 					[
-						'bucket'          => $bucket,
-						'cors_rules'      => [],
+						'bucket' => $bucket,
+						'cors_rules' => [],
 						'supports_upload' => false,
 						'allowed_origins' => [],
 						'allowed_methods' => [],
-						'has_cors'        => false,
-					]
+						'has_cors' => false,
+					],
 				);
 			}
 
-			return Response::error( $status_code, $body, 'Failed to get CORS configuration' );
+			return Response::error(
+				$status_code,
+				$body,
+				'Failed to get CORS configuration',
+			);
 		}
 
 		// Parse XML response
-		$xml = Parser::parse( $body );
+		$xml = Parser::parse($body);
 		if ( $xml instanceof ErrorResponse ) {
 			return $xml;
 		}
 
 		// Parse the provider's CORS document
-		$cors_rules = Response::cors( $xml );
+		$cors_rules = Response::cors($xml);
 
 		// These three were calls to Utils\Cors methods that never existed, so
 		// reading back a bucket that *had* a CORS configuration was a fatal.
-		$allowed_methods = Analysis::methods( $cors_rules );
-		$allowed_origins = Analysis::origins( $cors_rules );
-		$supports_upload = (bool) array_intersect( [ 'PUT', 'POST' ], $allowed_methods );
+		$allowed_methods = Analysis::methods($cors_rules);
+		$allowed_origins = Analysis::origins($cors_rules);
+		$supports_upload = (bool) array_intersect(
+			[ 'PUT', 'POST' ],
+			$allowed_methods,
+		);
 
 		return new SuccessResponse(
-			/* translators: %1$s: bucket name */
-			sprintf( __( 'CORS configuration retrieved for bucket "%s"', 'arraypress' ), $bucket ),
+			sprintf(
+				/* translators: %1$s: bucket name */
+				__(
+					'CORS configuration retrieved for bucket "%s"',
+					'shotcowboystyle',
+				),
+				$bucket,
+			),
 			200,
 			[
-				'bucket'          => $bucket,
-				'cors_rules'      => $cors_rules,
+				'bucket' => $bucket,
+				'cors_rules' => $cors_rules,
 				'supports_upload' => $supports_upload,
 				'allowed_origins' => $allowed_origins,
 				'allowed_methods' => $allowed_methods,
-				'has_cors'        => ! empty( $cors_rules ),
-				'rules_count'     => count( $cors_rules ),
+				'has_cors' => ! empty($cors_rules),
+				'rules_count' => count($cors_rules),
 			],
-			$xml
+			$xml,
 		);
 	}
 
@@ -225,85 +256,114 @@ trait Cors {
 	 * @see   get_cors_configuration() For retrieving current CORS configuration
 	 * @see   delete_cors_configuration() For removing CORS configuration
 	 */
-	public function set_cors_configuration( string $bucket, array $cors_rules ): ResponseInterface {
-		if ( empty( $bucket ) ) {
+	public function set_cors_configuration(
+		string $bucket,
+		array $cors_rules,
+	): ResponseInterface {
+		if ( empty($bucket) ) {
 			return new ErrorResponse(
-				__( 'Bucket name is required', 'arraypress' ),
+				__('Bucket name is required', 'shotcowboystyle'),
 				'invalid_parameters',
-				400
+				400,
 			);
 		}
 
-		if ( empty( $cors_rules ) ) {
+		if ( empty($cors_rules) ) {
 			return new ErrorResponse(
-				__( 'At least one CORS rule is required', 'arraypress' ),
+				__('At least one CORS rule is required', 'shotcowboystyle'),
 				'invalid_parameters',
-				400
+				400,
 			);
 		}
 
 		// Validate CORS rules using Cors utility
-		$validation_result = Validate::cors_rules( $cors_rules );
+		$validation_result = Validate::cors_rules($cors_rules);
 		if ( ! $validation_result['valid'] ) {
 			return new ErrorResponse(
 				$validation_result['message'],
 				$validation_result['code'] ?? 'validation_error',
-				400
+				400,
 			);
 		}
 
 		// Build the CORS request body
-		$cors_xml = Builder::cors_configuration( $cors_rules );
+		$cors_xml = Builder::cors_configuration($cors_rules);
 
 		// Generate authorization headers for CORS PUT operation
-		$headers = $this->generate_auth_headers( 'PUT', $bucket, '', [ 'cors' => '' ], $cors_xml );
+		$headers = $this->generate_auth_headers(
+			'PUT',
+			$bucket,
+			'',
+			[ 'cors' => '' ],
+			$cors_xml,
+		);
 
-		$headers['Content-Type']   = 'application/xml';
-		$headers['Content-Length'] = (string) strlen( $cors_xml );
+		$headers['Content-Type'] = 'application/xml';
+		$headers['Content-Length'] = (string) strlen($cors_xml);
 
 		// Add base request headers (including user agent)
-		$headers = $this->get_base_request_headers( $headers );
+		$headers = $this->get_base_request_headers($headers);
 
 		// Build URL with CORS query parameter
-		$url = $this->provider->build_url_with_query( $bucket, '', [ 'cors' => '' ] );
+		$url = $this->provider->build_url_with_query($bucket, '', [
+			'cors' => '',
+		]);
 
 		// Debug the request
-		$this->debug_request_details( 'set_cors_configuration', $url, $headers );
-		$this->debug( 'CORS XML Payload', $cors_xml );
+		$this->debug_request_details('set_cors_configuration', $url, $headers);
+		$this->debug('CORS XML Payload', $cors_xml);
 
 		// Make the request
-		$response = wp_remote_request( $url, [
-			'method'  => 'PUT',
+		$response = wp_remote_request($url, [
+			'method' => 'PUT',
 			'headers' => $headers,
-			'body'    => $cors_xml,
-			'timeout' => $this->get_operation_timeout( 'set_cors' ),
-		] );
+			'body' => $cors_xml,
+			'timeout' => $this->get_operation_timeout('set_cors'),
+		]);
 
 		// Handle errors
-		if ( is_wp_error( $response ) ) {
-			return ErrorResponse::from_wp_error( $response, 400, $this->provider->get_endpoint() );
+		if ( is_wp_error($response) ) {
+			return ErrorResponse::from_wp_error(
+				$response,
+				400,
+				$this->provider->get_endpoint(),
+			);
 		}
 
-		$status_code = wp_remote_retrieve_response_code( $response );
-		$body        = wp_remote_retrieve_body( $response );
+		$status_code = wp_remote_retrieve_response_code($response);
+		$body = wp_remote_retrieve_body($response);
 
 		// Debug the response
-		$this->debug_response_details( 'set_cors_configuration', $status_code, $body );
+		$this->debug_response_details(
+			'set_cors_configuration',
+			$status_code,
+			$body,
+		);
 
 		// Check for error status code
 		if ( $status_code < 200 || $status_code >= 300 ) {
-			return Response::error( $status_code, $body, 'Failed to set CORS configuration' );
+			return Response::error(
+				$status_code,
+				$body,
+				'Failed to set CORS configuration',
+			);
 		}
 
 		return new SuccessResponse(
-			/* translators: %1$s: bucket name */
-			sprintf( __( 'CORS configuration updated for bucket "%s"', 'arraypress' ), $bucket ),
+			sprintf(
+				/* translators: %1$s: bucket name */
+				__(
+					'CORS configuration updated for bucket "%s"',
+					'shotcowboystyle',
+				),
+				$bucket,
+			),
 			$status_code,
 			[
-				'bucket'      => $bucket,
-				'rules_count' => count( $cors_rules ),
-				'xml_size'    => strlen( $cors_xml ),
-			]
+				'bucket' => $bucket,
+				'rules_count' => count($cors_rules),
+				'xml_size' => strlen($cors_xml),
+			],
 		);
 	}
 
@@ -333,70 +393,102 @@ trait Cors {
 	 * @see   set_cors_configuration() For setting CORS configuration
 	 */
 	public function delete_cors_configuration( string $bucket ): ResponseInterface {
-		if ( empty( $bucket ) ) {
+		if ( empty($bucket) ) {
 			return new ErrorResponse(
-				__( 'Bucket name is required', 'arraypress' ),
+				__('Bucket name is required', 'shotcowboystyle'),
 				'invalid_parameters',
-				400
+				400,
 			);
 		}
 
 		// Generate authorization headers for CORS DELETE operation
-		$headers = $this->generate_auth_headers( 'DELETE', $bucket, '', [ 'cors' => '' ] );
+		$headers = $this->generate_auth_headers('DELETE', $bucket, '', [
+			'cors' => '',
+		]);
 
 		// Add base request headers (including user agent)
-		$headers = $this->get_base_request_headers( $headers );
+		$headers = $this->get_base_request_headers($headers);
 
 		// Build URL with CORS query parameter
-		$url = $this->provider->build_url_with_query( $bucket, '', [ 'cors' => '' ] );
+		$url = $this->provider->build_url_with_query($bucket, '', [
+			'cors' => '',
+		]);
 
 		// Debug the request
-		$this->debug_request_details( 'delete_cors_configuration', $url, $headers );
+		$this->debug_request_details(
+			'delete_cors_configuration',
+			$url,
+			$headers,
+		);
 
 		// Make the request
-		$response = wp_remote_request( $url, [
-			'method'  => 'DELETE',
+		$response = wp_remote_request($url, [
+			'method' => 'DELETE',
 			'headers' => $headers,
-			'timeout' => $this->get_operation_timeout( 'delete_cors' ),
-		] );
+			'timeout' => $this->get_operation_timeout('delete_cors'),
+		]);
 
 		// Handle errors
-		if ( is_wp_error( $response ) ) {
-			return ErrorResponse::from_wp_error( $response, 400, $this->provider->get_endpoint() );
+		if ( is_wp_error($response) ) {
+			return ErrorResponse::from_wp_error(
+				$response,
+				400,
+				$this->provider->get_endpoint(),
+			);
 		}
 
-		$status_code = wp_remote_retrieve_response_code( $response );
-		$body        = wp_remote_retrieve_body( $response );
+		$status_code = wp_remote_retrieve_response_code($response);
+		$body = wp_remote_retrieve_body($response);
 
 		// Debug the response
-		$this->debug_response_details( 'delete_cors_configuration', $status_code, $body );
+		$this->debug_response_details(
+			'delete_cors_configuration',
+			$status_code,
+			$body,
+		);
 
 		// Check for error status code
 		if ( $status_code < 200 || $status_code >= 300 ) {
 			// Special handling for "no CORS configuration" case
 			if ( $status_code === 404 ) {
 				return new SuccessResponse(
-					/* translators: %1$s: bucket name */
-					sprintf( __( 'No CORS configuration to delete for bucket "%s"', 'arraypress' ), $bucket ),
+					sprintf(
+						/* translators: %1$s: bucket name */
+						__(
+							'No CORS configuration to delete for bucket "%s"',
+							'shotcowboystyle',
+						),
+						$bucket,
+					),
 					200,
 					[
-						'bucket'      => $bucket,
+						'bucket' => $bucket,
 						'was_present' => false,
-					]
+					],
 				);
 			}
 
-			return Response::error( $status_code, $body, 'Failed to delete CORS configuration' );
+			return Response::error(
+				$status_code,
+				$body,
+				'Failed to delete CORS configuration',
+			);
 		}
 
 		return new SuccessResponse(
-			/* translators: %1$s: bucket name */
-			sprintf( __( 'CORS configuration deleted for bucket "%s"', 'arraypress' ), $bucket ),
+			sprintf(
+				/* translators: %1$s: bucket name */
+				__(
+					'CORS configuration deleted for bucket "%s"',
+					'shotcowboystyle',
+				),
+				$bucket,
+			),
 			$status_code,
 			[
-				'bucket'      => $bucket,
+				'bucket' => $bucket,
 				'was_present' => true,
-			]
+			],
 		);
 	}
 }

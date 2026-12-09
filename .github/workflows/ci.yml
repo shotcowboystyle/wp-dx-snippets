@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.9.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Workspace in sync with composer.json
+        run: pnpm workspace:sync && git diff --exit-code -- '*/*/package.json' '*/*/composer.json'
+      - name: PSR-4 namespaces resolve
+        run: pnpm check:namespaces
+      - run: pnpm spellcheck
+      - run: pnpm lint:md
+      - name: Lint YAML
+        run: pipx run yamllint -c .config/yamllint.yml .
+      - uses: raven-actions/actionlint@v2
+      - name: Fallow (JS dead code)
+        run: pnpm fallow
+      - name: JS tests
+        run: pnpm test:js
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .config/gitleaks.toml
+
+  php:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, openssl, sodium
+          coverage: none
+          tools: composer:v2
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.9.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Root install (QA tools + every package)
+        run: composer install --no-interaction --no-progress
+      - name: Syntax
+        run: find packages examples -name '*.php' -not -path '*/vendor/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+      - name: Static analysis
+        if: matrix.php == '8.3'
+        run: pnpm analyse
+      - name: Lint, format check, tests (affected packages)
+        run: pnpm exec turbo run lint format:check test --affected --continue
+        env:
+          # Compare against the PR base, or the previous tip of main on push.
+          TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}

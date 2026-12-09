@@ -46,15 +46,18 @@ if ( ! function_exists( 'register_importers' ) ) {
 	}
 }
 
-if ( ! function_exists( 'get_importers' ) ) {
+if ( ! function_exists( 'get_importer' ) ) {
 	/**
 	 * A registered import screen.
+	 *
+	 * Not get_importers(): WordPress core declares that (unguarded) in
+	 * wp-admin/includes/import.php, so the name fatals on Tools > Import.
 	 *
 	 * @param string $id Its identifier.
 	 *
 	 * @return Importer|null
 	 */
-	function get_importers( string $id ): ?Importer {
+	function get_importer( string $id ): ?Importer {
 		return Importers::get( $id );
 	}
 }
